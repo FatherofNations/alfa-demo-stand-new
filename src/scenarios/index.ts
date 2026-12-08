@@ -81,7 +81,7 @@ const SMALL_CHAPTERS: [chapter: string, count: number][] = [
 ];
 
 const DASHBOARD_ASSETS: AssetName[] = [
-  "dashboard/acquiring",
+  "dashboard/acquiring-video",
   "dashboard/card-mir",
   "dashboard/card-red",
   "dashboard/card-silver",
@@ -149,7 +149,7 @@ const SMALL_LIVE: Record<
   5: {
     component: PointsScreen,
     preload: [...DASHBOARD_ASSETS, ...ASSISTANT_ASSETS],
-    tap: '[data-control="close"]',
+    tap: '[data-link="benefits"]',
   },
   6: {
     component: BenefitsScreen,

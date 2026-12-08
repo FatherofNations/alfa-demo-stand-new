@@ -3,7 +3,8 @@
 
   position: absolute;
   top: 93px;
-  left: 358px;
+  /* по центру между меню (правый край 320) и правым краем экрана — и на широких экранах v2 */
+  left: calc(320px + (100% - 320px - 1184px) / 2);
   width: 1184px;
   color: var(--text);
   font: 400 16px / 24px var(--font-ui);

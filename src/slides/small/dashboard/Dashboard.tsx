@@ -8,7 +8,7 @@ import prompt from "./Prompt.module.css";
 import { asset } from "@/lib/basePath";
 
 type DashboardNotice = {
-  icon: "salary" | "invoice";
+  icon: "salary" | "invoice" | "points";
   text: string;
   action: string;
 };
@@ -27,11 +27,6 @@ const secondaryMenu = [
   ["Депозиты", "deposits"],
 ] as const;
 
-const reminders = [
-  ["rent", "Скоро платёж за аренду 20 000,00 ₽"],
-  ["tax", "НДФЛ за 23–31 декабря 57 390,00 ₽"],
-] as const;
-
 const quickActions = [
   "Перевести в Альфу",
   "Импорт платежей",
@@ -39,16 +34,12 @@ const quickActions = [
   "Импорт платежей",
 ];
 
+/** Порядок — как в Figma: первый баннер — кадр видео-вступления (в него сжимается видео экрана 3) */
 const offers = [
   {
-    kind: "discount",
-    title: "Скидка 33%",
-    copy: (
-      <>
-        Активные расчёты
-        <br />3 месяца — 2690 ₽
-      </>
-    ),
+    kind: "acquiring",
+    title: "Снижаем ставку",
+    copy: "По торговому эквайрингу за оборот",
   },
   {
     kind: "guarantee",
@@ -62,11 +53,18 @@ const offers = [
     ),
   },
   {
-    kind: "acquiring",
-    title: "Снижаем ставку",
-    copy: "По торговому эквайрингу за оборот",
+    kind: "discount",
+    title: "Скидка 33%",
+    copy: (
+      <>
+        Активные расчёты
+        <br />3 месяца — 2690 ₽
+      </>
+    ),
   },
 ] as const;
+
+type OfferKind = (typeof offers)[number]["kind"];
 
 const taskStates = ["Оплатить", "Подписать", "Отправить", "Доработать"];
 
@@ -221,29 +219,6 @@ function AccountBar() {
   );
 }
 
-function Greeting() {
-  return (
-    <section className={styles.greeting} aria-label="Приветствие">
-      <h1>Виктор, добрый день</h1>
-      <p>
-        Вы хорошо провели год: оборот вырос, а доля расходов снизилась.
-        <br />
-        Самое важное сейчас — не пропустить закрывающие платежи и отчётность
-      </p>
-      <ul className={styles.reminders}>
-        {reminders.map(([icon, text]) => (
-          <li key={icon}>
-            <Icon name={icon} />
-            <span>{text}</span>
-            <span className={styles.pay}>Оплатить</span>
-          </li>
-        ))}
-      </ul>
-      <Prompt />
-    </section>
-  );
-}
-
 function Prompt({ className }: { className?: string }) {
   return (
     <div
@@ -298,17 +273,34 @@ function QuickActions() {
   );
 }
 
+/**
+ * Карточка баннера. `bare` — без картинки и фона: «лицо» карточки (текст и затемнение) для
+ * перехода с видео (экран 3), где картинкой служит само видео.
+ */
+export function OfferCard({ kind, bare = false }: { kind: OfferKind; bare?: boolean }) {
+  const offer = offers.find((o) => o.kind === kind)!;
+  return (
+    <article
+      className={`${styles.offer} ${styles[kind]}${bare ? ` ${styles.bare}` : ""}`}
+      data-offer={kind}
+    >
+      {!bare && (
+        <div className={styles.offerArt} data-offer-art="">
+          <Picture name={kind === "acquiring" ? "dashboard/acquiring-video" : `dashboard/${kind}`} />
+        </div>
+      )}
+      {kind === "acquiring" && <span className={styles.offerShade} aria-hidden="true" />}
+      <h2>{offer.title}</h2>
+      <p>{offer.copy}</p>
+    </article>
+  );
+}
+
 function Offers() {
   return (
     <section className={styles.offers} aria-label="Предложения">
-      {offers.map(({ kind, title, copy }) => (
-        <article className={`${styles.offer} ${styles[kind]}`} key={kind}>
-          <div className={styles.offerArt}>
-            <Picture name={`dashboard/${kind}`} />
-          </div>
-          <h2>{title}</h2>
-          <p>{copy}</p>
-        </article>
+      {offers.map(({ kind }) => (
+        <OfferCard kind={kind} key={kind} />
       ))}
     </section>
   );
@@ -446,7 +438,7 @@ export function DashboardChrome({ className, children }: { className?: string; c
 
 export function Dashboard({
   className,
-  notice,
+  notice = HOME_NOTICE,
 }: {
   className?: string;
   notice?: DashboardNotice;
@@ -456,12 +448,10 @@ export function Dashboard({
       <Sidebar />
       <AccountBar />
       <main
-        className={
-          notice ? `${styles.content} ${styles.noticeContent}` : styles.content
-        }
+        className={`${styles.content} ${styles.noticeContent}`}
         data-part="content"
       >
-        {notice ? <Notice {...notice} /> : <Greeting />}
+        <Notice {...notice} />
         <QuickActions />
         <Offers />
         <nav className={styles.tabs} aria-label="Разделы сводки">
@@ -470,7 +460,7 @@ export function Dashboard({
           <span>Обзор отрасли</span>
         </nav>
         <Tasks />
-        {notice && <Operations />}
+        <Operations />
       </main>
     </div>
   );
@@ -498,6 +488,13 @@ export function DashboardScreen() {
     </Entrance>
   );
 }
+
+/** Экраны 3–5: над строкой помощника — подсказка про баллы (Figma, экран 4) */
+export const HOME_NOTICE: DashboardNotice = {
+  icon: "points",
+  text: "Куда можно потратить баллы лояльности?",
+  action: "Оплатить",
+};
 
 export const SALARY_NOTICE: DashboardNotice = {
   icon: "salary",

@@ -124,10 +124,10 @@
     "height": 64,
     "alpha": true
   },
-  "dashboard/acquiring": {
-    "width": 75,
-    "height": 60,
-    "alpha": true
+  "dashboard/acquiring-video": {
+    "width": 375,
+    "height": 211,
+    "alpha": false
   },
   "dashboard/card-mir": {
     "width": 24,

@@ -60,15 +60,19 @@ DevTools → Application → Clear storage. Сборка с изменённым
   `src/slides/small/intro` + `src/lib/introVideo.ts` (звук разблокируется на первом касании — не убирайте
   `installIntroVideoUnlock` из `App`). Ролик — `public/video/intro.mp4` (H.264 `faststart`).
   Под аркой — экран 2 в конечном виде (`.still` гасит его анимации), видео играет уже в арке. За 1.2 с
-  до конца (`EXIT_MS`) маска сжимается в арку и одновременно уезжает вниз, под ней — главная с
-  подъезжающими блоками; затем `onDone`, и экран 4 (`continueFromIntro`) приходит без повторного появления.
+  до конца (`EXIT_MS`) под видео появляется главная с подъезжающими блоками, а само видео за 1.1 с
+  (`MORPH_MS`) уменьшается в баннер «Снижаем ставку» (`data-offer="acquiring"`): кадр — явный 16:9-бокс,
+  scale + translate до картинки баннера, `clip-path` сжимается до карточки, затем проявляются красный фон
+  и текст (`OfferCard bare`). Картинка баннера — последний кадр ролика (`dashboard/acquiring-video`), поэтому
+  стык незаметен; при смене кадра ролика пересоберите её (`ffmpeg -sseof -0.08 … -update 1`). Затем `onDone`, и экран 4 (`continueFromIntro`) приходит без повторного появления.
   Звук в конце затухает за последние 0.36 с (`FADE_S`, после фразы — там только музыка): через Web Audio
   GainNode (на iPad `volume` не работает), контекст создаётся в жесте разблокировки; без него — `volume`.
   Картинки живого слайда перечисляйте в `preload` его записи в `src/scenarios/index.ts`.
 - **Ассистент** — `src/components/assistant`: `AssistantShell` (шапка + панель), кирпичики сообщений
   (`messages.tsx`), `AssistantChat` (диалог проигрывается сам по списку шагов), `AssistantRise`
   (переход с главной). Новый экран с чатом = `AssistantShell` + `AssistantChat steps={…}`,
-  пример — `src/slides/small/assistant/PointsScreen.tsx`. Главная (экран 4) — `src/slides/small/dashboard`;
+  пример — `src/slides/small/assistant/PointsScreen.tsx`. Главная (экран 4) — `src/slides/small/dashboard`
+  (без приветствия: строка ассистента с подсказкой `HOME_NOTICE`, баннеры — эквайринг, гарантия, скидка);
   её `data-part`/`data-flip` нужны для перехода — не переименовывайте.
   Появление страницы — `src/components/motion/Entrance`: фон приходит с растворением слайда, блоки
   с `data-part` (sidebar → topbar → content → assistant-bar) подъезжают снизу по очереди (экраны 4 и 7).

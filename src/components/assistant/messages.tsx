@@ -125,6 +125,11 @@ export function Spacer({ height }: { height: number }) {
   return <div aria-hidden="true" style={{ height: `${height}rem` }} />;
 }
 
-export function Link({ children }: { children: ReactNode }) {
-  return <span className={styles.link}>{children}</span>;
+/** Ссылка в ответе; `id` — метка data-link, чтобы касание в плеере могло на неё указать */
+export function Link({ children, id }: { children: ReactNode; id?: string }) {
+  return (
+    <span className={styles.link} data-link={id}>
+      {children}
+    </span>
+  );
 }
