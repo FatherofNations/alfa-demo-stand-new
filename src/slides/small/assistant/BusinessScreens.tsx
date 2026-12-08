@@ -122,7 +122,7 @@ function NoticeDashboard({ notice, show }: { notice: typeof SALARY_NOTICE; show:
   );
 }
 
-/* 10: главная, приходит уведомление о зарплате */
+/* 11: главная, приходит уведомление о зарплате */
 export function SalaryNotice({ active }: SlideProps) {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -133,7 +133,7 @@ export function SalaryNotice({ active }: SlideProps) {
   return <NoticeDashboard notice={SALARY_NOTICE} show={show} />;
 }
 
-/* 11: открывается ассистент, разбор нехватки на зарплату */
+/* 12: открывается ассистент, разбор нехватки на зарплату */
 export function SalaryChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
@@ -149,17 +149,17 @@ export function SalaryChat({ active }: SlideProps) {
   );
 }
 
-/* 12: выбрали подсказку «Перевести деньги из другого банка» */
+/* 13: выбрали подсказку «Перевести деньги из другого банка» */
 export const SalaryTransfer = ({ active }: SlideProps) => (
   <ChatSlide active={active} threads={SALARY_THREADS} history={S11} steps={S12} />
 );
 
-/* 13: деньги пришли */
+/* 14: деньги пришли */
 export const SalaryDone = ({ active }: SlideProps) => (
   <ChatSlide active={active} threads={SALARY_THREADS} history={[...S11, ...S12]} steps={S13} />
 );
 
-/* 14: ассистент закрывается, на главной — уведомление о счёте */
+/* 15: ассистент закрывается, на главной — уведомление о счёте */
 export function InvoiceNotice({ active }: SlideProps) {
   const [show, setShow] = useState(false);
   return (
@@ -176,7 +176,7 @@ export function InvoiceNotice({ active }: SlideProps) {
   );
 }
 
-/* 15: ассистент открывается со счётом */
+/* 16: ассистент открывается со счётом */
 export function InvoiceChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
@@ -192,12 +192,12 @@ export function InvoiceChat({ active }: SlideProps) {
   );
 }
 
-/* 16: денег хватает */
+/* 17: денег хватает */
 export const InvoiceCheck = ({ active }: SlideProps) => (
   <ChatSlide active={active} threads={INVOICE_THREADS} history={S15} steps={S16} />
 );
 
-/* 17: оплачено, итог недели */
+/* 18: оплачено, итог недели */
 export const InvoicePaid = ({ active }: SlideProps) => (
   <ChatSlide active={active} threads={INVOICE_THREADS} history={[...S15, ...S16]} steps={S17} />
 );

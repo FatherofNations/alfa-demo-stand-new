@@ -71,7 +71,8 @@ DevTools → Application → Clear storage. Сборка с изменённым
   пример — `src/slides/small/assistant/PointsScreen.tsx`. Главная (экран 4) — `src/slides/small/dashboard`;
   её `data-part`/`data-flip` нужны для перехода — не переименовывайте.
   Появление страницы — `src/components/motion/Entrance`: фон приходит с растворением слайда, блоки
-  с `data-part` (sidebar → topbar → content → assistant-bar) подъезжают снизу по очереди (экраны 4 и 6).
+  с `data-part` (sidebar → topbar → content → assistant-bar) подъезжают снизу по очереди (экраны 4 и 7).
+  Каркас «меню + шапка» без контента — `DashboardChrome` (раздел «Альфа-Выгодно», экран 6, `src/slides/small/benefits`).
   `AssistantRise` меряет рамки `data-flip` до запуска анимаций — иначе в обратную сторону логотип
   прилетает на сдвинутый сайдбар и прыгает.
   Разделители шапки (`data-flip="divider-…"`) есть и на главной, и у ассистента — при подъёме чата они

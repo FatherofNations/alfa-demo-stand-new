@@ -10,9 +10,9 @@ import { Dashboard } from "@/slides/small/dashboard/Dashboard";
 
 /** «Как менять баллы на рубли», экран 5: с главной открывается Альфа-Интеллект, идёт диалог */
 
-const THREADS = [{ title: "Обмен баллов", active: true }];
+export const POINTS_THREADS = [{ title: "Обмен баллов", active: true }];
 
-const STEPS: ChatStep[] = [
+export const POINTS_STEPS: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
   {
     kind: "user",
@@ -37,8 +37,8 @@ export function PointsScreen({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
     <AssistantRise active={active} from={<Dashboard />} onOpened={() => setOpened(true)}>
-      <AssistantShell threads={THREADS}>
-        <AssistantChat steps={STEPS} active={opened} startDelay={150} />
+      <AssistantShell threads={POINTS_THREADS}>
+        <AssistantChat steps={POINTS_STEPS} active={opened} startDelay={150} />
       </AssistantShell>
     </AssistantRise>
   );

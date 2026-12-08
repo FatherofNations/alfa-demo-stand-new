@@ -4,6 +4,7 @@ import { LoginIntro, LoginTouchId } from "@/slides/small/login/LoginScreens";
 import { IntroVideo } from "@/slides/small/intro/IntroVideo";
 import { DashboardScreen } from "@/slides/small/dashboard/Dashboard";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
+import { BenefitsScreen } from "@/slides/small/benefits/BenefitsScreen";
 import {
   InvoiceChat,
   InvoiceCheck,
@@ -72,7 +73,7 @@ const placeholders = (prefix: ScenarioId, count: number): Slide[] =>
 /** Figma 6592:354976 «Малый бизнес»: экраны по порядку, подписи подсценариев — как в макете */
 const SMALL_CHAPTERS: [chapter: string, count: number][] = [
   ["Вход", 3],
-  ["Как менять баллы на рубли", 2],
+  ["Как менять баллы на рубли", 3],
   ["Оставить отзыв", 4],
   ["Предложение о ЗП", 2],
   ["Пополнить счёт", 2],
@@ -108,6 +109,20 @@ const FEEDBACK_ASSETS: AssetName[] = [
   "feedback/wash",
   "feedback/writing-hand",
 ];
+const BENEFITS_ASSETS: AssetName[] = [
+  "benefits/alfa",
+  "benefits/coin-left",
+  "benefits/coin-lion",
+  "benefits/coin-right",
+  "benefits/drum",
+  "benefits/friend",
+  "benefits/games",
+  "benefits/peach",
+  "benefits/pyatnitsa",
+  "benefits/vkusvill",
+  "benefits/yandex-business",
+  "benefits/yandex-direct",
+];
 const ASSISTANT_ASSETS: AssetName[] = [
   "assistant/avatar",
   "assistant/company",
@@ -136,37 +151,41 @@ const SMALL_LIVE: Record<
     preload: [...DASHBOARD_ASSETS, ...ASSISTANT_ASSETS],
     tap: '[data-control="close"]',
   },
-  6: { component: FeedbackRate, preload: FEEDBACK_ASSETS },
-  7: { component: FeedbackDetails, preload: FEEDBACK_ASSETS },
-  8: {
+  6: {
+    component: BenefitsScreen,
+    preload: [...DASHBOARD_ASSETS, ...ASSISTANT_ASSETS, ...BENEFITS_ASSETS],
+  },
+  7: { component: FeedbackRate, preload: FEEDBACK_ASSETS },
+  8: { component: FeedbackDetails, preload: FEEDBACK_ASSETS },
+  9: {
     component: FeedbackTyping,
     preload: FEEDBACK_ASSETS,
     tap: '[data-fb="submit"]',
   },
-  9: { component: FeedbackReply, preload: FEEDBACK_ASSETS },
-  10: {
+  10: { component: FeedbackReply, preload: FEEDBACK_ASSETS },
+  11: {
     component: SalaryNotice,
     preload: DASHBOARD_ASSETS,
     tap: "[data-notice] > p, [data-notice] > p + span",
   },
-  11: {
+  12: {
     component: SalaryChat,
     preload: [...DASHBOARD_ASSETS, ...ASSISTANT_ASSETS],
     tap: '[data-suggestion="0"]',
   },
-  12: { component: SalaryTransfer, preload: ASSISTANT_ASSETS },
-  13: { component: SalaryDone, preload: ASSISTANT_ASSETS },
-  14: {
+  13: { component: SalaryTransfer, preload: ASSISTANT_ASSETS },
+  14: { component: SalaryDone, preload: ASSISTANT_ASSETS },
+  15: {
     component: InvoiceNotice,
     preload: [...DASHBOARD_ASSETS, ...ASSISTANT_ASSETS],
     tap: "[data-notice] > p, [data-notice] > p + span",
   },
-  15: {
+  16: {
     component: InvoiceChat,
     preload: [...DASHBOARD_ASSETS, ...ASSISTANT_ASSETS],
   },
-  16: { component: InvoiceCheck, preload: ASSISTANT_ASSETS },
-  17: { component: InvoicePaid, preload: ASSISTANT_ASSETS },
+  17: { component: InvoiceCheck, preload: ASSISTANT_ASSETS },
+  18: { component: InvoicePaid, preload: ASSISTANT_ASSETS },
 };
 
 const smallSlides: Slide[] = SMALL_CHAPTERS.flatMap(([chapter, count]) =>

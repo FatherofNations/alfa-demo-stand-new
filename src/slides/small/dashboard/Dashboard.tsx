@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import styles from "./Dashboard.module.css";
 import { Entrance } from "@/components/motion/Entrance";
@@ -427,6 +427,20 @@ function Operations() {
         </span>
       </div>
     </section>
+  );
+}
+
+/**
+ * Каркас страниц «Альфа-Бизнес»: меню слева и шапка (те же data-part / data-flip, что у главной).
+ * Контент кладут детьми — с data-part="content", чтобы переходы ассистента его подхватили.
+ */
+export function DashboardChrome({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={className ? `${styles.page} ${className}` : styles.page}>
+      <Sidebar />
+      <AccountBar />
+      {children}
+    </div>
   );
 }
 

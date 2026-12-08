@@ -64,6 +64,66 @@
     "height": 60,
     "alpha": true
   },
+  "benefits/alfa": {
+    "width": 64,
+    "height": 64,
+    "alpha": true
+  },
+  "benefits/coin-left": {
+    "width": 89,
+    "height": 89,
+    "alpha": true
+  },
+  "benefits/coin-lion": {
+    "width": 105,
+    "height": 105,
+    "alpha": true
+  },
+  "benefits/coin-right": {
+    "width": 89,
+    "height": 89,
+    "alpha": true
+  },
+  "benefits/drum": {
+    "width": 64,
+    "height": 64,
+    "alpha": true
+  },
+  "benefits/friend": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "benefits/games": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "benefits/peach": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "benefits/pyatnitsa": {
+    "width": 186,
+    "height": 186,
+    "alpha": true
+  },
+  "benefits/vkusvill": {
+    "width": 64,
+    "height": 64,
+    "alpha": true
+  },
+  "benefits/yandex-business": {
+    "width": 64,
+    "height": 64,
+    "alpha": true
+  },
+  "benefits/yandex-direct": {
+    "width": 64,
+    "height": 64,
+    "alpha": true
+  },
   "dashboard/acquiring": {
     "width": 75,
     "height": 60,
@@ -222,7 +282,7 @@
   "slides/small/06": {
     "width": 1031,
     "height": 580,
-    "alpha": false
+    "alpha": true
   },
   "slides/small/07": {
     "width": 1031,
@@ -275,6 +335,11 @@
     "alpha": false
   },
   "slides/small/17": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/18": {
     "width": 1031,
     "height": 580,
     "alpha": false
