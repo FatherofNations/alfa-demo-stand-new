@@ -1,0 +1,48 @@
+.viewport {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+/* Уходящий слайд лежит снизу и не меняется; новый проявляется поверх */
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.slide[data-active] {
+  z-index: 1;
+  pointer-events: auto;
+  animation: enter 0.45s cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide[data-active] {
+    animation-duration: 1ms;
+  }
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  pointer-events: none;
+}

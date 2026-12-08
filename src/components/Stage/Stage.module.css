@@ -1,0 +1,38 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/*
+ * Слой фона на весь экран с непрозрачной чёрной подложкой: режимы наложения свечений
+ * (color-dodge, plus-lighter) должны смешиваться с чёрным, как в Figma, а не с прозрачным.
+ */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/*
+ * Холст 1194×834 по центру. Центрируем отступами, а не transform:
+ * transform создал бы отдельную группу наложения.
+ */
+.canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1194px;
+  height: 834px;
+  margin-left: -597px;
+  margin-top: -417px;
+  /* фон может выходить за пределы холста — его режет .viewport */
+  overflow: visible;
+}
+
+.content {
+  isolation: isolate;
+}

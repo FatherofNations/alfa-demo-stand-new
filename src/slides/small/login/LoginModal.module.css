@@ -1,0 +1,72 @@
+.card {
+  position: absolute;
+  top: 303px;
+  left: 601px;
+  width: 397px;
+  height: 293px;
+  overflow: hidden;
+  border-radius: 33px;
+  background: #fff;
+  color: #000;
+  font-family: -apple-system, "SF Pro Display", BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.title,
+.instruction,
+.description {
+  position: absolute;
+  margin: 0;
+}
+
+.title,
+.instruction {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.title {
+  top: 21px;
+  left: 28px;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  left: 349px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 60px;
+  background: rgba(38, 55, 88, 0.06);
+}
+
+.cross {
+  width: 20px;
+  height: 20px;
+}
+
+.icon {
+  position: absolute;
+  top: 77px;
+  left: 166px;
+  width: 64px;
+  height: 64px;
+}
+
+.instruction {
+  top: 173px;
+  inset-inline: 0;
+  text-align: center;
+}
+
+.description {
+  top: 206px;
+  left: 55px;
+  width: 286px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: center;
+}

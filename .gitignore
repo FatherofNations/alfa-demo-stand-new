@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# эталонные рендеры Figma для сверки (только локально)
+/design-ref/

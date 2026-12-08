@@ -1,0 +1,15 @@
+/*
+ * 1600×900 → 1030.82×579.836 (экран ноутбука в плеере).
+ * Плеер v2 задаёт свои размеры и масштаб переменными (--page-w, --page-h, --page-scale):
+ * ширина 1600, высота тянется под экран — см. PlayerV2.
+ */
+.page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--page-w, 1600px);
+  height: var(--page-h, 900px);
+  overflow: hidden;
+  transform: scale(var(--page-scale, 0.6442625));
+  transform-origin: 0 0;
+}

@@ -1,0 +1,43 @@
+.page {
+  position: absolute;
+  inset: 0;
+  background: #f2f3f5;
+}
+
+.notice {
+  position: absolute;
+  inset: 0;
+}
+
+/* Уведомление ассистента «приходит»: строка и действие проявляются сверху, поле остаётся */
+.notice [data-notice] > p,
+.notice [data-notice] > p + span {
+  opacity: 0;
+  transform: translateY(-8px);
+  filter: blur(6px);
+}
+
+.notice[data-show] [data-notice] > p,
+.notice[data-show] [data-notice] > p + span {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.45s ease-out,
+    filter 0.6s ease-out,
+    transform 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.notice[data-show] [data-notice] > p + span {
+  transition-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice [data-notice] > p,
+  .notice [data-notice] > p + span {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}

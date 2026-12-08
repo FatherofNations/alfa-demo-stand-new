@@ -1,0 +1,145 @@
+/* Стеклянные элементы — в стиле кнопки «На Главную» финального экрана */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: rgba(0, 0, 0, 0.72);
+  animation: fade-in 0.3s ease both;
+}
+
+.enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 288px;
+  height: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 94px;
+  background: rgba(255, 255, 255, 0.16);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 24px;
+  color: rgba(255, 255, 255, 0.94);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.enter:active {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(0.97);
+}
+
+.skip {
+  padding: 12px 20px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+
+.skip:active {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+/* Маленькая кнопка в углу: не спорит с макетом, но всегда под рукой */
+.toggle {
+  position: fixed;
+  z-index: 90;
+  top: calc(env(safe-area-inset-top, 0PX) + 16px);
+  right: calc(env(safe-area-inset-right, 0PX) + 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.toggle .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.toggle:active {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.hint {
+  position: fixed;
+  z-index: 95;
+  top: calc(env(safe-area-inset-top, 0PX) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 40px;
+  background: rgba(30, 30, 34, 0.88);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hint 5s ease forwards;
+}
+
+.hintIcon {
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+}
+
+/* «Esc» — только если есть мышь/клавиатура */
+@media (pointer: coarse) {
+  .keyboard {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hint {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  6%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,397 @@
+/*
+ * Онбординг плеера v2. Появление — волной:
+ *   0.35 с  затемнение;  0.45 с  свечение по периметру;  0.8 с  линия посередине;
+ *   0.95 с  подписи половин;  1.15 с  заголовок;  1.6 с  «Коснитесь экрана…».
+ * Уход (data-leaving) — всё гаснет за 0.45 с, свечение и точки по краю — чуть дольше (0.75 с).
+ */
+
+/* угол бегущего по краю градиента */
+@property --ob-spin {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.root {
+  --ob-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  color: #fff;
+  /* тот же оборот и начальный угол, что у точек (EdgeDots: 0 рад = вправо, CSS: 0deg = вверх) */
+  animation: ob-spin 9s linear infinite;
+}
+
+@keyframes ob-spin {
+  from {
+    --ob-spin: 90deg;
+  }
+  to {
+    --ob-spin: 450deg;
+  }
+}
+
+/* ---------- фон ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 50%, rgb(10 10 14 / 38%), rgb(10 10 14 / 62%)),
+    rgb(10 10 14 / 12%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: ob-fade 0.7s ease-out 0.35s backwards;
+}
+
+/* ---------- свечение по периметру ---------- */
+
+/*
+ * Мягкое свечение от каждого края внутрь (как подсветка экрана при управлении компьютером):
+ * градиент Альфы, медленно бегущий по кругу, виден только у краёв — маска из четырёх
+ * затуханий от краёв. Углов не скругляем: свечение уходит в самые углы экрана.
+ */
+.glow {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from var(--ob-spin),
+    #ff2d5b,
+    #ff26f1 22%,
+    #ff8a5c 40%,
+    #ff203a 62%,
+    #ff26f1 82%,
+    #ff2d5b
+  );
+  /* плавный спад от края: яркая кромка и длинный мягкий хвост */
+  --ob-fall: rgb(0 0 0 / 100%) 0, rgb(0 0 0 / 55%) 18px, rgb(0 0 0 / 24%) 50px, rgb(0 0 0 / 8%) 95px,
+    rgb(0 0 0 / 0%) 150px;
+  -webkit-mask:
+    linear-gradient(to right, var(--ob-fall)),
+    linear-gradient(to left, var(--ob-fall)),
+    linear-gradient(to bottom, var(--ob-fall)),
+    linear-gradient(to top, var(--ob-fall));
+  mask:
+    linear-gradient(to right, var(--ob-fall)),
+    linear-gradient(to left, var(--ob-fall)),
+    linear-gradient(to bottom, var(--ob-fall)),
+    linear-gradient(to top, var(--ob-fall));
+  opacity: 0.5;
+  pointer-events: none;
+  animation:
+    ob-glow-in 1.2s var(--ob-ease) 0.45s backwards,
+    ob-breathe 3.6s ease-in-out 1.65s infinite;
+}
+
+@keyframes ob-glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ob-breathe {
+  50% {
+    opacity: 0.34;
+  }
+}
+
+/* точки поверх свечения (полутон, волны от краёв к центру) — EdgeDots */
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: ob-dots-in 1.4s var(--ob-ease) 0.55s backwards;
+}
+
+@keyframes ob-dots-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- середина ---------- */
+
+.divider {
+  position: absolute;
+  /* между заголовком и плашкой «Коснитесь…» — текст линия не пересекает */
+  top: 30%;
+  bottom: 22%;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: linear-gradient(
+    rgb(255 255 255 / 0%),
+    rgb(255 255 255 / 55%) 30%,
+    rgb(255 255 255 / 55%) 70%,
+    rgb(255 255 255 / 0%)
+  );
+  transform-origin: 50% 50%;
+  animation: ob-draw 0.9s var(--ob-ease) 0.8s backwards;
+}
+
+@keyframes ob-draw {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- половины ---------- */
+
+.side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  animation: ob-side 0.9s var(--ob-ease) 0.95s backwards;
+}
+
+.side[data-side="left"] {
+  left: 0;
+  --ob-from: -28px;
+}
+
+.side[data-side="right"] {
+  right: 0;
+  --ob-from: 28px;
+  animation-delay: 1.03s;
+}
+
+@keyframes ob-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--ob-from));
+  }
+}
+
+/* круг касания: слегка «нажимается» и пускает волну */
+.ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: ob-press 2.2s cubic-bezier(0.34, 1.56, 0.64, 1) 1.9s infinite;
+}
+
+.side[data-side="right"] .ring svg,
+.side[data-side="right"] .wave {
+  animation-delay: 3s;
+}
+
+@keyframes ob-press {
+  0%,
+  30%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(0.8);
+  }
+}
+
+.wave {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 38 241 / 70%);
+  opacity: 0;
+  animation: ob-wave 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1.9s infinite;
+}
+
+@keyframes ob-wave {
+  0%,
+  10% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  14% {
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* стеклянная плашка «Назад» / «Далее» */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  background: rgb(255 255 255 / 12%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+
+.arrow {
+  width: 20px;
+  height: 20px;
+  animation: ob-nudge 1.8s ease-in-out 2s infinite;
+}
+
+.side[data-side="left"] .arrow {
+  --ob-nudge: -5px;
+}
+
+.side[data-side="right"] .arrow {
+  --ob-nudge: 5px;
+}
+
+@keyframes ob-nudge {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(var(--ob-nudge));
+  }
+}
+
+.hint {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 20px;
+  color: rgb(255 255 255 / 62%);
+}
+
+/* ---------- тексты ---------- */
+
+.caption {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  width: 680px;
+  margin-left: -340px;
+  text-align: center;
+  animation: ob-rise 0.9s var(--ob-ease) 1.15s backwards;
+}
+
+.caption h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -1.4px;
+}
+
+.caption p {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 24px;
+  color: rgb(255 255 255 / 72%);
+}
+
+.start {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #0b0b0e;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  animation:
+    ob-rise-center 0.9s var(--ob-ease) 1.6s backwards,
+    ob-soft 2.4s ease-in-out 2.6s infinite;
+}
+
+@keyframes ob-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes ob-rise-center {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+}
+
+@keyframes ob-soft {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes ob-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- уход ---------- */
+
+.root[data-leaving] {
+  pointer-events: none;
+}
+
+.root[data-leaving] > * {
+  animation: ob-out 0.45s ease-out forwards;
+}
+
+.root[data-leaving] > .glow,
+.root[data-leaving] > .dots {
+  animation: ob-out-edge 0.75s ease-out forwards;
+}
+
+@keyframes ob-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ob-out-edge {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root *,
+  .root[data-leaving] > * {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

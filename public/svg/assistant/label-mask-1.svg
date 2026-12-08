@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="212" height="32" viewBox="0 0 212 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect id="FadeGradient" width="212" height="32" fill="url(#paint0_linear_0_15499)"/>
+<defs>
+<linearGradient id="paint0_linear_0_15499" x1="0" y1="16" x2="212" y2="16" gradientUnits="userSpaceOnUse">
+<stop offset="0.9"/>
+<stop offset="1" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

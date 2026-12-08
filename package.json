@@ -6,19 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "assets": "node scripts/optimize-assets.mjs",
+    "prebuild": "node scripts/optimize-assets.mjs",
+    "postbuild": "node scripts/build-precache.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "motion": "^15.0.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/postcss-pxtorem": "^6.1.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "postcss": "^8.5.34",
+    "postcss-pxtorem": "^6.1.0",
+    "sharp": "^0.35.6",
     "typescript": "^5"
   }
 }

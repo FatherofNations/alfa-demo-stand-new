@@ -1,0 +1,57 @@
+.controls {
+  position: absolute;
+  width: 223px;
+  height: 150px;
+}
+
+.union {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.15s ease;
+  touch-action: manipulation;
+}
+
+/* Frame 2147238154: Ø150 в (73, 0) */
+.next {
+  left: 73px;
+  top: 0;
+  width: 150px;
+  height: 150px;
+}
+
+/* Frame 2147238155: Ø70 в (0, 80) */
+.prev {
+  left: 0;
+  top: 80px;
+  width: 70px;
+  height: 70px;
+}
+
+.next:active {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.prev:active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.flip {
+  transform: rotate(180deg);
+}

@@ -1,0 +1,202 @@
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/*
+ * Подсветка под карточкой (запечена: scripts/figma/bake-feedback-wash.mjs), видимая часть с y=559
+ * кадра 900 — привязана к низу страницы (в плеере v2 страница выше 900).
+ */
+.wash {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1600px;
+  height: 341px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Picture вешает класс на сам <img> */
+.washImg {
+  display: block;
+  width: 1600px;
+  height: 341px;
+  max-width: none;
+}
+
+.wash[data-in] {
+  animation: wash-in 1.2s ease-out 0.65s both;
+}
+
+@keyframes wash-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+/* карточка — над подсветкой и нижней плашкой */
+.page > [data-fb="card"] {
+  z-index: 2;
+}
+
+/* 6: карточка поднимается из-под нижней плашки — после того как подъехал дашборд */
+.rise {
+  animation:
+    rise 0.8s cubic-bezier(0.32, 0.72, 0, 1) 0.8s both,
+    fade 0.35s ease-out 0.8s both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(150px) scale(0.97);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 7: вопрос мягко сдвигается от отступа экрана 6 к своему */
+.question {
+  transition: padding-left 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.rateStars {
+  align-self: flex-start;
+}
+
+/* звезда, которая только что загорелась, «вспыхивает» */
+.rateStars[data-n="1"] [data-star="0"],
+.rateStars[data-n="2"] [data-star="1"],
+.rateStars[data-n="3"] [data-star="2"],
+.rateStars[data-n="4"] [data-star="3"],
+.rateStars[data-n="5"] [data-star="4"] {
+  animation: star-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes star-pop {
+  from {
+    transform: scale(0.6);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+}
+
+/* 7: место звёзд экрана 6 схлопывается (их высота 48) */
+.collapse {
+  height: 0;
+  animation: collapse 0.6s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes collapse {
+  from {
+    height: 48px;
+  }
+}
+
+/* появление новых блоков внутри растущей карточки */
+.fadeUp {
+  animation:
+    fade 0.45s ease-out 0.08s both,
+    up 0.6s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes up {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+/* 8: курсор в поле */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 20px;
+  margin-left: 1px;
+  vertical-align: top;
+  background: #897eff;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 9: отправленный текст — пузырь «выпрыгивает» из правого нижнего угла */
+.sent > * {
+  transform-origin: 100% 100%;
+  animation:
+    sent 0.6s cubic-bezier(0.34, 1.36, 0.64, 1) both,
+    fade 0.25s ease-out both;
+}
+
+@keyframes sent {
+  from {
+    transform: translateY(40px) scale(0.92);
+  }
+}
+
+/* поле после отправки: пустое, текст из него улетел */
+.sending [data-fb="input-text"] {
+  animation: fade 0.4s ease-out both;
+}
+
+.thinking {
+  padding-left: 52px;
+}
+
+.thinking > * {
+  margin: 14px 0 20px;
+}
+
+/* ответ проявляется сверху вниз, как в чате ассистента */
+.answer {
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0%;
+  mask-position: 0 0%;
+  animation: answer-in 1s cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+@keyframes answer-in {
+  from {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  70% {
+    filter: blur(0);
+  }
+  to {
+    -webkit-mask-position: 0 0%;
+    mask-position: 0 0%;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wash[data-in],
+  .rise,
+  .rateStars [data-star],
+  .collapse,
+  .fadeUp,
+  .sent > *,
+  .sending [data-fb="input-text"],
+  .answer {
+    animation: none;
+  }
+}

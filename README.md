@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Демо-стенд
 
-## Getting Started
+Слайд-шоу интерфейсов в оболочке «плеер» для iPad (браузер). План — в [PLAN.md](PLAN.md).
 
-First, run the development server:
+## Команды
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev       # дев-сервер, http://localhost:3000
+npm run assets    # оптимизировать картинки из assets-src/ → public/assets/ (AVIF + WebP)
+npm run build     # статическая сборка в out/ (перед ней автоматически выполняется assets)
+npm run lint
+npm run typecheck
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Предзагрузка и офлайн
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+После статической сборки `scripts/build-precache.mjs` создаёт `out/precache-manifest.json` и подставляет
+версию ресурсов в `out/sw.js`. Service Worker (`public/sw.js`) сохраняет стартовую страницу и статику
+в Cache Storage, включая видео с поддержкой диапазонов байтов. С экрана выбора сегмента
+`src/lib/preloader.ts` в фоне скачивает ресурсы обоих сценариев, выбирает AVIF или WebP и прогревает шрифты.
+`src/lib/decodeCache.ts` удерживает декодированные картинки текущего слайда, двух следующих и предыдущего,
+а в плеере ещё и картинки финала. Если ресурсы целевого слайда ещё готовятся, переход ждёт их до 1,2 с.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Service Worker работает по HTTPS или на localhost и не регистрируется в `next dev`; более того, `next dev` снимает SW и чистит кэш `demo-*`, оставшиеся от production-сборки на том же адресе. Для проверки офлайна
+сначала откройте production-сборку с сетью и дождитесь заполнения кэша. Сбросить его можно через
+DevTools → Application → Clear storage. Сборка с изменёнными ресурсами получает новую версию кэша.
 
-## Learn More
+## Как верстать
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Холст 1194×834** (iPad Pro 11", Figma). Каждый экран оборачивается в `<Stage>`: контент вписывается
+  в экран целиком, фон (`background`) растягивается на весь вьюпорт без полос.
+- **Пиксели — как в Figma.** В CSS пишем `px` из макета, PostCSS переводит их в `rem`, а `1rem` = масштаб
+  холста. Чтобы значение не масштабировалось, пишите `PX` заглавными.
+- **Картинки** — экспорт из Figma в **2x** в `assets-src/<папка>/<имя>.png`, затем `npm run assets`.
+  В вёрстке: `<Picture name="папка/имя" />` (AVIF с фоллбэком на WebP, размеры из манифеста).
+- **Иконки и векторные элементы** — SVG, свечения и градиенты — по возможности CSS.
+- **Свечения (круги с Layer blur)** — параметры из SVG-экспорта Figma (`r`, `stdDeviation`); точный профиль
+  размытия — `src/lib/glow.ts` (градиент или запекание, без CSS-фильтров). Figma рендерит blur уже, чем пишет
+  в экспорт, — это учитывает коэффициент `FIGMA_BLUR_K` в `src/lib/glow.ts`.
+- **Режимы наложения (color-dodge и т. п.)** — в CSS `mix-blend-mode` не используем: Safari рисует их иначе,
+  чем Figma и Chromium (пересвет, рябь от дизеринга). Пара «normal + color-dodge» поверх чёрного — `<DodgeGlow>`
+  (смешивание посчитано в градиенте). Фоны экранов запекаем в картинки (смешивание по формулам W3C):
+  - `scripts/figma/bake-player-bg.mjs` → `player/background` (1/4 разрешения, ~2 КБ);
+  - `scripts/figma/bake-planet-screens.mjs` → `welcome|final/background` (1/4) и `welcome|final/planet`
+    (круг «планеты» в 2x с прозрачностью — резкий край и текстура).
+  В вёрстке — `<BakedBackground>` и `<BakedPlanet>` (`src/components/Baked`); области должны совпадать
+  с константами скриптов. Промежуточные файлы для запекания — `scripts/figma/intermediate/`.
+- **Хэш экрана** меняем через `location.replace`, не `history.replaceState`: Next.js перехватывает
+  `replaceState` и позже записывает свою копию URL.
+- **Фото с маской-градиентом** — маску запекаем в альфа-канал при подготовке исходника
+  (см. `scripts/figma/prepare-welcome.mjs`): Figma умножает цвет на k², а прозрачность — на k.
+- **Сверка с макетом** — рендер фрейма из Figma 1194×834 кладём в `design-ref/` (в git не попадает)
+  и сравниваем со снимком страницы того же размера.
+- **Сценарии** и порядок слайдов — `src/scenarios/index.ts`. Слайд — заглушка (`image`) или живая вёрстка
+  (`component: ComponentType<SlideProps>`). Компонент верстается в координатах кадра Figma **1600×900** —
+  `<PageFrame>` вписывает его в экран ноутбука одним `scale(0.6442625)`. Пропсы: `active` (слайд на экране —
+  запускать анимации) и `onDone()` (досмотрен — плеер листает дальше). Смена слайдов — растворение,
+  при каждом заходе компонент монтируется заново.
+- **Живые слайды** — `src/slides/<сценарий>/…`. Вход (экраны 1–2): `src/slides/small/login`, видео (3):
+  `src/slides/small/intro` + `src/lib/introVideo.ts` (звук разблокируется на первом касании — не убирайте
+  `installIntroVideoUnlock` из `App`). Ролик — `public/video/intro.mp4` (H.264 `faststart`).
+  Под аркой — экран 2 в конечном виде (`.still` гасит его анимации), видео играет уже в арке. За 1.2 с
+  до конца (`EXIT_MS`) маска сжимается в арку и одновременно уезжает вниз, под ней — главная с
+  подъезжающими блоками; затем `onDone`, и экран 4 (`continueFromIntro`) приходит без повторного появления.
+  Звук в конце затухает за последние 0.36 с (`FADE_S`, после фразы — там только музыка): через Web Audio
+  GainNode (на iPad `volume` не работает), контекст создаётся в жесте разблокировки; без него — `volume`.
+  Картинки живого слайда перечисляйте в `preload` его записи в `src/scenarios/index.ts`.
+- **Ассистент** — `src/components/assistant`: `AssistantShell` (шапка + панель), кирпичики сообщений
+  (`messages.tsx`), `AssistantChat` (диалог проигрывается сам по списку шагов), `AssistantRise`
+  (переход с главной). Новый экран с чатом = `AssistantShell` + `AssistantChat steps={…}`,
+  пример — `src/slides/small/assistant/PointsScreen.tsx`. Главная (экран 4) — `src/slides/small/dashboard`;
+  её `data-part`/`data-flip` нужны для перехода — не переименовывайте.
+  Появление страницы — `src/components/motion/Entrance`: фон приходит с растворением слайда, блоки
+  с `data-part` (sidebar → topbar → content → assistant-bar) подъезжают снизу по очереди (экраны 4 и 6).
+  `AssistantRise` меряет рамки `data-flip` до запуска анимаций — иначе в обратную сторону логотип
+  прилетает на сдвинутый сайдбар и прыгает.
+  Разделители шапки (`data-flip="divider-…"`) есть и на главной, и у ассистента — при подъёме чата они
+  перелетают вместе с кнопками; `data-flip-scale` — элемент заодно меняет размер (24 → 40 px).
+  Диалог на несколько слайдов (10–17, `BusinessScreens.tsx`): `history` — что уже было, `steps` — новое,
+  `{kind: "remove", id}` — схлопнуть элемент; `AssistantRise reverse` — закрыть чат обратно на главную.
+- **Имитация касания при «Далее»** — `src/components/TapCue/tapCue.ts`. У слайда в `src/scenarios/index.ts`
+  задайте `tap` — CSS-селектор элемента: при нажатии «Далее» (кнопка, стрелка, свайп) над ним появится
+  розовый круг (Figma: Ellipse 28250), «нажмёт» — элемент просядет с отдачей, — и только потом слайд
+  сменится — в самой нажатой точке (~0.55 с); отпускание с отдачей доигрывает уходящий слайд. Круг встаёт в центр видимой части элемента (объединение дочерних элементов).
+  Нет `tap` или элемента на экране — листается сразу; автопереход после видео касание не показывает.
+  Селектор может выбрать несколько элементов (круг — в центр их общей рамки); декоративные `aria-hidden`
+  слои не учитываются; если цель ещё не проявилась — листается сразу.
+  Сейчас: 1 — «Войти по лицу», 4 — поле «Спросите что-нибудь», 5 — закрыть ассистента, 8 — «Отправить
+  отзыв», 10 и 14 — строка уведомления, 11 — первая подсказка. Часть кадров в Figma — картинки, и круг там
+  нарисован в картинке: ищите его глазами, а не по слоям.
+- **Выбор сегмента** — карточка раскрывается на весь экран (`ExpandOverlay` в `Welcome.tsx`, 0.62 с),
+  содержимое растворяется, экран заливается чёрным фоном карточки; плеер проявляется из чёрной шторки
+  (`App.module.css`, `.curtain`).
+- **Вход в плеер** — ноутбук со стрелками подъезжает снизу на 56 px и проявляется (`.device` в `Player`).
+- **Плеер v2** — `/v2/` (дальше тот же хэш: `/v2/#small/3`), `src/components/screens/PlayerV2`.
+  Без кнопок, интерфейс на весь экран: страница 1600 × (по экрану), масштаб по ширине, высота тянется
+  (переменные `--page-w/--page-h/--page-scale` для `PageFrame`). Поэтому всё, что в кадре 900 стоит
+  у низа, привязывайте к `bottom`, а не к `top` (подсветка отзыва, градиент входа, арка видео).
+  Листание — касание правой/левой половины экрана (край со стороны касания коротко светится) и стрелки.
+  При входе в сценарий — онбординг (`Onboarding`): мягкое свечение от краёв (градиент Альфы, углы
+  не скруглены) и поверх — полутон из точек с волнами от краёв к центру (`EdgeDots`, canvas), подписи половин; гаснет
+  по касанию или клавише. Офлайн-страница для `/v2/` кэшируется отдельно (`public/sw.js`).
+- **Стрелки плеера** лежат поверх экрана ноутбука (`.controls`, `z-index: 10`); у экрана — свой контекст
+  наложения (`isolation`), поэтому z-index внутри слайдов наружу не вылезает.
+- **Отзыв (6–9)** — `src/slides/small/feedback` (карточка и анимации) поверх `src/slides/small/accountant`.
+  Общий «растущий блок» — `src/components/motion/Grow` (новый блок раскрывается по высоте, всё выше уезжает).
+- **Заглушки «Малого бизнеса»** — экспорты кадров 2x в `design-ref/small/sNN@2x.png` →
+  `node scripts/figma/prepare-small-slides.mjs` → `assets-src/slides/small/NN.png`.
+- **Шрифты** — `src/fonts/` (из core-ds/core-components): Alfa Interface Sans для интерфейса, Styrene UI для заголовков.

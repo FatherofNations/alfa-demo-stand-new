@@ -1,0 +1,32 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f2f3f5;
+}
+
+.from,
+.to {
+  position: absolute;
+  inset: 0;
+}
+
+/* До старта видна только главная: шапка и панель ассистента спрятаны */
+.root[data-stage="from"]:not([data-reverse]) .to [data-part="header-bg"],
+.root[data-stage="from"]:not([data-reverse]) .to [data-flip] {
+  visibility: hidden;
+}
+
+.root[data-stage="from"]:not([data-reverse]) .to [data-part="panel"] {
+  transform: translateY(100%);
+}
+
+/* обратный переход: до старта видно только окно ассистента */
+.root[data-reverse][data-stage="from"] .from {
+  visibility: hidden;
+}
+
+/* Пока главная видна, курсор/касания не нужны ни там, ни там */
+.from {
+  pointer-events: none;
+}

@@ -1,0 +1,176 @@
+/* Строки ленты — Grow (components/motion) */
+.row {
+  width: 100%;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+}
+
+/* Тег даты — мягко проявляется с лёгким увеличением */
+.tag {
+  animation: tag-in 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Пузырь пользователя: из правого нижнего угла, с небольшим перелётом, как в iMessage */
+.user > * {
+  transform-origin: 100% 100%;
+  animation:
+    bubble-in 0.62s cubic-bezier(0.34, 1.36, 0.64, 1) both,
+    fade-in 0.28s ease-out both;
+}
+
+@keyframes bubble-in {
+  from {
+    transform: translateY(14px) scale(0.92);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* «Печатает»: три точки по очереди */
+.typing {
+  display: flex;
+  gap: 6px;
+  height: 24px;
+  margin: 24px 0 12px;
+  padding-left: 2px;
+  align-items: center;
+  animation: fade-in 0.3s ease-out both;
+}
+
+.typing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(4, 4, 19, 0.3);
+  animation: dot 1.1s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* Ответ: текст проявляется сверху вниз мягкой маской + уходит расфокус */
+.text {
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0%;
+  mask-position: 0 0%;
+  animation: text-in 0.9s cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+@keyframes text-in {
+  from {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  70% {
+    filter: blur(0);
+  }
+  to {
+    -webkit-mask-position: 0 0%;
+    mask-position: 0 0%;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* Действия под ответом — место занято сразу (без второго скачка высоты), видны позже */
+.actions {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.4s ease-out,
+    transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.actionsOn {
+  opacity: 1;
+  transform: none;
+}
+
+/* отдельный ряд действий появляется сам по себе */
+.actionsIn {
+  animation: actions-in 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes actions-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* подсказки выезжают по одной */
+.suggestions > * {
+  animation: suggestion-in 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.suggestions > :nth-child(2) {
+  animation-delay: 0.09s;
+}
+
+.suggestions > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.suggestions > :nth-child(4) {
+  animation-delay: 0.27s;
+}
+
+@keyframes suggestion-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionsIn,
+  .suggestions > *,
+  .tag,
+  .user > *,
+  .typing,
+  .text {
+    animation: none;
+  }
+  .actions {
+    transition: none;
+  }
+}

@@ -1,0 +1,93 @@
+.root {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+/* Экран 2 под аркой — сразу в конечном виде (его анимации с fill: both → длительность 0) */
+.still {
+  position: absolute;
+  inset: 0;
+}
+
+.still :global(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+}
+
+/*
+ * Арка — маска из Figma 6693:375024: эллипс 1446×1685 в (97, 199) поверх кадра видео 1604×902,
+ * который стоит в (-2, -1). В координатах страницы: центр (818, 1040.5), полуоси 723 × 842.5.
+ * Раскрытая маска — тот же центр, полуоси с запасом накрывают все углы страницы.
+ * Центр — от низа страницы (1040.5 = 900 + 140.5): в плеере v2 страница выше 900.
+ */
+.arch {
+  position: absolute;
+  inset: 0;
+  -webkit-clip-path: ellipse(723px 842.5px at 818px calc(100% + 140.5px));
+  clip-path: ellipse(723px 842.5px at 818px calc(100% + 140.5px));
+  animation: rise 1s cubic-bezier(0.32, 0.72, 0, 1) both;
+  transition:
+    clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    -webkit-clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform, clip-path;
+}
+
+.arch[data-open] {
+  -webkit-clip-path: ellipse(1700px 2000px at 818px calc(100% + 140.5px));
+  clip-path: ellipse(1700px 2000px at 818px calc(100% + 140.5px));
+}
+
+/* Уход: маска сжимается в арку и одновременно арка уезжает вниз (с разгоном) */
+.arch[data-exit] {
+  -webkit-clip-path: ellipse(723px 842.5px at 818px calc(100% + 140.5px));
+  clip-path: ellipse(723px 842.5px at 818px calc(100% + 140.5px));
+  animation: drop 1.1s cubic-bezier(0.5, 0, 0.75, 0) both;
+  transition:
+    clip-path 0.85s cubic-bezier(0.45, 0, 0.35, 1),
+    -webkit-clip-path 0.85s cubic-bezier(0.45, 0, 0.35, 1);
+}
+
+@keyframes drop {
+  to {
+    transform: translateY(720px);
+  }
+}
+
+/* Арка целиком ниже страницы → на место */
+@keyframes rise {
+  from {
+    transform: translateY(720px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.poster,
+.holder,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster,
+.video {
+  display: block;
+  object-fit: cover;
+}
+
+.video {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch {
+    animation: none;
+    transition: none;
+  }
+}

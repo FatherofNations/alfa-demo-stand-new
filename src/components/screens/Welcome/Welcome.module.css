@@ -1,0 +1,135 @@
+/* Figma 6592:576260 */
+.title {
+  position: absolute;
+  left: 50%;
+  top: 86px;
+  transform: translateX(-50%);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 50px;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+}
+
+/* Frame 2147238496 */
+.cards {
+  position: absolute;
+  left: 50%;
+  top: 197px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 29.831px;
+  align-items: center;
+}
+
+.card {
+  position: relative;
+  flex: none;
+  width: 308.249px;
+  height: 440px;
+  border-radius: 42.2px;
+  overflow: hidden;
+  background: #000;
+  /* скругление + overflow для дочерних слоёв в Safari */
+  isolation: isolate;
+  transform: translateZ(0);
+  transition: transform 0.2s ease;
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 4px;
+}
+
+.person {
+  position: absolute;
+  left: 0;
+  width: 308.249px;
+  height: auto;
+}
+
+.small .person {
+  top: 58.418px;
+  height: 326.893px;
+}
+
+.large .person {
+  top: 69px;
+  height: 299.354px;
+}
+
+/* «Малый бизнес» / «Крупный бизнес» — Styrene A LC Medium 19.887 */
+.label {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 19.887px;
+  line-height: 1.2;
+  letter-spacing: 0.1487px;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+}
+
+.small .label {
+  top: 383.639px;
+  margin-left: 0.45px;
+}
+
+.large .label {
+  top: 387.367px;
+  margin-left: 1.22px;
+}
+
+/* Frame 2147240391 «Просмотрено» */
+.badge {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 44px;
+  padding: 7px 5px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.13);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0.38px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* Раскрытие выбранной карточки на весь экран (см. ExpandOverlay) */
+.expand {
+  position: fixed;
+  z-index: 50;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+  /* скругление + overflow в Safari */
+  isolation: isolate;
+}
+
+/* содержимое карточки в своём размере — по центру растущей рамки */
+.expandFace {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 308.249px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}

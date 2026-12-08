@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cover">
+<g clip-path="url(#clip0_0_1549)">
+<path id="Stack Card" d="M21 0C22.6569 0 24 1.34315 24 3V13C24 14.6569 22.6569 16 21 16H3C1.34315 16 0 14.6569 0 13H18C19.6569 13 21 11.6569 21 10V0Z" fill="#BABBC2"/>
+<g id="Logo Alfa XS">
+<path id="Vector" d="M3.34959 2.65659L2.98705 3.63702H3.70542L3.363 2.65659H3.34959ZM3.37643 2.11768C3.66748 2.11768 3.75242 2.27564 3.8261 2.47561L4.58823 4.54415H4.0243L3.8531 4.05238H2.83263L2.64801 4.54415H2.11765L2.91741 2.47561C2.995 2.27499 3.08539 2.11768 3.37643 2.11768ZM2.11765 5.09562H4.58823V5.64709H2.11765V5.09562Z" fill-rule="evenodd" clip-rule="evenodd" fill="#121213"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1549">
+<rect width="24" height="16" rx="3" fill="white"/>
+</clipPath>
+</defs>
+</svg>

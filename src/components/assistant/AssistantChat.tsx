@@ -1,0 +1,239 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Grow } from "@/components/motion/Grow";
+import { reducedMotion } from "@/components/motion/reducedMotion";
+import {
+  AssistantActions,
+  AssistantText,
+  DateTag,
+  Placeholder,
+  Spacer,
+  Suggestions,
+  UserMessage,
+} from "./messages";
+import s from "./AssistantChat.module.css";
+
+/**
+ * Диалог с ассистентом, который «проигрывается» сам: сообщения появляются по очереди.
+ * Один компонент на все экраны с чатом — меняется только список шагов.
+ *
+ * Как появляются сообщения (в духе iMessage):
+ *  - каждое новое сообщение занимает место плавно: высота строки растёт от 0, и вся
+ *    лента мягко уезжает вверх (колонка прижата к низу, над полем ввода);
+ *  - пузырь пользователя «выпрыгивает» из правого нижнего угла с лёгким перелётом;
+ *  - ответ ассистента: сначала три точки «печатает», потом текст проявляется сверху вниз
+ *    мягкой маской с расфокусом, следом — кнопки действий.
+ *
+ * Диалог, растянутый на несколько слайдов: `history` — то, что уже было на прошлом слайде
+ * (рисуется сразу, без анимации), `steps` — что доигрывается на этом. Шаг `remove` плавно
+ * схлопывает элемент по `id` (например, подсказки после выбора или кнопки действий, которые
+ * переезжают под новый ответ).
+ */
+
+type Id = { id?: string };
+export type ChatStep =
+  | (Id & { kind: "tag"; text: string })
+  | (Id & { kind: "user"; text: ReactNode; time: string; width?: number })
+  | (Id & {
+      kind: "assistant";
+      content: ReactNode;
+      actions?: boolean;
+      /** Первое сообщение ассистента в ленте (без вопроса над ним) — больше отступ сверху */
+      first?: boolean;
+      /** Сколько «печатает» до ответа, мс (0 — без точек) */
+      typingMs?: number;
+    })
+  /** Серая заглушка будущего виджета */
+  | (Id & { kind: "placeholder"; label: string; height: number; typingMs?: number })
+  | (Id & { kind: "actions" })
+  | (Id & { kind: "suggestions"; items: string[] })
+  | (Id & { kind: "spacer"; height: number })
+  | { kind: "remove"; id: string };
+
+type Shown = Exclude<ChatStep, { kind: "remove" }>;
+
+/** Паузы сценария, мс */
+const GAP_AFTER_TAG = 280;
+const GAP_AFTER_USER = 650;
+const TYPING_MS = 1100;
+const TEXT_REVEAL_MS = 900;
+const GAP_AFTER_ASSISTANT = 900;
+const GAP_AFTER_TEXT = 450;
+const GAP_AFTER_BLOCK = 500;
+const GAP_AFTER_REMOVE = 380;
+const SUGGESTION_STAGGER = 90;
+
+type Phase = "typing" | "text" | "done";
+/** step — индекс в общем списке (history + показываемые steps); remove — id */
+type Event = { at: number; step?: number; phase?: Phase; remove?: string };
+
+function schedule(steps: ChatStep[], offset: number): Event[] {
+  const events: Event[] = [];
+  let t = 0;
+  let i = offset;
+  steps.forEach((step) => {
+    if (step.kind === "remove") {
+      events.push({ at: t, remove: step.id });
+      t += GAP_AFTER_REMOVE;
+      return;
+    }
+    const n = i++;
+    switch (step.kind) {
+      case "tag":
+        events.push({ at: t, step: n });
+        t += GAP_AFTER_TAG;
+        break;
+      case "user":
+        events.push({ at: t, step: n });
+        t += GAP_AFTER_USER;
+        break;
+      case "spacer":
+        events.push({ at: t, step: n });
+        break;
+      case "actions":
+        events.push({ at: t, step: n });
+        t += GAP_AFTER_TEXT;
+        break;
+      case "suggestions":
+        events.push({ at: t, step: n });
+        t += step.items.length * SUGGESTION_STAGGER + GAP_AFTER_BLOCK;
+        break;
+      case "placeholder":
+      case "assistant": {
+        const typing = step.typingMs ?? (step.kind === "assistant" ? TYPING_MS : 0);
+        events.push({ at: t, step: n, phase: typing > 0 ? "typing" : "text" });
+        if (typing > 0) events.push({ at: t + typing, step: n, phase: "text" });
+        t += typing + TEXT_REVEAL_MS * 0.6;
+        if (step.kind === "assistant" && step.actions) {
+          events.push({ at: t, step: n, phase: "done" });
+          t += GAP_AFTER_ASSISTANT;
+        } else t += step.kind === "assistant" ? GAP_AFTER_TEXT : GAP_AFTER_BLOCK;
+        break;
+      }
+    }
+  });
+  return events;
+}
+
+export function AssistantChat({
+  history = [],
+  steps,
+  active,
+  startDelay = 0,
+  onDone,
+}: {
+  /** Уже показанное (прошлый слайд) — сразу и без анимации */
+  history?: ChatStep[];
+  steps: ChatStep[];
+  /** Пока false — новые шаги не идут; стал true — сценарий пошёл */
+  active: boolean;
+  startDelay?: number;
+  /** Последнее сообщение показано полностью */
+  onDone?: () => void;
+}) {
+  const past = useMemo(() => history.filter((x): x is Shown => x.kind !== "remove"), [history]);
+  const pastRemoved = useMemo(
+    () => new Set(history.flatMap((x) => (x.kind === "remove" ? [x.id] : []))),
+    [history],
+  );
+  const items = useMemo(
+    () => [...past, ...steps.filter((x): x is Shown => x.kind !== "remove")],
+    [past, steps],
+  );
+  const events = useMemo(() => schedule(steps, past.length), [steps, past.length]);
+  const [fired, setFired] = useState(0);
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    if (reducedMotion()) {
+      const id = setTimeout(() => setFired(events.length));
+      return () => clearTimeout(id);
+    }
+    const timers = events.map((e, i) => setTimeout(() => setFired((f) => Math.max(f, i + 1)), startDelay + e.at));
+    const last = events.at(-1);
+    if (last) timers.push(setTimeout(() => doneRef.current?.(), startDelay + last.at + TEXT_REVEAL_MS));
+    return () => timers.forEach(clearTimeout);
+  }, [active, events, startDelay]);
+
+  // Состояние элементов — из уже сработавших событий
+  const state = new Map<number, Phase | true>();
+  const removed = new Set(pastRemoved);
+  events.slice(0, fired).forEach((e) => {
+    if (e.remove) removed.add(e.remove);
+    else if (e.step !== undefined) state.set(e.step, e.phase ?? true);
+  });
+
+  return (
+    <>
+      {items.map((item, i) => {
+        const isPast = i < past.length;
+        if (isPast && item.id && pastRemoved.has(item.id)) return null;
+        const st = isPast ? "done" : state.get(i);
+        if (!st) return null;
+        return (
+          <Grow
+            key={item.id ?? i}
+            className={s.row}
+            innerClassName={item.kind === "tag" ? s.center : undefined}
+            appear={!isPast}
+            collapsed={!!item.id && removed.has(item.id)}
+          >
+            <Item item={item} phase={st === true ? "done" : st} animate={!isPast} />
+          </Grow>
+        );
+      })}
+    </>
+  );
+}
+
+function Item({ item, phase, animate }: { item: Shown; phase: Phase; animate: boolean }) {
+  const a = (cls: string) => (animate ? cls : undefined);
+  switch (item.kind) {
+    case "tag":
+      return <DateTag className={a(s.tag)}>{item.text}</DateTag>;
+    case "user":
+      return (
+        <UserMessage className={a(s.user)} width={item.width} time={item.time}>
+          {item.text}
+        </UserMessage>
+      );
+    case "spacer":
+      return <Spacer height={item.height} />;
+    case "actions":
+      return <AssistantActions className={animate ? s.actionsIn : undefined} />;
+    case "suggestions":
+      return <Suggestions items={item.items} className={a(s.suggestions)} />;
+    case "placeholder":
+      if (phase === "typing") return <Typing />;
+      return <Placeholder label={item.label} height={item.height} className={a(s.text)} />;
+    case "assistant":
+      if (phase === "typing") return <Typing />;
+      return (
+        <div data-msg="assistant">
+          <AssistantText first={item.first} className={a(s.text)}>
+            {item.content}
+          </AssistantText>
+          {item.actions && (
+            <AssistantActions
+              className={!animate ? undefined : phase === "done" ? `${s.actions} ${s.actionsOn}` : s.actions}
+            />
+          )}
+        </div>
+      );
+  }
+}
+
+function Typing() {
+  return (
+    <div className={s.typing} aria-label="Ассистент печатает">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}

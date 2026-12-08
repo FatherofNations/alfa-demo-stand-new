@@ -1,0 +1,112 @@
+.page {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fff;
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.content,
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.overlay {
+  z-index: 1;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  height: 72px;
+  padding-inline: 12px 24px;
+}
+
+.logoCell {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.logoIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.logoLetter {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+}
+
+.wordmark {
+  width: 123px;
+  height: 16px;
+}
+
+.help,
+.action {
+  display: grid;
+  place-items: center;
+  font: 500 16px / 20px var(--font-ui);
+}
+
+/* Кнопка 64px по центру шапки 72px; в рендере Figma текст плотнее Medium */
+.help {
+  align-self: center;
+  height: 64px;
+  font-weight: 700;
+}
+
+.column {
+  position: absolute;
+  top: 302px;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tile {
+  width: 100px;
+  height: 100px;
+  padding-top: 27px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #fdfdfd, #fae9f5);
+}
+
+.fingerFrame {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline: auto;
+}
+
+.finger {
+  width: 36.9165px;
+  height: 40.0526px;
+}
+
+.heading {
+  margin: 32px 0 0;
+  font: 700 40px / 48px var(--font-heading);
+  letter-spacing: -1.2px;
+}
+
+.action {
+  width: 364px;
+  height: 56px;
+  margin-top: 40px;
+  border-radius: 16px;
+  background: #212124;
+  color: #fff;
+}

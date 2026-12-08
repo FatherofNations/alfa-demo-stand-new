@@ -1,0 +1,77 @@
+/* Плеер v2: интерфейс на всю доступную площадь окна */
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  /* касания — только наши зоны, без системного «подсветить нажатие» */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  /* свой контекст наложения: z-index слайдов не вылезает поверх зон */
+  isolation: isolate;
+}
+
+/* Две невидимые половины экрана поверх интерфейса */
+.zones {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.zone {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.zone:focus-visible {
+  outline: none;
+}
+
+/* Отклик на касание: мягкое свечение у края со стороны касания */
+.flash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 11;
+  width: 160px;
+  pointer-events: none;
+  animation: flash 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flash[data-side="left"] {
+  left: 0;
+  background: linear-gradient(90deg, rgb(255 45 91 / 34%), rgb(255 38 241 / 10%) 45%, transparent);
+}
+
+.flash[data-side="right"] {
+  right: 0;
+  background: linear-gradient(270deg, rgb(255 45 91 / 34%), rgb(255 38 241 / 10%) 45%, transparent);
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    display: none;
+  }
+}

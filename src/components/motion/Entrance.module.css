@@ -1,0 +1,50 @@
+/*
+ * Появление страницы: фон приходит вместе с фейдом слайда (0.45 с), а крупные блоки
+ * (`data-part`) следом подъезжают снизу и проявляются — по очереди.
+ * Задержка всей волны — переменная --enter-delay.
+ */
+.root {
+  position: absolute;
+  inset: 0;
+}
+
+.root[data-enter] :global([data-part]) {
+  animation:
+    enter-up 0.9s cubic-bezier(0.32, 0.72, 0, 1) backwards,
+    enter-fade 0.5s ease-out backwards;
+  animation-delay: calc(var(--enter-delay, 250ms) + var(--part-delay, 0ms));
+}
+
+.root[data-enter] :global([data-part="sidebar"]) {
+  --part-delay: 0ms;
+}
+
+.root[data-enter] :global([data-part="topbar"]) {
+  --part-delay: 70ms;
+}
+
+.root[data-enter] :global([data-part="content"]) {
+  --part-delay: 140ms;
+}
+
+.root[data-enter] :global([data-part="assistant-bar"]) {
+  --part-delay: 220ms;
+}
+
+@keyframes enter-up {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-enter] :global([data-part]) {
+    animation: none;
+  }
+}

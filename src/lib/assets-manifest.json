@@ -1,0 +1,302 @@
+{
+  "accountant/avatar": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "accountant/business-one": {
+    "width": 44,
+    "height": 28,
+    "alpha": true
+  },
+  "accountant/card-promo": {
+    "width": 64,
+    "height": 96,
+    "alpha": true
+  },
+  "accountant/cash-promo": {
+    "width": 64,
+    "height": 80,
+    "alpha": true
+  },
+  "accountant/company": {
+    "width": 40,
+    "height": 40,
+    "alpha": false
+  },
+  "accountant/payroll-promo": {
+    "width": 64,
+    "height": 93,
+    "alpha": true
+  },
+  "accountant/pie-task": {
+    "width": 50,
+    "height": 50,
+    "alpha": true
+  },
+  "accountant/prize": {
+    "width": 54,
+    "height": 54,
+    "alpha": true
+  },
+  "accountant/tariff-task": {
+    "width": 50,
+    "height": 50,
+    "alpha": true
+  },
+  "accountant/transfer-task": {
+    "width": 50,
+    "height": 50,
+    "alpha": true
+  },
+  "assistant/avatar": {
+    "width": 24,
+    "height": 36,
+    "alpha": true
+  },
+  "assistant/company": {
+    "width": 40,
+    "height": 40,
+    "alpha": false
+  },
+  "assistant/footer-bg": {
+    "width": 512,
+    "height": 60,
+    "alpha": true
+  },
+  "dashboard/acquiring": {
+    "width": 75,
+    "height": 60,
+    "alpha": true
+  },
+  "dashboard/card-mir": {
+    "width": 24,
+    "height": 15,
+    "alpha": true
+  },
+  "dashboard/card-red": {
+    "width": 24,
+    "height": 15,
+    "alpha": true
+  },
+  "dashboard/card-silver": {
+    "width": 24,
+    "height": 15,
+    "alpha": true
+  },
+  "dashboard/clover": {
+    "width": 20,
+    "height": 20,
+    "alpha": true
+  },
+  "dashboard/company": {
+    "width": 40,
+    "height": 40,
+    "alpha": false
+  },
+  "dashboard/discount": {
+    "width": 158,
+    "height": 158,
+    "alpha": true
+  },
+  "dashboard/entrepreneur": {
+    "width": 24,
+    "height": 36,
+    "alpha": true
+  },
+  "dashboard/guarantee": {
+    "width": 176,
+    "height": 176,
+    "alpha": true
+  },
+  "dashboard/outlined-tile": {
+    "width": 32,
+    "height": 32,
+    "alpha": true
+  },
+  "dashboard/protection": {
+    "width": 58,
+    "height": 58,
+    "alpha": true
+  },
+  "dashboard/tariff": {
+    "width": 56,
+    "height": 56,
+    "alpha": true
+  },
+  "feedback/sparkles": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "feedback/wash": {
+    "width": 1600,
+    "height": 341,
+    "alpha": true
+  },
+  "feedback/writing-hand": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "final/background": {
+    "width": 250,
+    "height": 400,
+    "alpha": false
+  },
+  "final/planet": {
+    "width": 1394,
+    "height": 504,
+    "alpha": true
+  },
+  "intro/poster": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "login/gradient": {
+    "width": 525,
+    "height": 490,
+    "alpha": true
+  },
+  "player/background": {
+    "width": 250,
+    "height": 400,
+    "alpha": false
+  },
+  "player/laptop": {
+    "width": 1195,
+    "height": 851,
+    "alpha": true
+  },
+  "slides/placeholder-1": {
+    "width": 1031,
+    "height": 580,
+    "alpha": true
+  },
+  "slides/placeholder-2": {
+    "width": 1031,
+    "height": 580,
+    "alpha": true
+  },
+  "slides/placeholder-3": {
+    "width": 1031,
+    "height": 580,
+    "alpha": true
+  },
+  "slides/placeholder-4": {
+    "width": 1031,
+    "height": 580,
+    "alpha": true
+  },
+  "slides/placeholder-5": {
+    "width": 1031,
+    "height": 580,
+    "alpha": true
+  },
+  "slides/small/01": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/02": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/03": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/04": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/05": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/06": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/07": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/08": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/09": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/10": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/11": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/12": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/13": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/14": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/15": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/16": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "slides/small/17": {
+    "width": 1031,
+    "height": 580,
+    "alpha": false
+  },
+  "welcome/background": {
+    "width": 250,
+    "height": 400,
+    "alpha": false
+  },
+  "welcome/person-large": {
+    "width": 308,
+    "height": 300,
+    "alpha": true
+  },
+  "welcome/person-small": {
+    "width": 308,
+    "height": 327,
+    "alpha": true
+  },
+  "welcome/planet": {
+    "width": 1394,
+    "height": 280,
+    "alpha": true
+  }
+}

@@ -1,0 +1,89 @@
+@property --summary-ring-angle {
+  syntax: "<angle>";
+  initial-value: 90deg;
+  inherits: true;
+}
+
+.ring {
+  --ring-period: 9s; /* в «АИ 2028» 30s — по ТЗ быстрее */
+  --summary-ring-angle: 90deg;
+  --summary-ring-static: linear-gradient(90deg, transparent, #3831ff 56.730771%, #c636ff 70.192307%, #ff30b7 84.615386%, #ff1d21);
+  --summary-ring-paint: conic-gradient(from var(--summary-ring-angle),
+    transparent 0% 40%, #3831ff 56.730771%, #c636ff 70.192307%,
+    #ff30b7 84.615386%, #ff1d21 96%, transparent);
+  --summary-ring-taper: conic-gradient(from var(--summary-ring-angle),
+    transparent 0% 69.23%, rgb(0 0 0 / 55%) 78%, black 84.615386%,
+    rgb(0 0 0 / 55%) 91%, transparent 100%);
+
+  position: absolute;
+  inset: 217px -1px auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 69px;
+  padding: 0 24px 0 21px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 40%);
+  backdrop-filter: blur(28.5px);
+  box-shadow: inset 0 1px white, 0 3px 4px rgb(0 0 0 / 3%);
+  color: var(--secondary);
+  animation: summary-ring-orbit var(--ring-period) linear infinite;
+}
+
+.noticeRing {
+  top: auto;
+  bottom: -1px;
+  height: 68px;
+}
+
+.placeholder {
+  flex: 1;
+}
+
+@keyframes summary-ring-orbit {
+  from { --summary-ring-angle: 90deg; }
+  to { --summary-ring-angle: 450deg; }
+}
+
+.ring::after,
+.glow::before {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  background: var(--summary-ring-paint);
+  pointer-events: none;
+}
+
+.ring::after {
+  inset: -2.5px;
+  padding: 1.5px;
+  border: 1px solid transparent;
+  border-radius: 21px;
+  opacity: 0.4;
+  mask: linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0) padding-box, var(--summary-ring-taper) border-box;
+  mask-composite: exclude, add;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  filter: blur(3.5px);
+  pointer-events: none;
+}
+
+.glow::before {
+  inset: -1px;
+  padding: 1px;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    --summary-ring-paint: var(--summary-ring-static);
+    --summary-ring-taper: linear-gradient(90deg, transparent 55%, black);
+    animation: none;
+  }
+}

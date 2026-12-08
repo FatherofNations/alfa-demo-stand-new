@@ -1,0 +1,344 @@
+.shell {
+  position: absolute;
+  inset: 0;
+  color: rgba(3, 3, 6, 0.88);
+  font-family: var(--font-ui);
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  color: rgba(3, 3, 6, 0.88);
+  font-family: var(--font-ui);
+}
+
+.headerBackground {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 20px 20px;
+  background: #f2f3f5;
+  box-shadow: inset -1px -1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.logoCell,
+.headerRight {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.logoCell {
+  flex: 0 0 248px;
+  padding: 12px;
+}
+
+.brand,
+.company {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandIcon,
+.companyAvatar {
+  width: 40px;
+  height: 40px;
+  mask: url("../../../public/svg/assistant/hdr-shape40.svg") center / contain no-repeat;
+}
+
+.brandIcon {
+  display: grid;
+  place-items: center;
+  background: #ef3124;
+}
+
+.wordmark {
+  width: 123px;
+  height: 16px;
+}
+
+.headerRight {
+  flex: 1;
+  justify-content: flex-end;
+  gap: 16px;
+  height: 56px;
+  padding: 8px 24px;
+}
+
+.notifications {
+  display: flex;
+  gap: 8px;
+}
+
+.iconFrame,
+.smallIconFrame {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.smallIconFrame {
+  width: 32px;
+  height: 32px;
+}
+
+.icon20 {
+  width: 20px;
+  height: 20px;
+}
+
+.icon24 {
+  width: 24px;
+  height: 24px;
+}
+
+.icon40 {
+  width: 40px;
+  height: 40px;
+}
+
+.divider {
+  width: 1px;
+  height: 40px;
+  background: rgba(15, 25, 55, 0.1);
+}
+
+.company {
+  padding-left: 8px;
+  white-space: nowrap;
+}
+
+.companyImage,
+.roleImage,
+.footerBackground {
+  display: block;
+  max-width: none;
+}
+
+.companyImage {
+  width: 40px;
+  height: 40px;
+}
+
+.companyName {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.07px;
+}
+
+.accountName {
+  color: rgba(4, 4, 19, 0.55);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.06px;
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  background: #212124;
+}
+
+.roleAvatar {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  mask: url("../../../public/svg/assistant/hdr-shape24.svg") center / contain no-repeat;
+  background: linear-gradient(128.66deg, rgb(242, 185, 236) 3%, rgb(237, 198, 200) 92%);
+}
+
+/* портрет 2:3 — обрезаем по кругу, лицо по центру (как на главной) */
+.roleImage {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.roleLabel {
+  width: 112px;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.19px;
+  white-space: nowrap;
+}
+
+.panel {
+  position: absolute;
+  inset: 70px 0 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+}
+
+.sidebar {
+  flex: 0 0 248px;
+  min-width: 0;
+  border-right: 1px solid rgba(30, 43, 68, 0.08);
+}
+
+.sidebarTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  padding: 12px 12px 20px;
+}
+
+.sidebarTitle span {
+  background: linear-gradient(to right, #7a63f1, #8c00f2);
+  background-clip: text;
+  color: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: 0.38px;
+  white-space: nowrap;
+}
+
+.menuItem {
+  height: 64px;
+  padding: 8px;
+}
+
+.menuRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 8px 12px 8px 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.05px;
+}
+
+.recent {
+  justify-content: space-between;
+  color: rgba(4, 4, 19, 0.55);
+  letter-spacing: normal;
+}
+
+.threadList {
+  list-style: none;
+}
+
+.thread {
+  position: relative;
+  padding: 6px 8px;
+}
+
+.thread[aria-current="true"]::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 4px;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 0 4px 4px 0;
+  background: #ef3124;
+  content: "";
+}
+
+.threadRow {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 2px 12px 2px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.08px;
+}
+
+.threadRow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.chatControls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px 24px 8px 20px;
+}
+
+.roundControl {
+  border-radius: 20px;
+  background: rgba(38, 55, 88, 0.06);
+}
+
+.messages {
+  position: absolute;
+  bottom: 156px;
+  left: 256.5px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 824px;
+}
+
+.footer {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 60px 264px 24px;
+}
+
+.footerBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inputArea {
+  position: relative;
+}
+
+.inputGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1057.62px;
+  height: 305.615px;
+  transform: translate(-50%, -50%);
+}
+
+.input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  padding-left: 12px;
+  border-radius: 20px;
+  background: #fff;
+  color: rgba(4, 4, 19, 0.55);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+  filter: drop-shadow(0 0 10px rgba(73, 0, 255, 0.05));
+}
