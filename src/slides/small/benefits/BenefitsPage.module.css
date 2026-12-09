@@ -3,9 +3,11 @@
 
   position: absolute;
   top: 93px;
-  /* по центру между меню (правый край 320) и правым краем экрана — и на широких экранах v2 */
-  left: calc(320px + (100% - 320px - 1184px) / 2);
-  width: 1184px;
+  /* резиновая колонка: в кадре 1600 — 1184 (поля по 48), на широкой странице растёт до 1248
+     и стоит по центру между меню (правый край 320) и правым краем экрана */
+  --content-w: min(1248px, 100% - 416px);
+  left: calc(320px + (100% - 320px - var(--content-w)) / 2);
+  width: var(--content-w);
   color: var(--text);
   font: 400 16px / 24px var(--font-ui);
   letter-spacing: normal;
@@ -35,7 +37,7 @@
 .heading,
 .columns {
   display: grid;
-  grid-template-columns: 802px 334px;
+  grid-template-columns: minmax(0, 1fr) 334px;
   gap: 48px;
 }
 
@@ -59,7 +61,7 @@
 
 .widgets {
   display: grid;
-  grid-template-columns: 275px 276px 251px;
+  grid-template-columns: 275px minmax(0, 276fr) minmax(0, 251fr);
   height: 256px;
 }
 
@@ -352,7 +354,7 @@
 
 .offerGrid {
   display: grid;
-  grid-template-columns: repeat(2, 389px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 
