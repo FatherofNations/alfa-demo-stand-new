@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { alfaInterfaceSans, styreneUI } from "@/styles/fonts";
+import { MOBILE_URL, mobileRedirectScript } from "@/lib/mobileRedirect";
+import { RotateNotice } from "@/components/RotateNotice/RotateNotice";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,7 +32,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Расширения браузера дописывают атрибуты в <html> до гидрации (напр. data-anl-ext)
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <head>
+        {/* телефоны — сразу на мобильную сборку, до загрузки приложения (lib/mobileRedirect) */}
+        {MOBILE_URL && <script dangerouslySetInnerHTML={{ __html: mobileRedirectScript(MOBILE_URL) }} />}
+      </head>
+      <body>
+        {children}
+        {/* вертикальная ориентация — просим повернуть: стенд только горизонтальный */}
+        <RotateNotice />
+      </body>
     </html>
   );
 }

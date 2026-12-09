@@ -1,0 +1,119 @@
+/* Размеры в PX (заглавными) — pxtorem их не трогает: заглушка не зависит от масштаба холста. */
+.root {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .root {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12PX;
+    padding: 32PX;
+    background: radial-gradient(120% 70% at 50% 110%, #3a0a0c 0%, #000 60%);
+    color: #fff;
+    text-align: center;
+    font-family: var(--font-ui);
+    animation: rotate-notice-in 0.4s ease both;
+  }
+
+  /* под заглушкой ничего не должно прокручиваться и ловить касания */
+  :global(html):has(.root) {
+    overflow: hidden;
+  }
+}
+
+.icon {
+  position: relative;
+  width: 112PX;
+  height: 112PX;
+  margin-bottom: 20PX;
+  display: grid;
+  place-items: center;
+}
+
+.device {
+  width: 48PX;
+  height: 72PX;
+  color: #fff;
+  animation: rotate-notice-turn 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.arrow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36PX;
+  height: 36PX;
+  color: #ef3124;
+  animation: rotate-notice-arrow 2.8s ease infinite;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 24PX;
+  line-height: 32PX;
+  font-weight: 500;
+}
+
+.text {
+  margin: 0;
+  max-width: 280PX;
+  font-size: 16PX;
+  line-height: 22PX;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@keyframes rotate-notice-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* стоит вертикально → поворачивается на 90° → держится → возвращается */
+@keyframes rotate-notice-turn {
+  0%,
+  15% {
+    transform: rotate(0deg);
+  }
+  45%,
+  80% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rotate-notice-arrow {
+  0%,
+  10% {
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.8);
+  }
+  25%,
+  45% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: rotate(20deg) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+  .arrow {
+    animation: none;
+  }
+}
