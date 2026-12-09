@@ -8,7 +8,7 @@ import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, useLater } from "@/components/motion/Camera";
 import { SALARY_HISTORY, SALARY_THREADS } from "@/slides/small/assistant/BusinessScreens";
-import { HOME_FEED_SCROLL, HomeDashboard } from "./HomeDashboard";
+import { HOME_FEED_SCROLL, HOME_SALARY, HomeDashboard } from "./HomeDashboard";
 import s from "./HomeScreens.module.css";
 
 /** Главная «Предприниматель» («Как менять баллы на рубли»): блоки подъезжают по очереди */
@@ -39,6 +39,7 @@ export function FeedLapas({ active }: SlideProps) {
         <div className={s.page}>
           <Scroll>
             <HomeDashboard
+              notice={HOME_SALARY}
               scrollY={scrolled ? HOME_FEED_SCROLL : 0}
               feed="lapas"
               overlay={popped ? "lapas" : undefined}
@@ -62,7 +63,7 @@ export function FeedRating({ active }: SlideProps) {
   const open = useLater(active, 120);
   return (
     <div className={s.page}>
-      <HomeDashboard scrollY={HOME_FEED_SCROLL} feed="lapas" overlay={open ? "rated" : "rating"} />
+      <HomeDashboard notice={HOME_SALARY} scrollY={HOME_FEED_SCROLL} feed="lapas" overlay={open ? "rated" : "rating"} />
     </div>
   );
 }
@@ -71,7 +72,7 @@ export function FeedRating({ active }: SlideProps) {
 export function FeedResult() {
   return (
     <div className={s.page}>
-      <HomeDashboard scrollY={HOME_FEED_SCROLL} feed="result" />
+      <HomeDashboard notice={HOME_SALARY} scrollY={HOME_FEED_SCROLL} feed="result" />
     </div>
   );
 }

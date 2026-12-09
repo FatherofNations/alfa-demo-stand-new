@@ -52,7 +52,7 @@ function OnboardingChrome() {
 
 /**
  * Figma 6953:177256 «Появление текста»: после входа по Face ID проявляется фон,
- * снизу поднимается шарик ассистента, затем — заголовок «— Добро пожаловать».
+ * снизу поднимается шарик ассистента, затем — заголовок «— Добро пожаловать, Виктор».
  */
 export function MmbHello({ className }: { className?: string }) {
   return (
@@ -62,7 +62,7 @@ export function MmbHello({ className }: { className?: string }) {
       <img className={styles.helloOrb} src={asset("/svg/onboarding/orb.svg")} alt="" draggable={false} />
       <h1 className={styles.helloTitle}>
         <span className={styles.helloDash}>—</span>
-        <span className={styles.helloText}>Добро пожаловать</span>
+        <span className={styles.helloText}>Добро пожаловать, Виктор</span>
       </h1>
       <div className={styles.helloSound}>
         <SoundButton />

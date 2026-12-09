@@ -225,8 +225,10 @@
 .helloTitle {
   position: absolute;
   top: calc(50% - 46px);
-  left: calc(50% - 381px);
+  right: 0;
+  left: 0;
   display: flex;
+  justify-content: center;
   gap: 54px;
   margin: 0;
   color: rgba(13, 8, 22, 0.8);
