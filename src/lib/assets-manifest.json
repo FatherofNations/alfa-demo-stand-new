@@ -254,19 +254,9 @@
     "height": 56,
     "alpha": true
   },
-  "feedback/sparkles": {
-    "width": 24,
-    "height": 24,
-    "alpha": true
-  },
   "feedback/wash": {
-    "width": 1600,
-    "height": 341,
-    "alpha": true
-  },
-  "feedback/writing-hand": {
-    "width": 24,
-    "height": 24,
+    "width": 356,
+    "height": 284,
     "alpha": true
   },
   "final/background-desktop": {

@@ -1,58 +1,329 @@
+/*
+ * «Оставить отзыв» (Figma 6848:509142 → 7050:139192 → 7050:143548).
+ * Карточки прижаты к низу страницы (в плеере v2 страница выше 900): низ карточки на y = 827 кадра.
+ *
+ * Пружины в духе iOS — переходная функция linear(), посчитанная как отклик пружины:
+ *  --spring  — с заметным перелётом (затухание ≈ 0.62), для шарика и звёзд;
+ *  --spring-soft — мягкая, почти без перелёта (≈ 0.85), как sheet/popover в iOS — для карточек.
+ * Где linear() не поддерживается, остаются cubic-bezier с похожим характером.
+ */
 .page {
+  --spring: linear(0, 0.0162, 0.0599, 0.1239, 0.202, 0.2889, 0.38, 0.4716, 0.5607, 0.645, 0.723, 0.7935, 0.8558, 0.9097, 0.9552, 0.9927, 1.0226, 1.0456, 1.0625, 1.0738, 1.0805, 1.0833, 1.083, 1.08, 1.0752, 1.0691, 1.062, 1.0545, 1.0468, 1.0393, 1.0321, 1.0254, 1.0193, 1.0138, 1.0091, 1.005, 1.0016, 0.9989, 0.9968, 0.9952, 1);
+  --spring-soft: linear(0, 0.0158, 0.0568, 0.115, 0.1838, 0.2584, 0.3348, 0.4104, 0.483, 0.5513, 0.6145, 0.672, 0.7236, 0.7694, 0.8097, 0.8447, 0.8748, 0.9004, 0.922, 0.9401, 0.955, 0.9672, 0.9771, 0.9849, 0.9911, 0.9959, 0.9994, 1.0021, 1.0039, 1.0051, 1.0059, 1.0062, 1.0063, 1.0061, 1.0059, 1.0055, 1.005, 1.0046, 1.0041, 1.0036, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-/*
- * Подсветка под карточкой (запечена: scripts/figma/bake-feedback-wash.mjs), видимая часть с y=559
- * кадра 900 — привязана к низу страницы (в плеере v2 страница выше 900).
- */
+/* ── Подсветка (запечена: scripts/figma/bake-feedback-wash.mjs, видимая часть x 0…712, y 332…900) ── */
 .wash {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 100%;
-  height: 341px;
   z-index: 1;
+  width: 712px;
+  height: 568px;
   pointer-events: none;
 }
 
-/* Picture вешает класс на сам <img> */
 .washImg {
   display: block;
   width: 100%;
-  height: 341px;
+  height: 100%;
   max-width: none;
 }
 
 .wash[data-in] {
-  animation: wash-in 1.2s ease-out 0.65s both;
+  animation: fade 1.2s ease-out 0.45s both;
 }
 
-@keyframes wash-in {
+/* ── Шарик Альфа-Интеллекта: left −17, top 814, 149×149 ── */
+.orb {
+  position: absolute;
+  left: -17px;
+  bottom: -63px;
+  z-index: 3;
+  width: 149px;
+  height: 149px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+.orbBg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.orbSparkles {
+  position: absolute;
+  left: 49px;
+  top: 29.8px;
+  width: 73.65px;
+  height: 27.9px;
+}
+
+/* надувается из угла с пружинкой, искры проворачиваются и вспыхивают */
+.orb[data-in] {
+  animation: orb-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+  animation-timing-function: var(--spring);
+}
+
+.orb[data-in] .orbSparkles {
+  animation: sparkles-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.72s both;
+  animation-timing-function: var(--spring);
+}
+
+@keyframes orb-in {
+  from {
+    transform: translate(-24px, 24px) scale(0.2);
+  }
+}
+
+@keyframes sparkles-in {
   from {
     opacity: 0;
-    transform: translateY(40px);
+    transform: scale(0.3) rotate(-35deg);
   }
 }
 
-/* карточка — над подсветкой и нижней плашкой */
-.page > [data-fb="card"] {
+/* ── Карточка оценки (Figma «Уведомление»: 393×256, x 112, y 571) ── */
+.card {
+  position: absolute;
+  left: 112px;
+  bottom: 73px;
   z-index: 2;
+  width: 393px;
+  height: 256px;
+  border: 2px solid white;
+  border-radius: 24px;
+  /* стекло: радиальный градиент белого и размытие подложки */
+  background: radial-gradient(
+    ellipse 460.9px 246.8px at 89.9px 135px,
+    white,
+    rgba(255, 255, 255, 0.4)
+  );
+  box-shadow: inset 0 4px 64px rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  /* растём из шарика: точка — над ним, у левого нижнего угла */
+  transform-origin: 0% 100%;
 }
 
-/* 6: карточка поднимается из-под нижней плашки — после того как подъехал дашборд */
-.rise {
-  animation:
-    rise 0.8s cubic-bezier(0.32, 0.72, 0, 1) 0.8s both,
-    fade 0.35s ease-out 0.8s both;
+.cardTitle {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  width: 321px;
+  font: 500 20px / 24px var(--font-ui);
+  color: black;
+  text-shadow: 0 4px 80px white;
 }
 
-@keyframes rise {
-  from {
-    transform: translateY(150px) scale(0.97);
+.close {
+  position: absolute;
+  left: 343px;
+  top: 18px;
+  width: 24px;
+  height: 24px;
+  opacity: 0.6;
+}
+
+.cardText {
+  position: absolute;
+  left: 22px;
+  top: 54px;
+  width: 345px;
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+  color: rgba(3, 3, 6, 0.88);
+  text-shadow: 0 4px 80px white;
+}
+
+/* звёзды: строка 345×64, ячейки 69×64, звезда 55.5×53.1 со смещением как в макете */
+.stars {
+  position: absolute;
+  left: 22px;
+  top: 166px;
+  display: flex;
+  width: 345px;
+  height: 64px;
+}
+
+.star {
+  position: relative;
+  display: grid;
+  flex: 1 0 0;
+  place-items: center;
+  height: 64px;
+}
+
+.star svg {
+  position: absolute;
+  left: calc(50% + 0.5px - 32px + 4.23px);
+  top: 2.96px;
+  width: 55.53px;
+  height: 53.11px;
+  overflow: visible;
+}
+
+.star path {
+  fill: rgba(30, 43, 68, 0.08);
+  transition: fill 0.25s ease-out;
+}
+
+.star b {
+  position: relative;
+  font: 700 18px / 22px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+  transition: color 0.25s ease-out;
+}
+
+.star[data-on] path {
+  fill: #ef3124;
+}
+
+.star[data-on] b {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* загоревшаяся звезда «подпрыгивает» */
+.star[data-on] svg,
+.star[data-on] b {
+  animation: star-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-timing-function: var(--spring);
+}
+
+@keyframes star-pop {
+  0% {
+    transform: scale(0.82);
   }
+  100% {
+    transform: none;
+  }
+}
+
+/* 16: карточка пружиной выезжает из шарика — масштаб от угла, размытие уходит, содержимое каскадом */
+.card[data-in] {
+  animation:
+    card-in 0.85s cubic-bezier(0.32, 0.72, 0, 1) 0.82s both,
+    fade 0.3s ease-out 0.82s both;
+  animation-timing-function: var(--spring-soft), ease-out;
+}
+
+@keyframes card-in {
+  from {
+    transform: translate(-36px, 48px) scale(0.42);
+    filter: blur(12px);
+  }
+}
+
+.card[data-in] .cardTitle,
+.card[data-in] .close,
+.card[data-in] .cardText {
+  animation: content-in 0.6s var(--ease-out) both;
+}
+
+.card[data-in] .cardTitle {
+  animation-delay: 1s;
+}
+
+.card[data-in] .close {
+  animation-delay: 1.06s;
+}
+
+.card[data-in] .cardText {
+  animation-delay: 1.08s;
+}
+
+.card[data-in] .star {
+  animation: star-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-timing-function: var(--spring);
+  animation-delay: calc(1.16s + var(--i) * 55ms);
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+/* 18: карточка оценки «уходит в шарик» — сжимается к углу, размывается и гаснет */
+.card[data-out] {
+  animation: card-out 0.42s cubic-bezier(0.4, 0, 1, 1) 0.1s both;
+  pointer-events: none;
+}
+
+@keyframes card-out {
+  to {
+    opacity: 0;
+    transform: translate(-16px, 20px) scale(0.86);
+    filter: blur(8px);
+  }
+}
+
+/* ── Подсказка «Благодарим за честность» (Figma «Onboarding Tooltip»: 374×226, x 112, y 601) ── */
+.thanks {
+  position: absolute;
+  left: 112px;
+  bottom: 73px;
+  z-index: 2;
+  width: 374px;
+  height: 226px;
+  overflow: hidden;
+  padding: 32px;
+  border-radius: 24px;
+  background: white;
+  box-shadow:
+    0 20px 24px rgba(0, 0, 0, 0.08),
+    0 12px 16px rgba(0, 0, 0, 0.04),
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    0 0 1px rgba(0, 0, 0, 0.04);
+  transform-origin: 0% 100%;
+  animation:
+    card-in 0.85s cubic-bezier(0.32, 0.72, 0, 1) 0.3s both,
+    fade 0.3s ease-out 0.3s both;
+  animation-timing-function: var(--spring-soft), ease-out;
+}
+
+/* сиреневое свечение в правом верхнем углу: круг 410 в слое 610 (поля размытия 100) */
+.thanksGlow {
+  position: absolute;
+  left: 120px;
+  top: -378px;
+  width: 610px;
+  height: 610px;
+  max-width: none;
+  pointer-events: none;
+  animation: fade 1.2s ease-out 0.55s both;
+}
+
+.thanksTitle {
+  position: relative;
+  font: 700 22px / 26px var(--font-ui);
+  letter-spacing: 0.2px;
+  color: rgba(3, 3, 6, 0.88);
+  animation: content-in 0.6s var(--ease-out) 0.48s both;
+}
+
+.thanksText {
+  position: relative;
+  margin-top: 16px;
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+  color: rgba(3, 3, 6, 0.88);
+  animation: content-in 0.6s var(--ease-out) 0.56s both;
 }
 
 @keyframes fade {
@@ -61,142 +332,15 @@
   }
 }
 
-/* 7: вопрос мягко сдвигается от отступа экрана 6 к своему */
-.question {
-  transition: padding-left 0.6s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.rateStars {
-  align-self: flex-start;
-}
-
-/* звезда, которая только что загорелась, «вспыхивает» */
-.rateStars[data-n="1"] [data-star="0"],
-.rateStars[data-n="2"] [data-star="1"],
-.rateStars[data-n="3"] [data-star="2"],
-.rateStars[data-n="4"] [data-star="3"],
-.rateStars[data-n="5"] [data-star="4"] {
-  animation: star-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes star-pop {
-  from {
-    transform: scale(0.6);
-  }
-  45% {
-    transform: scale(1.22);
-  }
-}
-
-/* 7: место звёзд экрана 6 схлопывается (их высота 48) */
-.collapse {
-  height: 0;
-  animation: collapse 0.6s cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-@keyframes collapse {
-  from {
-    height: 48px;
-  }
-}
-
-/* появление новых блоков внутри растущей карточки */
-.fadeUp {
-  animation:
-    fade 0.45s ease-out 0.08s both,
-    up 0.6s cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-@keyframes up {
-  from {
-    transform: translateY(12px);
-  }
-}
-
-/* 8: курсор в поле */
-.caret {
-  display: inline-block;
-  width: 2px;
-  height: 20px;
-  margin-left: 1px;
-  vertical-align: top;
-  background: #897eff;
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* 9: отправленный текст — пузырь «выпрыгивает» из правого нижнего угла */
-.sent > * {
-  transform-origin: 100% 100%;
-  animation:
-    sent 0.6s cubic-bezier(0.34, 1.36, 0.64, 1) both,
-    fade 0.25s ease-out both;
-}
-
-@keyframes sent {
-  from {
-    transform: translateY(40px) scale(0.92);
-  }
-}
-
-/* поле после отправки: пустое, текст из него улетел */
-.sending [data-fb="input-text"] {
-  animation: fade 0.4s ease-out both;
-}
-
-.thinking {
-  padding-left: 52px;
-}
-
-.thinking > * {
-  margin: 14px 0 20px;
-}
-
-/* ответ проявляется сверху вниз, как в чате ассистента */
-.answer {
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
-  -webkit-mask-size: 100% 250%;
-  mask-size: 100% 250%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: 0 0%;
-  mask-position: 0 0%;
-  animation: answer-in 1s cubic-bezier(0.33, 0, 0.2, 1) both;
-}
-
-@keyframes answer-in {
-  from {
-    -webkit-mask-position: 0 100%;
-    mask-position: 0 100%;
-    filter: blur(6px);
-    transform: translateY(6px);
-  }
-  70% {
-    filter: blur(0);
-  }
-  to {
-    -webkit-mask-position: 0 0%;
-    mask-position: 0 0%;
-    filter: blur(0);
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .wash[data-in],
-  .rise,
-  .rateStars [data-star],
-  .collapse,
-  .fadeUp,
-  .sent > *,
-  .sending [data-fb="input-text"],
-  .answer {
-    animation: none;
+  .page *,
+  .page *::before,
+  .page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .card[data-out] {
+    opacity: 0;
   }
 }

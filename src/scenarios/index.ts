@@ -4,17 +4,13 @@ import manifest from "@/lib/assets-manifest.json";
 import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
 import { MmbHello, MmbPersona } from "@/slides/small/onboarding/Onboarding";
 import { MmbSetupScreen } from "@/slides/small/onboarding/MmbSetupScreen";
+import { PersonaSwitchVideo } from "@/slides/small/persona/PersonaSwitchVideo";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
 import { FeedLapas, FeedRating, HomeScreen } from "@/slides/small/home/HomeScreens";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
 import { SalaryChat, SalaryNotice } from "@/slides/small/assistant/BusinessScreens";
-import {
-  FeedbackDetails,
-  FeedbackRate,
-  FeedbackReply,
-  FeedbackTyping,
-} from "@/slides/small/feedback/FeedbackScreens";
+import { FeedbackRate, FeedbackStars, FeedbackThanks } from "@/slides/small/feedback/FeedbackScreens";
 import { KsbOrb, KsbPersona, KsbWelcome } from "@/slides/large/onboarding/Onboarding";
 import { BossScreen, BossScroll, BossZoom } from "@/slides/large/boss/BossScreens";
 import { AccountsChat, ExpertSalary, ExpertScreen, RiskChat } from "@/slides/large/expert/ExpertScreens";
@@ -128,6 +124,8 @@ const SMALL: Chapter[] = [
       { component: AccountantScroll, preload: ACCOUNTANT },
       // розовый круг выбирает «Предприниматель» в «Вид главной» — дальше дашборд предпринимателя
       { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME], tap: '[data-role="Предприниматель"]' },
+      // ролик смены персоны: бухгалтер → предприниматель; по концу — дашборд предпринимателя
+      { component: PersonaSwitchVideo, preload: HOME },
     ],
   ],
   [
@@ -147,10 +145,9 @@ const SMALL: Chapter[] = [
   [
     "Оставить отзыв",
     [
-      { component: FeedbackRate, preload: FEEDBACK },
-      { component: FeedbackDetails, preload: FEEDBACK },
-      { component: FeedbackTyping, preload: FEEDBACK, tap: '[data-fb="submit"]' },
-      { component: FeedbackReply, preload: FEEDBACK },
+      { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]' },
+      { component: FeedbackStars, preload: FEEDBACK },
+      { component: FeedbackThanks, preload: FEEDBACK },
     ],
   ],
   [
