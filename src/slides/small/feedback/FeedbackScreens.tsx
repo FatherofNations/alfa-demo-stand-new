@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { Picture } from "@/components/Picture/Picture";
+import { Entrance } from "@/components/motion/Entrance";
 import { Grow } from "@/components/motion/Grow";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
 import chat from "@/components/assistant/AssistantChat.module.css";
@@ -24,7 +25,7 @@ import s from "./FeedbackScreens.module.css";
 /**
  * «Оставить отзыв». Одна карточка опроса поверх главной (после «На Главную»), каждый слайд
  * начинается с конечного состояния предыдущего и доигрывает своё:
- *  6 — карточка поднимается из-под нижней плашки, звёзды загораются по одной (4 из 5);
+ *  6 — карточка поднимается из-под нижней плашки, звёзды загораются по одной (3 из 5, Figma 6848:509142);
  *  7 — звёзды перелетают в «пузырь» ответа, карточка вырастает вверх: второй вопрос и поле ввода;
  *  8 — в поле печатается ответ;
  *  9 — ответ уходит пузырём в ленту, ассистент «печатает» и отвечает, внизу — «Помогло / Не помогло».
@@ -34,7 +35,7 @@ import s from "./FeedbackScreens.module.css";
 type Stage = 6 | 7 | 8 | 9;
 
 const REPLY = "Не смог найти в выписке операции по депозитному счету";
-const RATING = 4;
+const RATING = 3;
 
 /** Позиция звёзд на экране 7 (в координатах страницы) — откуда они летят на экране 8 */
 let starsFrom: { x: number; y: number; w: number } | null = null;
@@ -59,8 +60,15 @@ function useSteps(active: boolean, times: number[]) {
 function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   return (
     <div className={s.page}>
-      {/* под опросом — главная: на прошлом слайде нажали «На Главную» (Figma 6848:509142) */}
-      <HomeDashboard />
+      {/* под опросом — главная: на прошлом слайде нажали «На Главную» (Figma 6848:509142);
+          на первом экране отзыва блоки главной мягко подъезжают */}
+      {stage === 6 ? (
+        <Entrance>
+          <HomeDashboard />
+        </Entrance>
+      ) : (
+        <HomeDashboard />
+      )}
       <div className={s.wash} data-in={stage === 6 || undefined}>
         <Picture name="feedback/wash" className={s.washImg} />
       </div>
@@ -93,8 +101,8 @@ const FollowUp = () => (
 /* ---------- 6: появление и оценка ---------- */
 
 function Rate({ active }: { active: boolean }) {
-  // шаги 1…4 — загорается звезда № шага
-  const filled = useSteps(active, [1750, 1920, 2090, 2260]);
+  // шаги 1…3 — загорается звезда № шага
+  const filled = useSteps(active, [1750, 1920, 2090]);
   const stars = useRef<HTMLDivElement>(null);
 
   // запоминаем, где стоят звёзды, — для перелёта на экране 8

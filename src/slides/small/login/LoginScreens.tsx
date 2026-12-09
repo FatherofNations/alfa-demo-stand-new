@@ -28,8 +28,3 @@ export function LoginFaceId({ active, onDone }: SlideProps) {
   }, [scanned, active, onDone]);
   return <LoginPage gradient={<LoginGradient />} scan={active} scanned={scanned} onScanned={() => setScanned(true)} />;
 }
-
-/** Итог экрана 2 без анимации — неподвижная подложка под интро-видео */
-export function LoginFaceIdDone() {
-  return <LoginPage gradient={<LoginGradient />} scanned />;
-}

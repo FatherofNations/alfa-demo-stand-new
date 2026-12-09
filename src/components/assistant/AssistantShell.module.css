@@ -165,14 +165,13 @@
   background: linear-gradient(128.66deg, rgb(242, 185, 236) 3%, rgb(237, 198, 200) 92%);
 }
 
-/* портрет 2:3 — обрезаем по кругу, лицо по центру (как на главной) */
+/* квадратный портрет 192×192 (тот же, что в «Вид главной») — чёткий и без искажений */
 .roleImage {
   position: absolute;
   inset: 0;
   width: 24px;
   height: 24px;
   object-fit: cover;
-  object-position: 50% 25%;
 }
 
 .roleLabel {

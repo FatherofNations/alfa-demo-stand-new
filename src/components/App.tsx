@@ -8,7 +8,6 @@ import { PlayerStrip } from "@/components/screens/PlayerStrip/PlayerStrip";
 import { Final } from "@/components/screens/Final/Final";
 import { Fullscreen } from "@/components/Fullscreen/Fullscreen";
 import { useViewed } from "@/lib/viewed";
-import { installIntroVideoUnlock } from "@/lib/introVideo";
 import { assetUrl, currentAssetFormat, getAssetFormat } from "@/lib/assetFormat";
 import { clearDecoded, isDecoded, slideImages, warmSlides, warmWelcome, whenDecoded } from "@/lib/decodeCache";
 import {
@@ -86,8 +85,6 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
     };
   }, [go]);
 
-  // Видео-вступлению нужен звук: разблокируем его на первом же касании (см. lib/introVideo)
-  useEffect(() => installIntroVideoUnlock(), []);
 
   useEffect(() => startPreloading(), []);
   useEffect(() => () => clearDecoded(), []);

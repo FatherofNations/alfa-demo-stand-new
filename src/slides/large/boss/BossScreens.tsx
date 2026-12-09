@@ -3,6 +3,7 @@
 import type { SlideProps } from "@/scenarios";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
+import { useTapThen } from "@/components/TapCue/tapCue";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { BOSS_FEED_SCROLL, BossDashboard } from "./BossDashboard";
 
@@ -33,9 +34,11 @@ export function BossScroll({ active }: SlideProps) {
 /** Камера едет к переключателю «Альфа-Босс», открывается «Режим главной» */
 export function BossZoom({ active }: SlideProps) {
   const on = useLater(active, 250);
+  // камера почти доехала — розовый круг нажимает кнопку роли, и только тогда открывается окно
+  const pressed = useTapThen(useLater(active, 1550), "[data-role-button]");
   return (
     <Scroll>
-      <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM}>
+      <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM} popover={pressed}>
         <BossDashboard scrollY={on ? 0 : BOSS_FEED_SCROLL} modePopover bar={false} />
       </Zoom>
       {/* в кадре «36» строка ассистента не приближается вместе с дашбордом */}

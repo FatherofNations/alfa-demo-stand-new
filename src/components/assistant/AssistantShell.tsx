@@ -76,7 +76,7 @@ export function AssistantHeader({ account = defaultAccount, companyLogo }: Accou
         />
         <div className={styles.role} data-flip="role">
           <span className={styles.roleAvatar}>
-            <Picture name="assistant/avatar" className={styles.roleImage} />
+            <Picture name="accountant/avatar-entrepreneur" className={styles.roleImage} />
           </span>
           <span className={styles.roleLabel}>{account.role}</span>
         </div>

@@ -12,6 +12,7 @@ import {
   Suggestions,
   UserMessage,
 } from "./messages";
+import { asset } from "@/lib/basePath";
 import s from "./AssistantChat.module.css";
 
 /**
@@ -43,9 +44,13 @@ export type ChatStep =
       first?: boolean;
       /** Сколько «печатает» до ответа, мс (0 — без точек) */
       typingMs?: number;
+      /** Вместо трёх точек — значок ассистента и подпись («Считаю баллы...») */
+      thinking?: string;
     })
   /** Серая заглушка будущего виджета */
   | (Id & { kind: "placeholder"; label: string; height: number; typingMs?: number })
+  /** Готовый блок (график и т. п.) — проявляется как текст ответа */
+  | (Id & { kind: "widget"; content: ReactNode })
   | (Id & { kind: "actions" })
   | (Id & { kind: "suggestions"; items: string[] })
   | (Id & { kind: "spacer"; height: number })
@@ -98,6 +103,10 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
       case "suggestions":
         events.push({ at: t, step: n });
         t += step.items.length * SUGGESTION_STAGGER + GAP_AFTER_BLOCK;
+        break;
+      case "widget":
+        events.push({ at: t, step: n });
+        t += TEXT_REVEAL_MS * 0.6 + GAP_AFTER_BLOCK;
         break;
       case "placeholder":
       case "assistant": {
@@ -206,13 +215,15 @@ function Item({ item, phase, animate }: { item: Shown; phase: Phase; animate: bo
       return <Spacer height={item.height} />;
     case "actions":
       return <AssistantActions className={animate ? s.actionsIn : undefined} />;
+    case "widget":
+      return <div className={a(s.text)}>{item.content}</div>;
     case "suggestions":
       return <Suggestions items={item.items} className={a(s.suggestions)} />;
     case "placeholder":
       if (phase === "typing") return <Typing />;
       return <Placeholder label={item.label} height={item.height} className={a(s.text)} />;
     case "assistant":
-      if (phase === "typing") return <Typing />;
+      if (phase === "typing") return item.thinking ? <Thinking label={item.thinking} /> : <Typing />;
       return (
         <div data-msg="assistant">
           <AssistantText first={item.first} className={a(s.text)}>
@@ -226,6 +237,16 @@ function Item({ item, phase, animate }: { item: Shown; phase: Phase; animate: bo
         </div>
       );
   }
+}
+
+function Thinking({ label }: { label: string }) {
+  return (
+    <div className={s.thinking} aria-label="Ассистент думает">
+      {/* eslint-disable-next-line @next/next/no-img-element -- локальный SVG */}
+      <img src={asset("/svg/assistant/neuro-24.svg")} alt="" width={24} height={24} draggable={false} />
+      <span>{label}</span>
+    </div>
+  );
 }
 
 function Typing() {

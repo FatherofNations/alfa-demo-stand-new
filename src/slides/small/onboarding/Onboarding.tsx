@@ -101,9 +101,13 @@ export function MmbPersona({ className }: { className?: string }) {
   );
 }
 
-export function MmbSetup({ className }: { className?: string }) {
+export function MmbSetup({ className, play }: { className?: string; play?: boolean }) {
   return (
-    <div className={[styles.screen, className].filter(Boolean).join(" ")} data-node-id="6854:628922">
+    <div
+      className={[styles.screen, className].filter(Boolean).join(" ")}
+      data-node-id="6854:628922"
+      data-setup={play === undefined ? undefined : play ? "in" : "wait"}
+    >
       <Backdrop name="setup" />
       <Picture name="onboarding/assistant-orb" className={styles.setupOrb} />
       <h1 className={styles.setupLabel}>Настраиваю главный экран...</h1>

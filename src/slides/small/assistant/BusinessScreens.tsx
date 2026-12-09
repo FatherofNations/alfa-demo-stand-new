@@ -6,6 +6,7 @@ import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantCh
 import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { HOME_INVOICE, HOME_SALARY, HomeDashboard, type HomeNotice } from "@/slides/small/home/HomeDashboard";
+import { SalaryChart } from "./SalaryChart";
 import s from "./BusinessScreens.module.css";
 
 /**
@@ -16,18 +17,23 @@ import s from "./BusinessScreens.module.css";
 
 /* ---------- Выплата зарплаты ---------- */
 
-const SALARY_THREADS = [{ title: "Выплата зарплаты", active: true }, { title: "Обмен баллов" }];
+export const SALARY_THREADS = [{ title: "Выплата зарплаты", active: true }, { title: "Обмен баллов" }];
 
+/** Figma 6854:662670 (кадр 41): без вопроса — ассистент сам пишет о нехватке на зарплату, график */
 const S11: ChatStep[] = [
   { kind: "tag", id: "salary-tag", text: "Сегодня" },
-  // текст вопроса — как в макете
-  { kind: "user", text: "У меня накопились баллы. Можно перевести их в рубли?", time: "12:30", width: 336 },
   {
     kind: "assistant",
-    content:
-      "На счёте 860 000 ₽, во вторник на зарплату нужно 1 240 000 ₽. На графике видно, что деньги от маркетплейса ожидаются в четверг — на два дня позже.",
+    first: true,
+    content: (
+      <>
+        Завтра зарплата. На счёте не хватает 380 000 ₽, а выплата маркетплейса ожидается в четверг. Есть план
+        <br />
+        На счёте 860 000 ₽, во вторник на зарплату нужно 1 240 000 ₽
+      </>
+    ),
   },
-  { kind: "placeholder", label: "какой-то график", height: 163 },
+  { kind: "widget", content: <SalaryChart /> },
   { kind: "actions", id: "salary-actions" },
   {
     kind: "suggestions",
@@ -35,6 +41,9 @@ const S11: ChatStep[] = [
     items: ["Перевести деньги из другого банка", "Воспользоваться овердрафтом", "Оформить кредит"],
   },
 ];
+
+/** Диалог о зарплате целиком — для закрытия ассистента перед «Фантех в ленте» */
+export const SALARY_HISTORY = S11;
 
 const S12: ChatStep[] = [
   { kind: "remove", id: "salary-suggestions" },

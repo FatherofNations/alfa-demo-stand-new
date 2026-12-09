@@ -7,7 +7,7 @@ import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, useLater } from "@/components/motion/Camera";
-import { INVOICE_HISTORY, INVOICE_THREADS } from "@/slides/small/assistant/BusinessScreens";
+import { SALARY_HISTORY, SALARY_THREADS } from "@/slides/small/assistant/BusinessScreens";
 import { HOME_FEED_SCROLL, HomeDashboard } from "./HomeDashboard";
 import s from "./HomeScreens.module.css";
 
@@ -21,13 +21,15 @@ export function HomeScreen() {
 }
 
 /**
- * «Фантех в ленте», 1: ассистент закрывается (тот же обратный переход, что у «Оплатить счёт»),
+ * «Фантех в ленте», 1: ассистент с разбором зарплаты закрывается,
  * главная прокручивается к ленте операций, у строки LAPA'S всплывает карточка компании.
  */
 export function FeedLapas({ active }: SlideProps) {
   const [closed, setClosed] = useState(false);
-  const scrolled = useLater(closed, 150);
-  const popped = useLater(closed, 1700);
+  // прокрутку начинаем, когда AssistantRise снял свои анимации (fill: both держит transform
+  // контента — CSS-переход под ней не идёт, и страница прыгала); карточка — когда доехали
+  const scrolled = useLater(closed, 280);
+  const popped = useLater(closed, 1780);
   return (
     <AssistantRise
       reverse
@@ -45,8 +47,8 @@ export function FeedLapas({ active }: SlideProps) {
         </div>
       }
     >
-      <AssistantShell threads={INVOICE_THREADS}>
-        <AssistantChat history={INVOICE_HISTORY} steps={[]} active={false} />
+      <AssistantShell threads={SALARY_THREADS}>
+        <AssistantChat history={SALARY_HISTORY} steps={[]} active={false} />
       </AssistantShell>
     </AssistantRise>
   );

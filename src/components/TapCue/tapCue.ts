@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
 
 /**
@@ -259,3 +259,31 @@ export function useTapNext(onNext: () => void, selector?: string) {
 }
 
 export const isTapping = () => busy;
+
+/**
+ * Касание внутри слайда (не перед листанием): когда `when` становится true, над элементом
+ * `selector` активного слайда проигрывается розовый круг; возвращает true, когда «нажатие»
+ * случилось — например, пора открыть окно. При reduced motion или без элемента — сразу.
+ */
+export function useTapThen(when: boolean, selector: string) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!when) return;
+    let alive = true;
+    const finish = () => alive && setDone(true);
+    const slide = document.querySelector('[aria-roledescription="слайд"][data-active]');
+    const targets = slide ? [...slide.querySelectorAll<HTMLElement>(selector)] : [];
+    if (!targets.length || !targets.every(visible) || reducedMotion()) {
+      const id = window.setTimeout(finish);
+      return () => {
+        alive = false;
+        clearTimeout(id);
+      };
+    }
+    void playTap(targets).then(finish);
+    return () => {
+      alive = false;
+    };
+  }, [when, selector]);
+  return done;
+}

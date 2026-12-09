@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+
+/** Показывать предложение полноэкранного режима при входе (пока выключено) */
+const SHOW_OFFER = false as boolean;
 import {
   enterFullscreen,
   exitFullscreen,
@@ -23,14 +26,9 @@ const noopSubscribe = () => () => {};
 export function Fullscreen({ corner = true }: { corner?: boolean }) {
   // на сервере и при гидратации — false, затем реальное значение
   const available = useSyncExternalStore(noopSubscribe, () => fullscreenSupported() && !isStandalone(), () => false);
-  const [dismissed, setDismissed] = useState(false);
   const fullscreen = useIsFullscreen();
-  const offer = !dismissed && !fullscreen;
-
-  const enter = () => {
-    setDismissed(true);
-    void enterFullscreen();
-  };
+  // предложение «На весь экран / Продолжить в окне» при входе пока скрыто — может, вернём
+  const offer = SHOW_OFFER && !fullscreen;
 
   if (!available) return null;
 
@@ -38,11 +36,11 @@ export function Fullscreen({ corner = true }: { corner?: boolean }) {
     <>
       {offer ? (
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Полноэкранный режим">
-          <button type="button" className={styles.enter} onClick={enter}>
+          <button type="button" className={styles.enter} onClick={() => void enterFullscreen()}>
             <ExpandIcon />
             На весь экран
           </button>
-          <button type="button" className={styles.skip} onClick={() => setDismissed(true)}>
+          <button type="button" className={styles.skip}>
             Продолжить в окне
           </button>
         </div>

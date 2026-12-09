@@ -13,16 +13,33 @@ type FinalProps = {
 /** Figma 6601:578163 и 6779:199738 */
 export function Final({ onHome, onRestart }: FinalProps) {
   return (
-    <Stage background={<BakedBackground name="final/background" desktop="final/background-desktop" />}>
-      <BakedPlanet name="final/planet" top={396} desktop="final/planet-desktop" desktopTop={640} />
-      <h1 className={styles.title}>
-        Продолжите знакомство
-        <br />с Альфа-Бизнес
-      </h1>
-      <button type="button" className={styles.home} onClick={onHome}>
-        На Главную
-      </button>
-      {onRestart ? <RestartButton onClick={onRestart} /> : null}
-    </Stage>
+    // появление без скачка: из чёрного проступает фон, планета всплывает снизу, затем текст и кнопка
+    <div className={styles.enter}>
+      <Stage
+        background={
+          <BakedBackground
+            name="final/background"
+            desktop="final/background-desktop"
+          />
+        }
+      >
+        <div className={styles.planet}>
+          <BakedPlanet
+            name="final/planet"
+            top={396}
+            desktop="final/planet-desktop"
+            desktopTop={640}
+          />
+        </div>
+        <h1 className={styles.title}>
+          Продолжите знакомство
+          <br />с Альфа-Бизнес
+        </h1>
+        <button type="button" className={styles.home} onClick={onHome}>
+          На Главную
+        </button>
+        {onRestart ? <RestartButton onClick={onRestart} /> : null}
+      </Stage>
+    </div>
   );
 }

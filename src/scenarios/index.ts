@@ -2,21 +2,13 @@ import { createElement, type ComponentType } from "react";
 import type { AssetName } from "@/components/Picture/Picture";
 import manifest from "@/lib/assets-manifest.json";
 import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
-import { MmbHello, MmbPersona, MmbSetup } from "@/slides/small/onboarding/Onboarding";
+import { MmbHello, MmbPersona } from "@/slides/small/onboarding/Onboarding";
+import { MmbSetupScreen } from "@/slides/small/onboarding/MmbSetupScreen";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
 import { FeedLapas, FeedRating, FeedResult, HomeScreen } from "@/slides/small/home/HomeScreens";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
-import {
-  InvoiceChat,
-  InvoiceCheck,
-  InvoiceNotice,
-  InvoicePaid,
-  SalaryChat,
-  SalaryDone,
-  SalaryNotice,
-  SalaryTransfer,
-} from "@/slides/small/assistant/BusinessScreens";
+import { SalaryChat, SalaryNotice } from "@/slides/small/assistant/BusinessScreens";
 import {
   FeedbackDetails,
   FeedbackRate,
@@ -87,7 +79,8 @@ const LOGIN = assetsIn("login");
 const ONBOARDING = assetsIn("onboarding");
 const ACCOUNTANT = assetsIn("accountant");
 const HOME = assetsIn("home");
-const ASSISTANT = assetsIn("assistant");
+// в шапке ассистента — портрет «Предпринимателя» из папки бухгалтера
+const ASSISTANT: AssetName[] = [...assetsIn("assistant"), "accountant/avatar-entrepreneur"];
 const BENEFITS = assetsIn("benefits", "dashboard");
 const FEEDBACK = [...HOME, ...assetsIn("feedback")];
 const KSB_ONBOARDING = assetsIn("onboarding-ksb");
@@ -130,10 +123,11 @@ const SMALL: Chapter[] = [
       START[1],
       { component: still(MmbHello), preload: ONBOARDING },
       { component: still(MmbPersona), preload: ONBOARDING, tap: '[data-persona="accountant"]' },
-      { component: still(MmbSetup), preload: [...ONBOARDING, ...ACCOUNTANT], persona: PERSONAS.accountant },
+      { component: MmbSetupScreen, preload: [...ONBOARDING, ...ACCOUNTANT], persona: PERSONAS.accountant },
       { component: AccountantScreen, preload: ACCOUNTANT },
       { component: AccountantScroll, preload: ACCOUNTANT },
-      { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME] },
+      // розовый круг выбирает «Предприниматель» в «Вид главной» — дальше дашборд предпринимателя
+      { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME], tap: '[data-role="Предприниматель"]' },
     ],
   ],
   [
@@ -163,23 +157,7 @@ const SMALL: Chapter[] = [
     "Предложение о ЗП",
     [
       { component: SalaryNotice, preload: HOME, tap: "[data-notice-action]" },
-      { component: SalaryChat, preload: [...HOME, ...ASSISTANT], tap: '[data-suggestion="0"]' },
-    ],
-  ],
-  [
-    "Пополнить счёт",
-    [
-      { component: SalaryTransfer, preload: ASSISTANT },
-      { component: SalaryDone, preload: ASSISTANT },
-    ],
-  ],
-  [
-    "Оплатить счёт",
-    [
-      { component: InvoiceNotice, preload: [...HOME, ...ASSISTANT], tap: "[data-notice-action]" },
-      { component: InvoiceChat, preload: [...HOME, ...ASSISTANT] },
-      { component: InvoiceCheck, preload: ASSISTANT },
-      { component: InvoicePaid, preload: ASSISTANT },
+      { component: SalaryChat, preload: [...HOME, ...ASSISTANT] },
     ],
   ],
   [

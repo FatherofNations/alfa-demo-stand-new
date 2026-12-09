@@ -3,6 +3,7 @@
 import type { SlideProps } from "@/scenarios";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
+import { useTapThen } from "@/components/TapCue/tapCue";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { ACCOUNTANT_SCROLL, AccountantDashboard } from "./AccountantDashboard";
 
@@ -32,9 +33,11 @@ export function AccountantScroll({ active }: SlideProps) {
 /** Камера едет к кнопке роли, под ней открывается окно */
 export function AccountantZoom({ active }: SlideProps) {
   const on = useLater(active, 250);
+  // камера почти доехала — розовый круг нажимает кнопку роли, и только тогда открывается окно
+  const pressed = useTapThen(useLater(active, 1550), "[data-role-button]");
   return (
     <Scroll>
-      <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM}>
+      <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM} popover={pressed}>
         <AccountantDashboard scrollY={on ? 0 : ACCOUNTANT_SCROLL} rolePopover bar={false} />
       </Zoom>
       {/* в макете строка ассистента не приближается вместе с дашбордом */}

@@ -337,9 +337,18 @@ function LapasContent() {
     <>
       <div className={s.lapasPhoto}>
         <Picture name="home/lapas-photo" className={s.lapasPortrait} alt="Кристина Царёва с собакой" />
-        <span className={s.lapasPlay} aria-hidden="true">
-          <Picture name="home/lapas-play" />
-        </span>
+        {/* ролик поверх фото: сам играет по кругу, без звука; пока грузится — видно фото */}
+        <video
+          className={s.lapasVideo}
+          src={asset("/video/lapas.mp4")}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+        />
         <div className={s.lapasAward}>
           <Picture name="home/lapas-laurel" className={s.lapasLaurel} />
           <div>

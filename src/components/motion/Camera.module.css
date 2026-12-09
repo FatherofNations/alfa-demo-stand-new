@@ -21,10 +21,16 @@
     transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.zoom[data-zoomed] :global([data-popover]) {
+.zoom[data-zoomed]:not([data-popover-state]) :global([data-popover]) {
   opacity: 1;
   transform: none;
   transition-delay: 1.05s;
+}
+
+/* окно открывает слайд сам — по «нажатию» на кнопку (useTapThen) */
+.zoom[data-popover-state="open"] :global([data-popover]) {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

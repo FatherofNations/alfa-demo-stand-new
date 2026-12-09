@@ -32,13 +32,16 @@
   background: var(--canvas);
 }
 
+/* шапка на сплошной подложке (Figma 6853:210561): при прокрутке контент уходит под неё */
 .topbar {
   position: absolute;
   z-index: 2;
-  inset: 0 24px auto 0;
+  inset: 0 0 auto;
   display: flex;
   justify-content: space-between;
   height: 56px;
+  padding-right: 24px;
+  background: var(--canvas);
   pointer-events: none;
 }
 
@@ -128,6 +131,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
+  object-fit: cover;
 }
 
 /*

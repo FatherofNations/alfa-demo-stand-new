@@ -35,11 +35,14 @@ export function Zoom({
   on,
   focus,
   scale,
+  popover,
   children,
 }: {
   on: boolean;
   focus: [number | string, number | string];
   scale: number;
+  /** Открыть всплывающие окна сейчас; не задано — сами, когда камера почти доехала */
+  popover?: boolean;
   children: ReactNode;
 }) {
   const style = {
@@ -47,7 +50,12 @@ export function Zoom({
     transform: on ? `scale(${scale})` : undefined,
   } as CSSProperties;
   return (
-    <div className={s.zoom} style={style} data-zoomed={on || undefined}>
+    <div
+      className={s.zoom}
+      style={style}
+      data-zoomed={on || undefined}
+      data-popover-state={popover === undefined ? undefined : popover ? "open" : "closed"}
+    >
       {children}
     </div>
   );

@@ -55,3 +55,59 @@
     top: 932px;
   }
 }
+
+/* Появление финала (после последнего слайда): мягко, без резкой смены картинки */
+.enter {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: final-fade 0.9s ease-out both;
+}
+
+.planet {
+  position: absolute;
+  inset: 0;
+  animation: final-planet 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.enter .title {
+  animation: final-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.enter .home {
+  animation: final-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
+}
+
+@keyframes final-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes final-planet {
+  from {
+    opacity: 0;
+    transform: translateY(120px) scale(1.06);
+  }
+}
+
+/* title и кнопка центрированы через translateX(-50%) — сохраняем его в кадрах */
+@keyframes final-up {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateX(-50%) translateY(28px);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .planet,
+  .enter .title,
+  .enter .home {
+    animation: none;
+  }
+}

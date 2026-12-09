@@ -174,3 +174,51 @@
     transition: none;
   }
 }
+
+/* «Считаю баллы...» (Figma 6947:121197): значок ассистента и мерцающая подпись */
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 0 0;
+  color: rgba(4, 4, 19, 0.55);
+  font: 400 16px / 20px var(--font-ui);
+  letter-spacing: -0.24px;
+  animation: fadeIn 0.35s ease-out both;
+}
+
+.thinking span {
+  padding: 10px 0;
+  background: linear-gradient(90deg, rgba(4, 4, 19, 0.55) 40%, rgba(4, 4, 19, 0.2) 50%, rgba(4, 4, 19, 0.55) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.thinking img {
+  width: 24px;
+  height: 24px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes pulse {
+  50% { transform: scale(0.85) rotate(20deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking,
+  .thinking span,
+  .thinking img {
+    animation: none;
+  }
+}

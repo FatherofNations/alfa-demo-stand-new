@@ -3,9 +3,9 @@ import { assetUrl, getAssetFormat, type AssetFormat, type AssetName } from "./as
 import { scenarios, slideAssets } from "@/scenarios";
 import { asset, BASE_PATH } from "@/lib/basePath";
 
-/** Группы precache-манифеста по порядку загрузки; video не грузим — видео нет в сценариях */
+/** Группы precache-манифеста по порядку загрузки; video — ролик LAPA'S в ленте ММБ (~0,7 МБ) */
 type Group = "shell" | "small" | "video" | "large";
-const PRELOAD_GROUPS: Group[] = ["shell", "small", "large"];
+const PRELOAD_GROUPS: Group[] = ["shell", "small", "video", "large"];
 const RETRY_MS = [500, 1500, 4000];
 const CONCURRENCY = 4;
 

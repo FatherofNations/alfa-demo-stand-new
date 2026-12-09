@@ -1,9 +1,4 @@
 {
-  "accountant/accountant-role": {
-    "width": 24,
-    "height": 24,
-    "alpha": true
-  },
   "accountant/art-flora": {
     "width": 40,
     "height": 40,
@@ -102,11 +97,6 @@
   "accountant/transfer-task": {
     "width": 50,
     "height": 50,
-    "alpha": true
-  },
-  "assistant/avatar": {
-    "width": 24,
-    "height": 36,
     "alpha": true
   },
   "assistant/company": {
@@ -334,11 +324,6 @@
     "height": 243,
     "alpha": true
   },
-  "home/lapas-play": {
-    "width": 21,
-    "height": 21,
-    "alpha": true
-  },
   "home/loyalty-heart": {
     "width": 20,
     "height": 20,
@@ -388,11 +373,6 @@
     "width": 64,
     "height": 64,
     "alpha": true
-  },
-  "intro/poster": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
   },
   "ksb-boss/companies": {
     "width": 34,

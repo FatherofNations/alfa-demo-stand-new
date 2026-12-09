@@ -1,0 +1,65 @@
+/* Ответ про баллы — Figma 6947:121587 */
+.answer {
+  margin-top: 8px;
+}
+
+.answer p {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  padding-bottom: 12px;
+  color: rgba(3, 3, 6, 0.88);
+  font: 700 18px / 22px var(--font-ui);
+  letter-spacing: 0.38px;
+}
+
+.second {
+  padding-top: 16px;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0 40px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #f2f3f5;
+  color: rgba(3, 3, 6, 0.88);
+  font: 500 16px / 20px var(--font-ui);
+  letter-spacing: -0.05px;
+  white-space: nowrap;
+}
+
+.button > span {
+  padding: 0 4px;
+}
+
+.more {
+  padding-inline: 16px;
+}
+
+.divider {
+  height: 1px;
+  margin: 0 0 24px;
+  border: 0;
+  background: #d2d3d9;
+  opacity: 0.5;
+}
+
+.p {
+  padding-bottom: 12px;
+}
+
+.button img {
+  width: 24px;
+  height: 24px;
+}

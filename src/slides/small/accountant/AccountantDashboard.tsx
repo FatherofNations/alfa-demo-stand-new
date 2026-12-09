@@ -82,7 +82,7 @@ function RolePopover() {
         <div className={styles.roleList}>
           <h2>Вид главной</h2>
           {roles.map(({ title, portrait, description, selected }) => (
-            <div className={styles.roleOption} key={title} aria-current={selected || undefined}>
+            <div className={styles.roleOption} key={title} data-role={title} aria-current={selected || undefined}>
               <span className={styles.rolePortrait}>
                 <Picture name={portrait} />
               </span>
@@ -128,7 +128,7 @@ function Topbar({ rolePopover }: { rolePopover: boolean }) {
         <span className={styles.topDivider} />
         <div className={styles.roleSlot}>
           <span className={styles.role} data-role-button="">
-            <Picture name="accountant/accountant-role" className={styles.avatar} />
+            <Picture name="accountant/avatar-accountant" className={styles.avatar} />
             Бухгалтер
           </span>
           {rolePopover && <RolePopover />}
