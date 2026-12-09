@@ -1,0 +1,29 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="180" height="212" viewBox="0 0 180 212" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Light">
+<g clip-path="url(#clip0_0_924)">
+<g id="shadow" filter="url(#filter0_f_0_924)">
+<use xlink:href="#stroke0_0_924" fill="url(#paint0_linear_0_924)"/>
+<use xlink:href="#stroke0_0_924" fill="white" fill-opacity="0.1"/>
+<mask id="stroke1_0_924" fill="white">
+<use xlink:href="#stroke0_0_924"/>
+</mask>
+<path d="M162 7.68994C162 16.1375 124.443 -19.0325 92.4202 -19.0325C60.3969 -19.0325 24 16.1375 24 7.68994C24 -0.757639 60.3969 -28 92.4202 -28C124.443 -28 162 -0.757639 162 7.68994Z" stroke-width="0.323944" stroke="#1E2B44" stroke-opacity="0.08" mask="url(#stroke1_0_924)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_924" x="-22.2" y="-74.2" width="230.4" height="129.4" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="23.1" result="effect1_foregroundBlur_0_924"/>
+</filter>
+<linearGradient id="paint0_linear_0_924" x1="61.2399" y1="-28.8096" x2="67.2043" y2="17.1019" gradientUnits="userSpaceOnUse">
+<stop offset="0.3" stop-color="#EF3124"/>
+<stop offset="0.85" stop-color="#F756BB"/>
+</linearGradient>
+<clipPath id="clip0_0_924">
+<rect width="180" height="212" rx="16" fill="white"/>
+</clipPath>
+<path id="stroke0_0_924" d="M162 7.68994C162 16.1375 124.443 -19.0325 92.4202 -19.0325C60.3969 -19.0325 24 16.1375 24 7.68994C24 -0.757639 60.3969 -28 92.4202 -28C124.443 -28 162 -0.757639 162 7.68994Z"/>
+</defs>
+</svg>

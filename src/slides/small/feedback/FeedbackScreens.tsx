@@ -3,11 +3,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { Picture } from "@/components/Picture/Picture";
-import { Entrance } from "@/components/motion/Entrance";
 import { Grow } from "@/components/motion/Grow";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
 import chat from "@/components/assistant/AssistantChat.module.css";
-import { AccountantDashboard } from "@/slides/small/accountant/AccountantDashboard";
+import { BenefitsPage } from "@/slides/small/benefits/BenefitsPage";
 import {
   Answer,
   AnswerFooter,
@@ -23,7 +22,7 @@ import card from "./FeedbackCard.module.css";
 import s from "./FeedbackScreens.module.css";
 
 /**
- * «Оставить отзыв», экраны 7–10. Одна карточка опроса на дашборде бухгалтера, каждый слайд
+ * «Оставить отзыв». Одна карточка опроса на странице «Альфа-Выгодно», каждый слайд
  * начинается с конечного состояния предыдущего и доигрывает своё:
  *  6 — карточка поднимается из-под нижней плашки, звёзды загораются по одной (4 из 5);
  *  7 — звёзды перелетают в «пузырь» ответа, карточка вырастает вверх: второй вопрос и поле ввода;
@@ -60,10 +59,8 @@ function useSteps(active: boolean, times: number[]) {
 function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   return (
     <div className={s.page}>
-      {/* 6: дашборд не «выскакивает» после чата — блоки подъезжают, затем поднимается карточка */}
-      <Entrance play={stage === 6}>
-        <AccountantDashboard />
-      </Entrance>
+      {/* под опросом — «Альфа-Выгодно» в том же виде, что на предыдущем слайде (после «Получить рубли») */}
+      <BenefitsPage />
       <div className={s.wash} data-in={stage === 6 || undefined}>
         <Picture name="feedback/wash" className={s.washImg} />
       </div>

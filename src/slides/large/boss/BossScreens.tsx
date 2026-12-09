@@ -1,0 +1,41 @@
+"use client";
+
+import type { SlideProps } from "@/scenarios";
+import { Entrance } from "@/components/motion/Entrance";
+import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
+import { BOSS_FEED_SCROLL, BossDashboard } from "./BossDashboard";
+
+/** Приближение к кнопке «Альфа-Босс» (кадр «36») */
+const ROLE_FOCUS: [number, number] = [1600, 36];
+const ROLE_ZOOM = 2;
+
+/** Главная «Альфа-Босс» после выбора персоны: блоки подъезжают */
+export function BossScreen() {
+  return (
+    <Entrance>
+      <BossDashboard />
+    </Entrance>
+  );
+}
+
+/** Прокрутка к ленте операций */
+export function BossScroll({ active }: SlideProps) {
+  const on = useLater(active, 250);
+  return (
+    <Scroll>
+      <BossDashboard scrollY={on ? BOSS_FEED_SCROLL : 0} />
+    </Scroll>
+  );
+}
+
+/** Камера едет к переключателю «Альфа-Босс», открывается «Режим главной» */
+export function BossZoom({ active }: SlideProps) {
+  const on = useLater(active, 250);
+  return (
+    <Scroll>
+      <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM}>
+        <BossDashboard scrollY={on ? 0 : BOSS_FEED_SCROLL} modePopover />
+      </Zoom>
+    </Scroll>
+  );
+}

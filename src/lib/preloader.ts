@@ -1,15 +1,16 @@
 import manifest from "./assets-manifest.json";
 import { assetUrl, getAssetFormat, type AssetFormat, type AssetName } from "./assetFormat";
-import { INTRO_POSTER, INTRO_VIDEO_SRC } from "./introVideo";
 import { scenarios, slideAssets } from "@/scenarios";
 import { asset, BASE_PATH } from "@/lib/basePath";
 
-const GROUPS = ["shell", "small", "video", "large"] as const;
+/** Группы precache-манифеста по порядку загрузки; video не грузим — видео нет в сценариях */
+type Group = "shell" | "small" | "video" | "large";
+const PRELOAD_GROUPS: Group[] = ["shell", "small", "large"];
 const RETRY_MS = [500, 1500, 4000];
 const CONCURRENCY = 4;
 
 type PrecacheManifest = {
-  groups: Record<(typeof GROUPS)[number], string[]>;
+  groups: Record<Group, string[]>;
   avif: string[];
   webp: string[];
 };
@@ -33,9 +34,7 @@ function fallbackUrls(format: AssetFormat) {
   const selected = (names: AssetName[]) => names.map((name) => assetUrl(name, format));
   return [
     ...selected(shell),
-    INTRO_POSTER,
     ...selected(scenarios.small.slides.flatMap(slideAssets)),
-    INTRO_VIDEO_SRC,
     ...selected(scenarios.large.slides.flatMap(slideAssets)),
   ];
 }
@@ -56,11 +55,10 @@ function loadManifest() {
         avif: prefix(raw.avif),
         webp: prefix(raw.webp),
       };
-      const [shell, ...rest] = GROUPS.map((group) => data.groups[group]);
-      const urls = [...shell, INTRO_POSTER, ...rest.flat().filter((url) => url !== INTRO_POSTER)];
+      const urls = PRELOAD_GROUPS.flatMap((group) => data.groups[group]);
       svgUrls = urls.filter((url) => url.startsWith(asset("/svg/")));
       const excluded = new Set((await getAssetFormat()) === "avif" ? data.webp : data.avif);
-      return urls.filter((url) => url === INTRO_POSTER || !excluded.has(url));
+      return urls.filter((url) => !excluded.has(url));
     } catch {
       svgUrls = [];
       return fallbackUrls(await getAssetFormat());

@@ -1,0 +1,193 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.screen img {
+  display: block;
+  max-width: none;
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 12px 24px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.17px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #ef3124;
+  mask: url("../login/svg/logo-shape.svg") center / contain no-repeat;
+}
+
+.logo img,
+.sound img {
+  width: 24px;
+  height: 24px;
+}
+
+.sound {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.prompt {
+  position: absolute;
+  top: calc(50% - 105px);
+  left: calc(50% - 306px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.prompt h1 {
+  margin: 0 0 10px -46px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+}
+
+.note {
+  width: 398px;
+  min-height: 72px;
+  margin: 0;
+  border-radius: 16px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+}
+
+.note:last-child {
+  width: 328px;
+}
+
+.cards {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  width: 302px;
+  height: 216px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.card h2,
+.card p {
+  position: relative;
+  margin: 0;
+}
+
+.card h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.card p {
+  margin-top: 6px;
+  color: rgba(5, 5, 30, 0.55);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.08px;
+}
+
+.portrait {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 140px;
+  height: 216px;
+}
+
+.personaOrb {
+  position: absolute;
+  bottom: -33px;
+  left: calc(50% - 589px);
+  width: 168px;
+  height: 168px;
+}
+
+.setupOrb,
+.setupLabel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.setupOrb {
+  top: calc(50% - 183px);
+  width: 216px;
+  height: 216px;
+}
+
+.setupLabel {
+  top: calc(50% + 119px);
+  margin: 0;
+  color: rgba(13, 8, 22, 0.8);
+  font-size: 49px;
+  font-weight: 700;
+  line-height: 72px;
+  white-space: nowrap;
+}
+
+.light {
+  background:
+    radial-gradient(361px 460px at 21.8% 104.4%,
+      #f4c1cf, #f4c1cfe1 16%, #f4c1cf9e 31%, #f4c1cf54 47%, #f4c1cf23 63%, #f4c1cf0b 78%, #f4c1cf00 100%),
+    radial-gradient(441px 720px at 12.6% 98.0%,
+      #ece4fb, #ece4fbe1 16%, #ece4fb9e 31%, #ece4fb54 47%, #ece4fb23 63%, #ece4fb0b 78%, #ece4fb00 100%),
+    radial-gradient(2008px 2461px at -12.5% 37.6%,
+      #f7f5ff, #f7f5ffe1 16%, #f7f5ff9e 31%, #f7f5ff54 47%, #f7f5ff23 63%, #f7f5ff0b 78%, #f7f5ff00 100%),
+    radial-gradient(2789px 1506px at -12.5% 106.0%,
+      #fdc9cc, #fdc9cce1 16%, #fdc9cc9e 31%, #fdc9cc54 47%, #fdc9cc23 63%, #fdc9cc0b 78%, #fdc9cc00 100%),
+    #fffefe;
+}
+
+.setup {
+  background:
+    radial-gradient(479px 468px at 56.8% 44.0%,
+      #e86d85, #e86d85e1 16%, #e86d859e 31%, #e86d8554 47%, #e86d8523 63%, #e86d850b 78%, #e86d8500 100%),
+    radial-gradient(610px 682px at 43.6% 57.1%,
+      #c1acf0, #c1acf0e1 16%, #c1acf09e 31%, #c1acf054 47%, #c1acf023 63%, #c1acf00b 78%, #c1acf000 100%),
+    radial-gradient(1355px 750px at 68.3% 30.9%,
+      #e4a0b6, #e4a0b6e1 16%, #e4a0b69e 31%, #e4a0b654 47%, #e4a0b623 63%, #e4a0b60b 78%, #e4a0b600 100%),
+    radial-gradient(1187px 684px at 74.1% 72.2%,
+      #dfbcd7, #dfbcd7e1 16%, #dfbcd79e 31%, #dfbcd754 47%, #dfbcd723 63%, #dfbcd70b 78%, #dfbcd700 100%),
+    radial-gradient(834px 1404px at 18.5% 54.3%,
+      #d2cef6, #d2cef6e1 16%, #d2cef69e 31%, #d2cef654 47%, #d2cef623 63%, #d2cef60b 78%, #d2cef600 100%),
+    #f9f9fc;
+}

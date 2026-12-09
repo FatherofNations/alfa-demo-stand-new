@@ -590,3 +590,11 @@
   top: 16px;
   transform: translate(-16px, -16px) scale(1.81);
 }
+
+.page {
+  isolation: isolate;
+}
+
+.page > :global([data-part="sidebar"]) {
+  bottom: 70px;
+}

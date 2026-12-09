@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Фоны экранов выбора сегмента и финала: синие свечения + «планета», запечённые в картинки.
+ * Фоны экранов выбора роли и финала: синие свечения + «планета», запечённые в картинки.
  *
  *   node scripts/figma/bake-planet-screens.mjs   (после prepare-welcome.mjs — нужна scripts/figma/intermediate/planet-texture.png)
  *
@@ -12,7 +12,7 @@
  * На каждый экран — два файла:
  *   <экран>/background — всё целиком, кроме самого круга планеты, в 1/4 разрешения (деталей нет);
  *   <экран>/planet     — круг планеты в 2x с прозрачностью снаружи: резкий край и текстура.
- * Круг лежит в слое контента — на экране выбора сегмента он перекрывает низ карточек, как в макете.
+ * Круг лежит в слое контента — на экране выбора роли он перекрывает низ карточек, как в макете.
  */
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
@@ -22,18 +22,16 @@ import { blurredDiscIntensity, FIGMA_BLUR_K } from "../../src/lib/glow.ts";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const ASSETS = path.join(ROOT, "assets-src");
 
-/** Область фона в координатах макета (с запасом под портретную ориентацию) — как у плеера */
-export const BG_AREA = { x: -400, y: -1100, w: 1994, h: 3200 };
+// Области должны совпадать с Baked.module.css и Baked.tsx.
 const BG_SCALE = 0.25;
-/** Резкий слой круга: по ширине холста с запасом, по высоте — от верха круга до y = 900 */
-const PLANET_X = [-100, 1294];
-const PLANET_BOTTOM = 900;
 const PLANET_SCALE = 2;
-
-const SCREENS = {
-  welcome: { glowsDy: 0, planet: { x: -436.5205, y: 620, k: 1 } },
-  final: { glowsDy: -143, planet: { x: -701, y: 396, k: 1.2558 } },
-};
+const DESKTOP_PLANET_SCALE = 2271.336 / 1808.708;
+const variants = [
+  { name: "welcome", width: 1194, glowY: -101, planetX: -436.52, planetY: 620, planetScale: 1 },
+  { name: "final", width: 1194, glowY: -244, planetX: -701, planetY: 396, planetScale: DESKTOP_PLANET_SCALE },
+  { name: "welcome", width: 1920, glowY: 0, planetX: -338, planetY: 705, planetScale: DESKTOP_PLANET_SCALE },
+  { name: "final", width: 1920, glowY: 0, planetX: -338, planetY: 640, planetScale: DESKTOP_PLANET_SCALE },
+];
 
 // ── профиль размытого круга таблицей ─────────────────────────────────────────────
 const luts = new Map();
@@ -115,12 +113,13 @@ function sampleTexture(gx, gy) {
 }
 
 /** Модель экрана: цвет фона и планеты в точке (x, y) макета */
-function screenModel({ glowsDy, planet }) {
-  const { x: px, y: py, k } = planet;
+function screenModel({ width, glowY, planetX: px, planetY: py, planetScale: k }) {
   // Синие свечения (Ellipse 9878, 9877 plus-lighter, 9017)
-  const blue1 = glow(207.867 + 394.6177, 92 + glowsDy + 394.6177, 394.618, 212.78);
-  const cyan = glow(358.484 + 243.8288, 242.617 + glowsDy + 243.8288, 243.829, 131.474);
-  const blue2 = glow(-223.849 + 837.4204, 231.57 + glowsDy + 837.4204, 837.42, 581.542);
+  const frameGlow = (x, y, d, sigma) =>
+    glow(x + (width - 1920) / 2 + d / 2, y + glowY + d / 2, d / 2, sigma);
+  const blue1 = frameGlow(570.867, 193, 789.235, 212.78);
+  const cyan = frameGlow(721.484, 343.617, 487.658, 131.474);
+  const blue2 = frameGlow(139.152, 332.57, 1674.841, 581.542);
   const BLUE = hex("#3553FF");
   const CYAN = hex("#22A0FA");
 
@@ -200,20 +199,27 @@ function screenModel({ glowsDy, planet }) {
 
 const to8 = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255);
 
-for (const [name, screen] of Object.entries(SCREENS)) {
-  const m = screenModel(screen);
+for (const variant of variants) {
+  const { name, width } = variant;
+  const desktop = width === 1920;
+  const suffix = desktop ? "-desktop" : "";
+  const bgArea = { x: -400, y: -1100, w: width + 800, h: 3200 };
+  const planetX = -100;
+  const planetWidth = width + 200;
+  const planetBottom = desktop ? 1150 : 900;
+  const m = screenModel(variant);
   await mkdir(path.join(ASSETS, name), { recursive: true });
 
   // 1. Фон в 1/4. Глубоко внутри круга — цвет планеты (виден ниже резкого слоя в портрете),
   //    у края — цвет снаружи, чтобы размытый край не просвечивал из-под резкого слоя.
   {
-    const W = Math.round(BG_AREA.w * BG_SCALE);
-    const H = Math.round(BG_AREA.h * BG_SCALE);
+    const W = Math.round(bgArea.w * BG_SCALE);
+    const H = Math.round(bgArea.h * BG_SCALE);
     const buf = Buffer.alloc(W * H * 3);
     for (let j = 0; j < H; j++) {
       for (let i = 0; i < W; i++) {
-        const x = BG_AREA.x + (i + 0.5) / BG_SCALE;
-        const y = BG_AREA.y + (j + 0.5) / BG_SCALE;
+        const x = bgArea.x + ((i + 0.5) * bgArea.w) / W;
+        const y = bgArea.y + ((j + 0.5) * bgArea.h) / H;
         const c = m.edge(x, y) < -12 ? m.inside(x, y) : m.outside(x, y);
         const o = (j * W + i) * 3;
         for (let ch = 0; ch < 3; ch++) buf[o + ch] = to8(c[ch]);
@@ -221,19 +227,19 @@ for (const [name, screen] of Object.entries(SCREENS)) {
     }
     await sharp(buf, { raw: { width: W, height: H, channels: 3 } })
       .png({ compressionLevel: 9 })
-      .toFile(path.join(ASSETS, name, "background.png"));
-    console.log(`${name}/background.png ${W}×${H} (1/4)`);
+      .toFile(path.join(ASSETS, name, `background${suffix}.png`));
+    console.log(`${name}/background${suffix}.png ${W}×${H} (1/4)`);
   }
 
   // 2. Круг планеты в 2x: внутри — непрозрачный, край сглажен, снаружи прозрачно
   {
     const top = Math.floor(m.top);
-    const W = Math.round((PLANET_X[1] - PLANET_X[0]) * PLANET_SCALE);
-    const H = Math.round((PLANET_BOTTOM - top) * PLANET_SCALE);
+    const W = Math.round(planetWidth * PLANET_SCALE);
+    const H = Math.round((planetBottom - top) * PLANET_SCALE);
     const buf = Buffer.alloc(W * H * 4);
     for (let j = 0; j < H; j++) {
       for (let i = 0; i < W; i++) {
-        const x = PLANET_X[0] + (i + 0.5) / PLANET_SCALE;
+        const x = planetX + (i + 0.5) / PLANET_SCALE;
         const y = top + (j + 0.5) / PLANET_SCALE;
         const cov = Math.min(1, Math.max(0, 0.5 - m.edge(x, y) * PLANET_SCALE));
         if (cov <= 0) continue;
@@ -245,7 +251,7 @@ for (const [name, screen] of Object.entries(SCREENS)) {
     }
     await sharp(buf, { raw: { width: W, height: H, channels: 4 } })
       .png({ compressionLevel: 9 })
-      .toFile(path.join(ASSETS, name, "planet.png"));
-    console.log(`${name}/planet.png ${W}×${H} (2x), место: x ${PLANET_X[0]}, y ${top}`);
+      .toFile(path.join(ASSETS, name, `planet${suffix}.png`));
+    console.log(`${name}/planet${suffix}.png ${W}×${H} (2x), место: x ${planetX}, y ${top}`);
   }
 }

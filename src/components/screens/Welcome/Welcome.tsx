@@ -6,6 +6,7 @@ import { Stage } from "@/components/Stage/Stage";
 import { DodgeGlow } from "@/components/Glow/Glow";
 import { BakedBackground, BakedPlanet } from "@/components/Baked/Baked";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
+import { asset } from "@/lib/basePath";
 import type { DodgePairSpec } from "@/lib/glow";
 import type { ScenarioId } from "@/scenarios";
 import { reducedMotion } from "@/components/motion/reducedMotion";
@@ -23,33 +24,60 @@ type WelcomeProps = {
 type CardSpec = {
   id: ScenarioId;
   title: string;
-  person: AssetName;
-  /** Glow-группа в координатах карточки (Ellipse 9862 normal + 9863 color-dodge) */
-  glow: DodgePairSpec;
+  tablet: { person: AssetName; glow: DodgePairSpec };
+  desktop: { person: AssetName; glow: DodgePairSpec };
 };
 
-/** Figma 6592:560611 «Выберите сегмент бизнеса» */
-const cards: CardSpec[] = [
+/** Figma 6592:560611 и 6779:198579 */
+const roleCards: readonly CardSpec[] = [
   {
     id: "small",
-    title: "Малый бизнес",
-    person: "welcome/person-small",
-    glow: { cx: -55.66 + 212.2137, cy: 259.774 + 212.2137, r: 212.214, sigma: 184, color: "#0CC49C" },
+    title: "ММБ",
+    tablet: {
+      person: "welcome/person-small",
+      glow: { cx: 156.5535, cy: 471.9835, r: 212.214, sigma: 184, color: "#0CC49C" },
+    },
+    desktop: {
+      person: "welcome/person-small-desktop",
+      glow: { cx: 125.9555, cy: 379.7355, r: 170.736, sigma: 148.037, color: "#0CC49C" },
+    },
   },
   {
     id: "large",
-    title: "Крупный бизнес",
-    person: "welcome/person-large",
-    glow: { cx: -49.4454 + 203.5132, cy: 244.8588 + 203.5132, r: 203.513, sigma: 184, color: "#486BE9" },
+    title: "КСБ",
+    tablet: {
+      person: "welcome/person-large-tablet",
+      glow: { cx: 154.063, cy: 448.373, r: 203.513, sigma: 184, color: "#0CB5C4" },
+    },
+    desktop: {
+      person: "welcome/person-large-desktop",
+      glow: { cx: 118.9555, cy: 328.7355, r: 170.736, sigma: 148.037, color: "#0CB5C4" },
+    },
   },
 ];
+
+function HomeLabel() {
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={asset("/svg/welcome/house-line.svg")} alt="" width={24} height={24} draggable={false} />
+      Главная
+    </>
+  );
+}
 
 /** Содержимое карточки: свечение, человек, подпись, бейдж */
 function CardFace({ card, viewed }: { card: CardSpec; viewed: boolean }) {
   return (
     <>
-      <DodgeGlow {...card.glow} />
-      <Picture name={card.person} className={styles.person} alt="" priority />
+      <div className={styles.tablet}>
+        <DodgeGlow {...card.tablet.glow} />
+        <Picture name={card.tablet.person} className={styles.person} priority />
+      </div>
+      <div className={styles.desktop}>
+        <DodgeGlow {...card.desktop.glow} />
+        <Picture name={card.desktop.person} className={styles.person} priority />
+      </div>
       <span className={styles.label}>{card.title}</span>
       {viewed ? <span className={styles.badge}>Просмотрено</span> : null}
     </>
@@ -73,14 +101,14 @@ function ExpandOverlay({ state, viewed, onDone }: { state: Expanding; viewed: bo
   useLayoutEffect(() => {
     const { rect, radius } = state;
     const el = box.current!;
-    el.animate(
+    const expand = el.animate(
       [
         { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`, borderRadius: radius },
         { left: "0px", top: "0px", width: "100%", height: "100%", borderRadius: "0px" },
       ],
       { duration: EXPAND_MS, easing: EASE, fill: "forwards" },
     );
-    face.current!.animate(
+    const fade = face.current!.animate(
       [
         { opacity: 1, transform: "translate(-50%, -50%) scale(1)" },
         { opacity: 0, transform: "translate(-50%, -50%) scale(1.12)" },
@@ -88,7 +116,11 @@ function ExpandOverlay({ state, viewed, onDone }: { state: Expanding; viewed: bo
       { duration: 380, easing: "ease-out", fill: "forwards" },
     );
     const id = window.setTimeout(() => done.current(), EXPAND_MS);
-    return () => window.clearTimeout(id);
+    return () => {
+      window.clearTimeout(id);
+      expand.cancel();
+      fade.cancel();
+    };
   }, [state]);
 
   return createPortal(
@@ -114,15 +146,19 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
   };
 
   return (
-    <Stage background={<BakedBackground name="welcome/background" />}>
-      <h1 className={styles.title}>Выберите сегмент бизнеса</h1>
+    <Stage background={<BakedBackground name="welcome/background" desktop="welcome/background-desktop" />}>
+      <h1 className={`${styles.title} ${styles.tablet}`}>Выберите сегмент бизнеса</h1>
+      <h1 className={`${styles.title} ${styles.desktop}`}>
+        Выберите свою роль
+        <br />в мире финансов
+      </h1>
 
       <div className={styles.cards}>
-        {cards.map((card) => (
+        {roleCards.map((card) => (
           <button
             key={card.id}
             type="button"
-            className={`${styles.card} ${styles[card.id]}`}
+            className={`${styles.card} ${styles.welcomeCard} ${styles[card.id]}`}
             style={expanding?.card.id === card.id ? ({ visibility: "hidden" } as CSSProperties) : undefined}
             onClick={(e) => select(card, e.currentTarget)}
           >
@@ -132,7 +168,8 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
       </div>
 
       {/* круг планеты перекрывает низ карточек, как в макете */}
-      <BakedPlanet name="welcome/planet" top={620} />
+      <BakedPlanet name="welcome/planet" top={620} desktop="welcome/planet-desktop" desktopTop={705} />
+      <span className={styles.home}><HomeLabel /></span>
 
       {expanding ? (
         <ExpandOverlay

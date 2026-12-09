@@ -18,17 +18,17 @@
 }
 
 /*
- * Холст 1194×834 по центру. Центрируем отступами, а не transform:
+ * Холст по центру. Центрируем отступами, а не transform:
  * transform создал бы отдельную группу наложения.
  */
 .canvas {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 1194px;
-  height: 834px;
-  margin-left: -597px;
-  margin-top: -417px;
+  width: calc(var(--design-w) * 1rem);
+  height: calc(var(--design-h) * 1rem);
+  margin-left: calc(var(--design-w) * -0.5rem);
+  margin-top: calc(var(--design-h) * -0.5rem);
   /* фон может выходить за пределы холста — его режет .viewport */
   overflow: visible;
 }

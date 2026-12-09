@@ -7,7 +7,7 @@ import { PlayerV2 } from "@/components/screens/PlayerV2/PlayerV2";
 import { Final } from "@/components/screens/Final/Final";
 import { Fullscreen } from "@/components/Fullscreen/Fullscreen";
 import { useViewed } from "@/lib/viewed";
-import { INTRO_VIDEO_SRC, installIntroVideoUnlock } from "@/lib/introVideo";
+import { installIntroVideoUnlock } from "@/lib/introVideo";
 import { assetUrl, currentAssetFormat, getAssetFormat } from "@/lib/assetFormat";
 import { clearDecoded, isDecoded, slideImages, warmSlides, warmWelcome, whenDecoded } from "@/lib/decodeCache";
 import {
@@ -98,10 +98,9 @@ export function App({ version = 1 }: { version?: 1 | 2 }) {
     if (pending.current || currentScreen.current !== screen) return;
     const slide = scenarios[target.scenario].slides[target.slide];
     const names = slideImages(slide);
-    const video = target.scenario === "small" && target.slide === 2 ? [INTRO_VIDEO_SRC] : [];
     const format = currentAssetFormat();
     const icons = iconsForSlide(names);
-    if (format && icons && areLoaded([...names.map((name) => assetUrl(name, format)), ...icons, ...video])
+    if (format && icons && areLoaded([...names.map((name) => assetUrl(name, format)), ...icons])
       && isDecoded(slide) && areFontsReady()) {
       go(target);
       return;
@@ -115,7 +114,7 @@ export function App({ version = 1 }: { version?: 1 | 2 }) {
     };
     const timer = window.setTimeout(finish, TRANSITION_TIMEOUT_MS);
     const fetchImages = getAssetFormat().then((selected) => {
-      const urls = [...names.map((name) => assetUrl(name, selected)), ...video];
+      const urls = names.map((name) => assetUrl(name, selected));
       return whenLoaded(icons ? [...urls, ...icons] : urls, TRANSITION_TIMEOUT_MS);
     });
     const fetchIcons = icons ? undefined : whenIconsKnown(names).then((urls) => whenLoaded(urls, TRANSITION_TIMEOUT_MS));
@@ -141,6 +140,12 @@ export function App({ version = 1 }: { version?: 1 | 2 }) {
     else goToSlide({ name: "player", scenario: scenarioId, slide: slideIndex - 1 });
   }, [scenarioId, slideIndex, screen, go, goToSlide]);
 
+  const restart = () => {
+    if (screen.name !== "welcome") {
+      goToSlide({ name: "player", scenario: screen.scenario, slide: 0 });
+    }
+  };
+
   let view;
   switch (screen.name) {
     case "welcome":
@@ -160,12 +165,24 @@ export function App({ version = 1 }: { version?: 1 | 2 }) {
         version === 2 ? (
           <PlayerV2 scenario={scenarios[screen.scenario]} index={screen.slide} onNext={next} onPrev={prev} />
         ) : (
-          <Player scenario={scenarios[screen.scenario]} index={screen.slide} onNext={next} onPrev={prev} />
+          <Player
+            scenario={scenarios[screen.scenario]}
+            index={screen.slide}
+            onNext={next}
+            onPrev={prev}
+            onRestart={restart}
+            persona={scenarios[screen.scenario].slides[screen.slide]?.persona}
+          />
         );
       break;
 
     case "final":
-      view = <Final onHome={() => go({ name: "welcome" })} />;
+      view = (
+        <Final
+          onHome={() => go({ name: "welcome" })}
+          onRestart={restart}
+        />
+      );
       break;
   }
 

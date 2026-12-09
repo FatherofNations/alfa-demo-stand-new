@@ -1,48 +1,40 @@
 import { Picture, type AssetName } from "@/components/Picture/Picture";
 import { px } from "@/lib/glow";
+import styles from "./Baked.module.css";
 
-/**
- * Запечённые слои фона (scripts/figma/bake-*.mjs). Координаты областей должны
- * совпадать с константами в скриптах: BG_AREA, PLANET_X, PLANET_BOTTOM.
- */
+/** Области должны совпадать с константами скриптов scripts/figma/bake-*.mjs. */
+export function BakedBackground({ name, desktop }: { name: AssetName; desktop?: AssetName }) {
+  if (!desktop) return <Picture name={name} className={styles.player} priority />;
 
-const BG_AREA = { x: -400, y: -1100, w: 1994, h: 3200 };
-const PLANET_X = [-100, 1294] as const;
-const PLANET_BOTTOM = 900;
-
-/** Фон экрана в 1/4 разрешения — с запасом вокруг холста под любую ориентацию */
-export function BakedBackground({ name }: { name: AssetName }) {
   return (
-    <Picture
-      name={name}
-      priority
-      style={{
-        position: "absolute",
-        left: px(BG_AREA.x),
-        top: px(BG_AREA.y),
-        width: px(BG_AREA.w),
-        height: px(BG_AREA.h),
-        maxWidth: "none",
-      }}
-    />
+    <>
+      <div className={styles.tablet}>
+        <Picture name={name} className={styles.background} priority />
+      </div>
+      <div className={styles.desktop}>
+        <Picture name={desktop} className={styles.background} priority />
+      </div>
+    </>
   );
 }
 
-/** Круг «планеты» в 2x: от его верхней точки (top) до y = 900 макета */
-export function BakedPlanet({ name, top }: { name: AssetName; top: number }) {
+/** Резкий слой планеты может перекрывать нижнюю часть карточек. */
+export function BakedPlanet({
+  name, top, desktop, desktopTop,
+}: {
+  name: AssetName;
+  top: number;
+  desktop: AssetName;
+  desktopTop: number;
+}) {
   return (
-    <Picture
-      name={name}
-      priority
-      style={{
-        position: "absolute",
-        left: px(PLANET_X[0]),
-        top: px(top),
-        width: px(PLANET_X[1] - PLANET_X[0]),
-        height: px(PLANET_BOTTOM - top),
-        maxWidth: "none",
-        pointerEvents: "none",
-      }}
-    />
+    <>
+      <div className={styles.tablet} aria-hidden>
+        <Picture name={name} className={styles.planet} style={{ top: px(top), height: px(900 - top) }} priority />
+      </div>
+      <div className={styles.desktop} aria-hidden>
+        <Picture name={desktop} className={styles.planet} style={{ top: px(desktopTop), height: px(1150 - desktopTop) }} priority />
+      </div>
+    </>
   );
 }

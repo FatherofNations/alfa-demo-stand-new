@@ -138,9 +138,9 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
               <PageFrame>
                 <Component active={active} onDone={active ? onDone : noop} />
               </PageFrame>
-            ) : (
+            ) : slide.image ? (
               <Picture name={slide.image} alt={slide.alt} className={styles.image} priority={active} />
-            )}
+            ) : null}
           </div>
         );
       })}

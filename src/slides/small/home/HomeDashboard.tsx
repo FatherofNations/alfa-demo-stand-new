@@ -1,0 +1,431 @@
+import { AssistantBar } from "@/components/assistant/AssistantBar";
+import { type CSSProperties } from "react";
+import { Picture } from "@/components/Picture/Picture";
+import { asset } from "@/lib/basePath";
+import s from "./HomeDashboard.module.css";
+
+export type HomeNotice = { text: string; action: string; icon?: "more" | "pay" };
+
+export const HOME_POINTS: HomeNotice = {
+  text: "Куда можно потратить баллы лояльности?",
+  action: "Больше",
+  icon: "more",
+};
+
+export const HOME_SALARY: HomeNotice = {
+  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
+  action: "Больше",
+  icon: "more",
+};
+
+export const HOME_INVOICE: HomeNotice = {
+  text: "Пришёл счёт от «Печатного двора» на 35 000 ₽. Всё подготовил — оплатим?",
+  action: "Оплатить",
+  icon: "pay",
+};
+
+export const HOME_FEED_SCROLL = 730;
+
+type FeedVariant = "lapas" | "rating" | "result";
+
+const menu = [
+  ["Все сервисы", "services"],
+  ["Альфа-Выгодно", "loyalty"],
+  ["Лента операций", "operations"],
+  ["Новый платёж", "payment"],
+  ["Накопления", "safe"],
+  ["Ещё", "dots"],
+] as const;
+
+const accountActions = [
+  ["Пополнить", "top-up"],
+  ["Выписка", "file"],
+  ["Все", "arrow-right"],
+] as const;
+
+const balances = [
+  { icon: "ruble", value: "570 880,95 ₽", description: "2 счёта" },
+  { icon: "percent", value: "5 000 000 ₽", description: "Кредит наличными" },
+  { icon: "points", value: "100 баллов", description: "1 балл = 1 рубль" },
+] as const;
+
+const tabs = ["Ваш бизнес", "Сводка", "Мои продукты", "Тарифы", "Моя отрасль"];
+const filters = ["Дела в работе", "Настроить банк", "Быстрые действия", "Новый продукт"];
+
+const offers = [
+  { kind: "discount", title: "Скидка 33%", copy: <>Активные расчёты<br />3 месяца — 2690 ₽</> },
+  { kind: "guarantee", title: "До 300 000 000 ₽", copy: <>Онлайн-гарантия<br />до 10+ лет</> },
+  { kind: "acquiring", title: "Снижаем ставку", copy: "По торговому эквайрингу за оборот" },
+] as const;
+
+const tasks = [
+  ["Изучить условия тарифа", "tariff"],
+  ["Защитить бизнес от блокировок", "protection"],
+  ["Заполнить СНИЛС", "snils"],
+] as const;
+
+function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- локальный векторный ассет
+  return <img src={asset(`/svg/home/${name}.svg`)} alt="" width={size} height={size} draggable={false} className={className} />;
+}
+
+function Sidebar() {
+  return (
+    <aside className={s.sidebar} data-part="sidebar">
+      <div className={s.brand} data-flip="brand" role="img" aria-label="Альфа-Бизнес">
+        <span className={s.bankMark}><Icon name="bank-mark" size={24} /></span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- локальный векторный ассет */}
+        <img src={asset("/svg/home/wordmark.svg")} alt="" width={123} height={16} draggable={false} className={s.wordmark} />
+      </div>
+      <dl className={s.balances}>
+        {balances.map(({ icon, value, description }) => (
+          <div className={s.balance} key={icon} data-balance={icon}>
+            <span className={s.sidebarTile}><Icon name={icon} size={icon === "points" ? 24 : 20} /></span>
+            <div>
+              <dt>{value}</dt>
+              <dd>{description}</dd>
+            </div>
+            {icon === "ruble" && <Picture name="home/bank-cards" className={s.bankCards} />}
+            {icon === "percent" && <span className={s.closeBalance}><Icon name="close" size={12} /></span>}
+          </div>
+        ))}
+      </dl>
+      <ul className={s.accountActions}>
+        {accountActions.map(([label, icon]) => (
+          <li key={icon}><span><Icon name={icon} /></span>{label}</li>
+        ))}
+      </ul>
+      <nav className={s.sidebarMenu} aria-label="Разделы банка">
+        <ul>
+          {menu.map(([label, icon]) => (
+            <li key={icon}>
+              <span className={s.sidebarTile} data-menu-icon={icon}>
+                {icon === "loyalty" ? <Picture name="home/loyalty-heart" /> : <Icon name={icon} />}
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  );
+}
+
+function Topbar() {
+  return (
+    <header className={s.topbar} data-part="topbar" aria-label="Профиль и сообщения">
+      <div className={s.profile}>
+        <Picture name="home/company" className={s.company} alt="Компания" />
+        <Picture name="home/profile-avatar" className={s.profileAvatar} />
+      </div>
+      <div className={s.topbarDivider} />
+      <div className={s.inbox}>
+        <Icon name="inbox" />
+        <span>1</span>
+      </div>
+    </header>
+  );
+}
+
+function Greeting({ notice }: { notice: HomeNotice }) {
+  return (
+    <section className={s.greeting}>
+      <h1><span>—</span>Виктор, дела идут хорошо</h1>
+      <div className={s.notice} data-notice="">
+        <p>{notice.text}</p>
+        <span className={s.noticeAction} data-notice-action="">
+          {notice.icon && <Icon name="notice" />}
+          {notice.action}
+        </span>
+      </div>
+      <ul className={s.filters}>
+        {filters.map((label) => <li key={label}>{label}<Icon name="chevron-down" /></li>)}
+        <li className={s.lucky}>На удачу<Picture name="home/lucky-switch" className={s.luckySwitch} /></li>
+      </ul>
+    </section>
+  );
+}
+
+function Offers() {
+  return (
+    <section className={s.offers} aria-label="Предложения">
+      {offers.map(({ kind, title, copy }) => (
+        <div className={s.offerSlot} data-offer={kind} key={kind}>
+          <article className={s.offer}>
+            <Picture name={`home/banner-${kind}`} className={s.offerArt} />
+            <h2>{title}</h2>
+            <p>{copy}</p>
+          </article>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function SectionTitle({ children }: { children: string }) {
+  return <h2 className={s.sectionTitle}>{children}<Icon name="chevron-right" /></h2>;
+}
+
+function Onboarding() {
+  return (
+    <section>
+      <SectionTitle>С чего начать</SectionTitle>
+      <div className={s.tasks}>
+        <article className={`${s.task} ${s.loan}`}>
+          <Icon name="loan-light" className={s.loanLight} />
+          <span className={`${s.status} ${s.rejected}`}>Просрочено</span>
+          <p>Платёж<br />по кредиту</p>
+          <small>от 04.06.26<br />32 000,00 ₽</small>
+          <div className={s.taskFooter}>Ещё <span className={s.count}>2</span></div>
+        </article>
+        <article className={`${s.task} ${s.work}`}>
+          <ul>
+            {["Оплатить", "Подписать", "Отправить", "Доработать"].map((label) => (
+              <li key={label}>{label}<span className={s.count}>0</span></li>
+            ))}
+          </ul>
+          <div className={s.taskFooter}>Все дела</div>
+        </article>
+        <article className={`${s.task} ${s.risk}`}>
+          <p>Низкий риск</p>
+          <small>Действия компании<br />не нарушают 115-ФЗ</small>
+          <div className={s.riskScale} aria-hidden="true">
+            {[10, 12, 19, 33, 19, 12, 10, 10, 10, 10, 10, 10, 10].map((height, index) => (
+              <i key={index} style={{ height: `${height}rem` }} />
+            ))}
+          </div>
+          <div className={s.taskFooter}>Подробнее</div>
+        </article>
+        {tasks.map(([label, kind]) => (
+          <article className={`${s.task} ${s.onboarding}`} key={kind} data-task={kind}>
+            <div className={s.taskArt}>
+              {kind === "snils" ? <span className={s.snils}><Icon name="file" size={28} /></span> : <Picture name={`home/task-${kind}`} />}
+            </div>
+            <p>{label}</p>
+            <div className={s.taskFooter}>
+              {kind === "snils" ? <Icon name="chevron-right" /> : <>+500 <Icon name="points" /></>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+type Operation = {
+  id: string;
+  logo: "smart-and-free" | "company-operation" | "lapas-feed-logo" | "bank";
+  title: string;
+  description: string;
+  reference: string;
+  amount: string;
+  rejected?: boolean;
+  long?: boolean;
+};
+
+const advance: Operation = {
+  id: "advance",
+  logo: "smart-and-free",
+  title: "ООО «Умные и свободные»",
+  description: "Аванс по договору №51/9-12 от 27.07.2023",
+  reference: "№63677, Т-Банк, ·· 9909",
+  amount: "+240 870,00 ₽",
+};
+
+const kostin: Operation = {
+  id: "kostin",
+  logo: "company-operation",
+  title: "ИП  «Костин Иван Федорович»",
+  description: "Перевод себе в Альфа-Банк",
+  reference: "№105, Альфа-Банк, ·· 5370",
+  amount: "−1 000,00 ₽",
+  rejected: true,
+};
+
+const lapas: Operation = {
+  ...kostin,
+  id: "lapas",
+  logo: "lapas-feed-logo",
+  title: "LAPA’S",
+  description: "Оплата дождевика для собаки по счёту № 142",
+  rejected: false,
+};
+
+const commission: Operation = {
+  id: "commission",
+  logo: "bank",
+  title: "АО «Альфа-Банк»",
+  description: "Комиссия за SMS-оповещение за август 2025 Согласно тарифам Банка ИП Костин Иван Федорович",
+  reference: "№87896",
+  amount: "−1 000,00 ₽",
+  long: true,
+};
+
+const deposit: Operation = {
+  ...advance,
+  id: "deposit",
+  description: 'Пополнение. ООО "Умные и свободные". Аванс по договору №51/9-12 от 27.07.2023',
+  reference: "№1015, ПСБ, ·· 9909",
+  amount: "−520 990,00 ₽",
+  long: true,
+};
+
+const feedRows: Record<FeedVariant, readonly Operation[]> = {
+  lapas: [advance, lapas, commission],
+  rating: [advance, kostin, commission],
+  result: [advance, kostin, commission],
+};
+
+function OperationRow({ row, result, markLapas }: { row: Operation; result: boolean; markLapas: boolean }) {
+  return (
+    <li
+      className={s.operation}
+      data-row={row.id}
+      data-long={row.long || undefined}
+      data-positive={row.amount.startsWith("+") || undefined}
+    >
+      <span className={s.checkbox} aria-hidden="true" />
+      <div className={s.operationLogo}>
+        {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <Picture name={`home/${row.logo}`} />}
+        {result && row.id === "kostin" && <Icon name="kostin-ring" className={s.kostinRing} />}
+        {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
+      </div>
+      <div className={s.operationDetails}>
+        <strong>{row.title}</strong>
+        <p>{row.description}</p>
+        <small>{row.reference}</small>
+      </div>
+      <strong className={s.amount}>{row.amount}</strong>
+      <span className={`${s.status} ${s.operationStatus}${row.rejected ? ` ${s.rejected}` : ""}`}>
+        {row.rejected ? "отклонён" : "исполнен"}
+      </span>
+      <Icon name="dots" size={24} className={s.rowDots} />
+    </li>
+  );
+}
+
+function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean }) {
+  const groups = [
+    { date: "10 августа", rows: feedRows[feed] },
+    { date: "9 августа", rows: [deposit] },
+  ];
+
+  return (
+    <section className={s.operations} data-feed={feed}>
+      <SectionTitle>Лента операций</SectionTitle>
+      <div className={s.feedToolbar}>
+        <span className={s.period}>Период: <strong>1 июня — 10 августа</strong><Icon name="chevron-down" size={16} /></span>
+        <span className={s.allFilters}>Все фильтры</span>
+        <span className={s.search}><Icon name="search" size={16} />Контрагент, ИНН</span>
+      </div>
+      <div className={s.feedTable}>
+        {groups.map(({ date, rows }) => (
+          <div className={s.operationGroup} key={date}>
+            <h3>{date}</h3>
+            <ul>{rows.map((row) => <OperationRow key={row.id} row={row} result={feed === "result"} markLapas={markLapas} />)}</ul>
+          </div>
+        ))}
+        <p className={s.moreOperations}>Ещё операции</p>
+      </div>
+    </section>
+  );
+}
+
+function LapasOverlay() {
+  return (
+    <aside className={s.lapasOverlay} data-overlay="lapas">
+      <div className={s.lapasPhoto}>
+        <Picture name="home/lapas-photo" className={s.lapasPortrait} alt="Кристина Царёва с собакой" />
+        <span className={s.lapasPlay} aria-hidden="true">
+          <Picture name="home/lapas-play" />
+        </span>
+        <div className={s.lapasAward}>
+          <Picture name="home/lapas-laurel" className={s.lapasLaurel} />
+          <div>
+            Победитель
+            <small>фонда немалого бизнеса</small>
+          </div>
+          <Picture name="home/lapas-laurel" className={`${s.lapasLaurel} ${s.lapasLaurelRight}`} />
+        </div>
+      </div>
+      <div className={s.lapasCopy}>
+        <h2><Picture name="home/lapas-logo" className={s.lapasLogo} />LAPA’S</h2>
+        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
+        <div className={s.lapasCategory}>
+          <span><Icon name="trophy" size={12} />#1</span>товары для животных
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+const rating = [
+  { place: 1, title: "ООО «Стая»", score: "92.4", logo: "rating-staya" },
+  { place: 2, title: "ИП Царева Кристина Дмитриевна", score: "91.7", logo: "lapas-logo" },
+  { place: 3, title: "ООО «ТЕМП»", score: "90.8", logo: "rating-temp" },
+  { place: 4, title: "ООО «Стрелка»", score: "87.9", logo: "rating-strelka" },
+  ...Array.from({ length: 14 }, () => ({ place: 5, title: "ООО «Гравити Шлейки»", score: "82.7", logo: "rating-gravity" } as const)),
+] as const;
+
+function RatingOverlay() {
+  return (
+    <aside className={s.ratingOverlay} data-overlay="rating">
+      <h2>Москва <span>· Товары для животных</span></h2>
+      <ol>
+        {rating.map(({ place, title, score, logo }, index) => (
+          <li key={index} data-rating={place === 2 ? "tsareva" : undefined}>
+            <span className={s.rank} data-place={place}>
+              {place <= 3 && <Icon name="trophy" size={12} />}
+              {place}
+            </span>
+            <Picture name={`home/${logo}`} className={s.ratingLogo} />
+            <div>
+              <p>{title}</p>
+              {place === 2 && <small>Вы в <span>топ-14%</span> магазинов для животных в Москве</small>}
+            </div>
+            <span className={s.score}>{score}</span>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  );
+}
+
+export function HomeDashboard({
+  className,
+  notice = HOME_POINTS,
+  scrollY = 0,
+  feed = "lapas",
+  overlay,
+}: {
+  className?: string;
+  notice?: HomeNotice;
+  /** Сдвиг прокручиваемого контента в пикселях Figma. */
+  scrollY?: number;
+  feed?: FeedVariant;
+  overlay?: "lapas" | "rating";
+}) {
+  return (
+    <div className={className ? `${s.page} ${className}` : s.page} style={{ "--home-scroll": `${scrollY}rem` } as CSSProperties}>
+      <div className={s.viewport}>
+        <div className={s.glow} aria-hidden="true" />
+        <Sidebar />
+        <Topbar />
+        <main className={s.content} data-part="content">
+          <nav className={s.tabs} aria-label="Ваш бизнес">
+            {tabs.map((tab, index) => <span key={tab} aria-current={index === 0 ? "page" : undefined}>{tab}</span>)}
+          </nav>
+          <Greeting notice={notice} />
+          <Offers />
+          <div className={s.lower}>
+            <Onboarding />
+            <Operations feed={feed} markLapas={overlay === "lapas"} />
+          </div>
+        </main>
+        {overlay === "lapas" && <LapasOverlay />}
+      </div>
+      <AssistantBar />
+      {overlay === "rating" && <RatingOverlay />}
+    </div>
+  );
+}

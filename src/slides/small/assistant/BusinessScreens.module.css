@@ -9,16 +9,14 @@
   inset: 0;
 }
 
-/* Уведомление ассистента «приходит»: строка и действие проявляются сверху, поле остаётся */
-.notice [data-notice] > p,
-.notice [data-notice] > p + span {
+/* Уведомление ассистента «приходит»: подзаголовок с действием проявляется сверху */
+.notice [data-notice] {
   opacity: 0;
   transform: translateY(-8px);
   filter: blur(6px);
 }
 
-.notice[data-show] [data-notice] > p,
-.notice[data-show] [data-notice] > p + span {
+.notice[data-show] [data-notice] {
   opacity: 1;
   transform: none;
   filter: none;
@@ -28,13 +26,8 @@
     transform 0.7s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.notice[data-show] [data-notice] > p + span {
-  transition-delay: 0.12s;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .notice [data-notice] > p,
-  .notice [data-notice] > p + span {
+  .notice [data-notice] {
     opacity: 1;
     transform: none;
     filter: none;

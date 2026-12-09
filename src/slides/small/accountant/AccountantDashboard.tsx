@@ -1,6 +1,10 @@
+import { AssistantBar } from "@/components/assistant/AssistantBar";
+import type { ReactNode } from "react";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
-import styles from "./AccountantDashboard.module.css";
 import { asset } from "@/lib/basePath";
+import styles from "./AccountantDashboard.module.css";
+
+export const ACCOUNTANT_SCROLL = 230;
 
 const services = [
   ["nav-all", "Все сервисы"],
@@ -25,30 +29,112 @@ const quickActions = [
 ] as const;
 
 const promos = [
-  { title: "Зарплатный проект", art: "accountant/payroll-promo", tone: styles.blue },
-  { title: "Выгодные условия", art: "accountant/card-promo", tone: styles.lilac },
-  { title: "Выгодные условия", art: "accountant/cash-promo", tone: styles.lime },
-] satisfies { title: string; art: AssetName; tone: string }[];
+  { title: "Накопительный счёт", description: <>Лизинг, бизнес-карты<br />и другие продукты</>, art: "accountant/savings-banner", tone: styles.savings },
+  { title: "До 300 000 000₽", description: "Онлайн-гарантия до 10+ лет", art: "accountant/guarantee-banner", tone: styles.guarantee },
+  { title: "Кредитная карта", description: "Льготный период 60 дней", art: "accountant/credit-card-banner", tone: styles.creditCard },
+] satisfies { title: string; description: ReactNode; art: AssetName; tone: string }[];
 
-const tabs = ["Мои дела", "Сводка", "Счета на главной", "Обзор отрасли"];
+const tabs = ["Сводка", "С чего начать", "Мультибанк", "Тарифы и подписки"];
+const riskCriteria = ["Контрагенты", "Налоговые платежи", "Хозяйственные платежи"];
 
-const paymentTasks = [
-  ["Оплатить", "3"],
-  ["Подписать", "3"],
-  ["Отправить", "2"],
-  ["Черновики", "1"],
-] as const;
+const counterparties = [
+  { name: "Koven Home", image: "accountant/koven-home", flagged: true },
+  { name: "АвтоГарант", image: "accountant/auto-garant" },
+  { name: "Интерьер Решения", image: "accountant/interior-solutions" },
+  { name: "Арт-Флора", image: "accountant/art-flora" },
+] satisfies { name: string; image: AssetName; flagged?: boolean }[];
 
-function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- локальный SVG в координатах слайда
-  return <img src={asset(`/svg/accountant/${name}.svg`)} alt="" width={size} height={size} draggable={false} className={className} />;
+const turnoverTotals = [
+  { amount: "158 970,22 ₽", label: "Поступления", color: styles.income },
+  { amount: "72 309,13 ₽", label: "Списания", color: styles.outcome },
+];
+
+const turnoverBars = [[70, 30], [78, 40], [2, 2], [2, 2], [2, 2]];
+const turnoverTicks = [90, 60, 30, 0];
+
+function Icon({ name, size = 20 }: { name: string; size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element -- локальный SVG для статичного слайда
+  return <img src={asset(`/svg/accountant/${name}.svg`)} alt="" width={size} height={size} draggable={false} />;
+}
+
+const roles = [
+  {
+    title: "Бухгалтер",
+    portrait: "onboarding/accountant",
+    description: <>Готовьте платежи и ведомости,<br />проверяйте выписки и сверяйте операции</>,
+    selected: true,
+  },
+  {
+    title: "Предприниматель",
+    portrait: "onboarding/entrepreneur",
+    description: <>Следите за деньгами бизнеса,<br />подтверждайте платежи и пишите в банк</>,
+  },
+] satisfies { title: string; portrait: AssetName; description: ReactNode; selected?: boolean }[];
+
+function RolePopover() {
+  return (
+    <aside className={styles.rolePopover} data-popover="role" data-node-id="6896:112701">
+      <div className={styles.roleList}>
+        <h2>Режим главной</h2>
+        {roles.map(({ title, portrait, description, selected }) => (
+          <div className={styles.roleOption} key={title} aria-current={selected || undefined}>
+            <Picture name={portrait} className={styles.rolePortrait} />
+            <div className={styles.roleDescription}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </div>
+            {selected && (
+              // eslint-disable-next-line @next/next/no-img-element -- локальный SVG для статичного слайда
+              <img className={styles.roleCheck} src={asset("/svg/ksb/check.svg")} alt="" width={17} height={17} draggable={false} />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className={styles.personalized}>
+        <Picture name="ksb-boss/personalized" className={styles.personalizedImage} />
+        <h3>Персонализированный банк <span>БЕТА</span></h3>
+        <p>Мы уже подстроили главную под ваши задачи.<br />Выберите, какие разделы видеть первыми</p>
+      </div>
+    </aside>
+  );
+}
+
+function Topbar({ rolePopover }: { rolePopover: boolean }) {
+  return (
+    <header className={styles.topbar} data-part="topbar">
+      {/* eslint-disable-next-line @next/next/no-img-element -- логотип экспортирован одной SVG-композицией */}
+      <img className={styles.logo} src={asset("/svg/accountant/logo.svg")} alt="Альфа-Бизнес" width={248} height={64} draggable={false} data-flip="brand" />
+      <div className={styles.topControls}>
+        <div className={styles.notifications}>
+          <span className={styles.topIcon}><Icon name="hdr-mail" /></span>
+          <span className={styles.topIcon}><Icon name="hdr-bell" /></span>
+        </div>
+        <span className={styles.topDivider} />
+        <div className={styles.company}>
+          <Picture name="accountant/company" className={styles.companyImage} />
+          <div>
+            <strong>ООО «Умные и свободные»</strong>
+            <span>Высоцкая А.И.</span>
+          </div>
+        </div>
+        <span className={styles.topDivider} />
+        <div className={styles.roleSlot}>
+          <span className={styles.role} data-role-button="">
+            <Picture name="accountant/accountant-role" className={styles.avatar} />
+            Бухгалтер
+          </span>
+          {rolePopover && <RolePopover />}
+        </div>
+        <span className={styles.topDivider} />
+        <span className={styles.topIcon}><Icon name="hdr-exit" /></span>
+      </div>
+    </header>
+  );
 }
 
 function Sidebar() {
   return (
     <aside className={styles.sidebar} data-part="sidebar">
-      {/* eslint-disable-next-line @next/next/no-img-element -- логотип экспортирован одной SVG-композицией */}
-      <img className={styles.logo} src={asset("/svg/accountant/logo.svg")} alt="Альфа-Бизнес" width={248} height={64} draggable={false} />
       <ul className={styles.navList}>
         {services.map(([icon, label]) => (
           <li key={icon}><Icon name={icon} />{label}</li>
@@ -65,59 +151,29 @@ function Sidebar() {
   );
 }
 
-function Topbar() {
-  return (
-    <header className={styles.topbar} data-part="topbar">
-      <span className={styles.topIcon}><Icon name="search-icon" /></span>
-      <span className={styles.topDivider} />
-      <div className={styles.notifications}>
-        <span className={styles.topIcon}><Icon name="hdr-mail" /></span>
-        <span className={styles.topIcon}><Icon name="hdr-bell" /></span>
-      </div>
-      <span className={styles.topDivider} />
-      <div className={styles.company}>
-        <Picture name="accountant/company" className={styles.companyImage} />
-        <div>
-          <strong>ООО «Умные и свободные»</strong>
-          <span>Высоцкая А.И.</span>
-        </div>
-      </div>
-      <span className={styles.topDivider} />
-      <span className={styles.role}>
-        <Picture name="accountant/avatar" className={styles.avatar} />
-        Бухгалтер
-      </span>
-      <span className={styles.topDivider} />
-      <span className={styles.topIcon}><Icon name="hdr-exit" /></span>
-    </header>
-  );
-}
-
 function Balance() {
   return (
     <section className={styles.balance} aria-label="Баланс">
       <div className={styles.balanceBody}>
-        <strong className={styles.amount}>1&#8239;570&#8239;880,95&#8239;₽</strong>
+        <strong className={styles.amount}>1 570 880,95 ₽</strong>
         <div className={styles.offer}>
           <span className={`${styles.accountTile} ${styles.greenTile}`}><Icon name="curBalPlus" size={24} /></span>
           <div className={styles.accountCopy}>
-            <div className={styles.offerHeading}>500&#8239;000&#8239;₽ <span>Доступно к подключению</span></div>
+            <div className={styles.offerHeading}>500 000 ₽ <span>Доступно к подключению</span></div>
             <span>Переводите себе бесплатно</span>
           </div>
-          <svg className={styles.close} viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
+          <span className={styles.offerClose}><Icon name="offer-close" size={16} /></span>
         </div>
         <div className={styles.accounts}>
           <div className={styles.account}>
             <span className={`${styles.accountTile} ${styles.rubleTile}`}><Icon name="curBalRub" size={24} /></span>
-            <div className={styles.accountCopy}>Рублёвый счёт<span>··5370</span></div>
+            <div className={styles.accountCopy}>Рублёвый счёт<span>·· 5370</span></div>
           </div>
           <div className={styles.account}>
             <span className={`${styles.accountTile} ${styles.cardTile}`}>
               <Picture name="accountant/business-one" className={styles.businessCard} />
             </span>
-            <div className={styles.accountCopy}>Business One<span>··0363</span></div>
+            <div className={styles.accountCopy}>Business One<span>·· 0363</span></div>
           </div>
         </div>
       </div>
@@ -135,99 +191,139 @@ function Today() {
     <section className={styles.today}>
       <Icon name="spotlight-dbc5c" size={32} />
       <h2>Главное на сегодня</h2>
-      <p>Расходы на логистику в этом месяце выросли на 12&#8239;%.</p>
-      <p>Четыре платежа на 240&#8239;000&#8239;₽ ждут подписи. Банк проверил документы по двум переводам</p>
-      <div className={styles.todayFoot}>
-        <span className={styles.learnMore}>Узнать больше</span>
-        <span className={styles.reactions}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- локальные иконки ассистента */}
-          <img src={asset("/svg/assistant/action-dislike.svg")} alt="" width={20} height={20} draggable={false} />
-          {/* eslint-disable-next-line @next/next/no-img-element -- локальные иконки ассистента */}
-          <img src={asset("/svg/assistant/action-like.svg")} alt="" width={20} height={20} draggable={false} />
+      <p>Расходы на логистику в этом месяце выросли на 12 %.</p>
+      <p>Четыре платежа на 240 000 ₽ ждут подписи. Банк проверил документы по двум переводам</p>
+      <span className={styles.learnMore}>Узнать больше</span>
+    </section>
+  );
+}
+
+function SummaryTabs() {
+  return (
+    <div className={styles.tabsRow}>
+      <ul className={styles.tabs}>
+        {tabs.map((tab) => <li key={tab}>{tab}</li>)}
+      </ul>
+      <div className={styles.tabOptions}>
+        <span className={styles.visibility}>
+          <span><Icon name="curTabloEye" size={28} /></span>
+          <span><Icon name="curTabloEyeOff" size={28} /></span>
         </span>
+        <span className={styles.tabSettings}><Icon name="curTabloGear" /></span>
       </div>
-    </section>
-  );
-}
-
-function Tasks() {
-  return (
-    <section className={styles.tasks} aria-label="Мои дела">
-      <div className={styles.tabsRow}>
-        <div className={styles.tabs}>
-          {tabs.map((tab) => <span key={tab}>{tab}</span>)}
-        </div>
-        <div className={styles.tabOptions}>
-          <span className={styles.visibility}>
-            <Icon name="curTabloEye" size={28} />
-            <Icon name="curTabloEyeOff" size={28} />
-          </span>
-          <Icon name="curTabloGear" />
-        </div>
-      </div>
-      <div className={styles.taskGrid}>
-        <div className={styles.pending}>
-          <div className={styles.risk}>
-            <strong>Важное</strong>
-            <span>Риск блокировки<br />по ФЗ-115</span>
-          </div>
-          <ul className={styles.paymentTasks}>
-            {paymentTasks.map(([label, count]) => (
-              <li key={label}>{label}<strong>{count}</strong></li>
-            ))}
-          </ul>
-        </div>
-        <div className={styles.task}>
-          <span>Изучить условия тарифа</span>
-          <strong>+500 <Icon name="curBalCircleA" /></strong>
-          <Picture name="accountant/tariff-task" className={styles.taskArt} />
-        </div>
-        <div className={`${styles.task} ${styles.prize}`}>
-          <span>Супер-приз за 5 заданий</span>
-          <strong>+2500 <Icon name="curBalCircleA" /></strong>
-          <div className={styles.progress}>
-            <Icon name="prize-stroke" size={50} />
-            <Icon name="prize-progress" className={styles.progressArc} />
-            <span>20%</span>
-          </div>
-          <Picture name="accountant/prize" className={`${styles.taskArt} ${styles.trophy}`} />
-        </div>
-        <div className={styles.task}>
-          <span>Переводить без комиссии</span>
-          <strong>+500 <Icon name="curBalCircleA" /></strong>
-          <Picture name="accountant/transfer-task" className={styles.taskArt} />
-        </div>
-        <div className={styles.task}>
-          <span>Проверить риски блокировок</span>
-          <strong>+500 <Icon name="curBalCircleA" /></strong>
-          <Picture name="accountant/pie-task" className={styles.taskArt} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AssistantBar() {
-  return (
-    <div className={styles.assistantBar} data-part="assistant-bar">
-      <strong className={styles.assistantBrand}><Icon name="spotlight-dbc5c" size={28} />Альфа-Интеллект</strong>
-      <div className={styles.assistantField}>
-        <Icon name="paperclip-icon" size={24} />
-        <span>Как открыть депозит</span>
-        <Icon name="spotlight-69a3f" size={24} />
-      </div>
-      <span className={styles.support}><Icon name="support-icon" size={24} />Связь с банком</span>
     </div>
   );
 }
 
-export function AccountantDashboard({ className }: { className?: string }) {
+function Widget({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={styles.widget}>
+      <h2>{title}<Icon name="widget-chevron" /></h2>
+      {children}
+    </section>
+  );
+}
+
+function RiskWidget() {
+  return (
+    <Widget title="Индикатор риска">
+      <div className={styles.riskGauge}>
+        <div className={styles.gaugeArt}><Icon name="risk-gauge" size={294} /></div>
+        <Icon name="risk-cup" size={24} />
+        <strong>Низкий риск</strong>
+        <p>Действия компании<br />не нарушают требования 115-ФЗ</p>
+      </div>
+      <ul className={styles.riskCriteria}>
+        {riskCriteria.map((label) => (
+          <li key={label}>{label}<Icon name="risk-check" /></li>
+        ))}
+        <li className={styles.muted}>Ещё 4 критерия</li>
+      </ul>
+    </Widget>
+  );
+}
+
+function TurnoverWidget() {
+  return (
+    <Widget title="Обороты за сентябрь">
+      <div className={styles.turnoverTotals}>
+        {turnoverTotals.map(({ amount, label, color }) => (
+          <div className={styles.metric} key={label}>
+            <strong>{amount}</strong>
+            <span>{label}<i className={`${styles.metricDot} ${color}`} /></span>
+          </div>
+        ))}
+      </div>
+      <div className={styles.chart} aria-label="Обороты с 1 по 30 сентября, тыс. ₽">
+        <span className={styles.chartUnit}>тыс ₽</span>
+        <div className={styles.chartGrid}>
+          {turnoverTicks.map((tick) => <div key={tick}><span>{tick}</span></div>)}
+        </div>
+        <div className={styles.chartBars}>
+          {turnoverBars.map(([incoming, outgoing], index) => (
+            <div key={index} className={styles.barGroup}>
+              <span className={index < 3 ? styles.income : styles.emptyBar} style={{ height: `${incoming}rem` }} />
+              <span className={index < 3 ? styles.outcome : styles.emptyBar} style={{ height: `${outgoing}rem` }} />
+            </div>
+          ))}
+        </div>
+        <div className={styles.chartDates}><span>1 сен</span><span>30 сен</span></div>
+      </div>
+    </Widget>
+  );
+}
+
+function CounterpartiesWidget() {
+  return (
+    <Widget title="Контрагенты">
+      <ul className={styles.counterparties}>
+        {counterparties.map(({ name, image, flagged }) => (
+          <li key={name}>
+            <Picture name={image} className={styles.counterpartyLogo} />
+            <div>
+              <strong>{name}</strong>
+              <span>ИНН 744814607935</span>
+            </div>
+            <Icon name={flagged ? "counterparty-alert" : "counterparty-check"} size={24} />
+          </li>
+        ))}
+      </ul>
+      <p className={styles.counterpartiesNote}>Ещё 12 контрагентов</p>
+    </Widget>
+  );
+}
+
+function LoansWidget() {
+  return (
+    <Widget title="Кредиты">
+      <div className={styles.metric}>
+        <strong>1 500 900,21 ₽</strong>
+        <span>Осталось выплатить</span>
+      </div>
+      <div className={styles.loanStatus}>
+        <Icon name="loan-check" />
+        <strong>Всё оплачено</strong>
+        <span>Просрочек нет — так держать</span>
+      </div>
+    </Widget>
+  );
+}
+
+export function AccountantDashboard({
+  className,
+  scrollY = 0,
+  rolePopover = false,
+}: {
+  className?: string;
+  scrollY?: number;
+  rolePopover?: boolean;
+}) {
   return (
     <div className={className ? `${styles.page} ${className}` : styles.page}>
       <div className={styles.workspace}>
+        <Topbar rolePopover={rolePopover} />
         <Sidebar />
-        <Topbar />
-        <div className={styles.content} data-part="content">
+        <main className={styles.content} data-part="content" style={{ transform: `translateY(${-scrollY}rem)` }}>
           <div className={styles.quickActions}>
             {quickActions.map(([icon, label]) => (
               <span key={icon}><Icon name={icon} />{label}</span>
@@ -238,17 +334,23 @@ export function AccountantDashboard({ className }: { className?: string }) {
             <Balance />
             <Today />
             <div className={styles.promos}>
-              {promos.map(({ title, art, tone }) => (
+              {promos.map(({ title, description, art, tone }) => (
                 <div className={`${styles.promo} ${tone}`} key={art}>
                   <strong>{title}</strong>
-                  <span>Новые условия<br />онлайн-инкассации</span>
+                  <span>{description}</span>
                   <Picture name={art} className={styles.promoArt} />
                 </div>
               ))}
             </div>
           </div>
-          <Tasks />
-        </div>
+          <SummaryTabs />
+          <div className={styles.widgets}>
+            <RiskWidget />
+            <TurnoverWidget />
+            <CounterpartiesWidget />
+            <LoansWidget />
+          </div>
+        </main>
       </div>
       <AssistantBar />
     </div>

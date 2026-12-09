@@ -1,0 +1,54 @@
+"use client";
+
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { reducedMotion } from "./reducedMotion";
+import s from "./Camera.module.css";
+
+/**
+ * Простые «движения камеры» по готовой странице — прокрутка и приближение.
+ * Страница сама умеет сдвигать контент (`scrollY` → transform у data-part="content"),
+ * обёртки лишь включают плавность и момент старта.
+ */
+
+/** true через `ms` после того, как слайд стал активным (сразу — при reduced motion) */
+export function useLater(active: boolean, ms: number) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const id = setTimeout(() => setOn(true), reducedMotion() ? 0 : ms);
+    return () => clearTimeout(id);
+  }, [active, ms]);
+  return on;
+}
+
+/** Плавная прокрутка: обёртка анимирует transform у [data-part="content"] внутри */
+export function Scroll({ children }: { children: ReactNode }) {
+  return <div className={s.scroll}>{children}</div>;
+}
+
+/**
+ * Приближение к точке страницы: `focus` — точка (x, y) в координатах кадра 1600×900, которая
+ * остаётся на месте, `scale` — во сколько раз. Всплывающие окна страницы ([data-popover])
+ * проявляются, когда камера почти доехала.
+ */
+export function Zoom({
+  on,
+  focus,
+  scale,
+  children,
+}: {
+  on: boolean;
+  focus: [number, number];
+  scale: number;
+  children: ReactNode;
+}) {
+  const style = {
+    transformOrigin: `${focus[0]}px ${focus[1]}px`,
+    transform: on ? `scale(${scale})` : undefined,
+  } as CSSProperties;
+  return (
+    <div className={s.zoom} style={style} data-zoomed={on || undefined}>
+      {children}
+    </div>
+  );
+}

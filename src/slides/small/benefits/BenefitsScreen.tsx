@@ -6,6 +6,8 @@ import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { POINTS_STEPS, POINTS_THREADS } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsPage } from "./BenefitsPage";
+import { RublesModal } from "./RublesModal";
+import s from "./BenefitsScreen.module.css";
 
 /**
  * «Как менять баллы на рубли», экран 6: по ссылке «Альфа-Выгодно» в ответе (касание на экране 5) Альфа-Интеллект закрывается,
@@ -19,5 +21,25 @@ export function BenefitsScreen({ active }: SlideProps) {
         <AssistantChat history={POINTS_STEPS} steps={[]} active={false} />
       </AssistantShell>
     </AssistantRise>
+  );
+}
+
+/** «Как менять баллы на рубли»: по «Получить рубли» справа выезжает панель обмена */
+export function RublesForm() {
+  return (
+    <div className={s.page}>
+      <BenefitsPage />
+      <RublesModal state="form" className={s.enter} />
+    </div>
+  );
+}
+
+/** Обмен прошёл — в той же панели «Получено 3 000 ₽» */
+export function RublesDone() {
+  return (
+    <div className={s.page}>
+      <BenefitsPage />
+      <RublesModal state="done" />
+    </div>
   );
 }

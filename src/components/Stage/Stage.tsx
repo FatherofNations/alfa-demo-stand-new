@@ -13,7 +13,7 @@ type StageProps = {
 };
 
 /**
- * Холст 1194×834 «пикселя макета», вписанный в экран по центру.
+ * Холст 1194×834 или 1920×1080 «пикселей макета», вписанный в экран по центру.
  * Внутри — абсолютная/флекс-вёрстка в px из Figma (px → rem через PostCSS).
  */
 export function Stage({ background, children, className }: StageProps) {

@@ -5,11 +5,11 @@ import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
-import { Dashboard, INVOICE_NOTICE, SALARY_NOTICE } from "@/slides/small/dashboard/Dashboard";
+import { HOME_INVOICE, HOME_SALARY, HomeDashboard, type HomeNotice } from "@/slides/small/home/HomeDashboard";
 import s from "./BusinessScreens.module.css";
 
 /**
- * «Предложение о ЗП» (10–11), «Пополнить счёт» (12–13), «Оплатить счёт» (14–17).
+ * «Предложение о ЗП», «Пополнить счёт», «Оплатить счёт» (сценарий «Малый бизнес»).
  * Диалог тянется через несколько слайдов: каждый слайд показывает историю прошлых сразу
  * и доигрывает свои шаги (`history` + `steps` в AssistantChat).
  */
@@ -58,7 +58,7 @@ const S13: ChatStep[] = [
 
 /* ---------- Оплата счёта ---------- */
 
-const INVOICE_THREADS = [
+export const INVOICE_THREADS = [
   { title: "Оплата счёта", active: true },
   { title: "Выплата зарплаты" },
   { title: "Обмен баллов" },
@@ -114,10 +114,10 @@ function ChatSlide({
 }
 
 /** Главная с уведомлением: уведомление «приходит» после входа на слайд */
-function NoticeDashboard({ notice, show }: { notice: typeof SALARY_NOTICE; show: boolean }) {
+function NoticeDashboard({ notice, show }: { notice: HomeNotice; show: boolean }) {
   return (
     <div className={s.notice} data-show={show || undefined}>
-      <Dashboard notice={notice} />
+      <HomeDashboard notice={notice} />
     </div>
   );
 }
@@ -130,7 +130,7 @@ export function SalaryNotice({ active }: SlideProps) {
     const id = setTimeout(() => setShow(true), 650);
     return () => clearTimeout(id);
   }, [active]);
-  return <NoticeDashboard notice={SALARY_NOTICE} show={show} />;
+  return <NoticeDashboard notice={HOME_SALARY} show={show} />;
 }
 
 /* 12: открывается ассистент, разбор нехватки на зарплату */
@@ -139,7 +139,7 @@ export function SalaryChat({ active }: SlideProps) {
   return (
     <AssistantRise
       active={active}
-      from={<NoticeDashboard notice={SALARY_NOTICE} show />}
+      from={<NoticeDashboard notice={HOME_SALARY} show />}
       onOpened={() => setOpened(true)}
     >
       <AssistantShell threads={SALARY_THREADS}>
@@ -166,7 +166,7 @@ export function InvoiceNotice({ active }: SlideProps) {
     <AssistantRise
       reverse
       active={active}
-      from={<NoticeDashboard notice={INVOICE_NOTICE} show={show} />}
+      from={<NoticeDashboard notice={HOME_INVOICE} show={show} />}
       onOpened={() => setShow(true)}
     >
       <AssistantShell threads={SALARY_THREADS}>
@@ -182,7 +182,7 @@ export function InvoiceChat({ active }: SlideProps) {
   return (
     <AssistantRise
       active={active}
-      from={<NoticeDashboard notice={INVOICE_NOTICE} show />}
+      from={<NoticeDashboard notice={HOME_INVOICE} show />}
       onOpened={() => setOpened(true)}
     >
       <AssistantShell threads={INVOICE_THREADS}>
@@ -191,6 +191,9 @@ export function InvoiceChat({ active }: SlideProps) {
     </AssistantRise>
   );
 }
+
+/** Весь диалог о счёте — для обратного перехода к главной («Фантех в ленте») */
+export const INVOICE_HISTORY: ChatStep[] = [...S15, ...S16, ...S17];
 
 /* 17: денег хватает */
 export const InvoiceCheck = ({ active }: SlideProps) => (

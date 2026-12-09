@@ -1,0 +1,47 @@
+.background,
+.player,
+.planet {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.background,
+.player {
+  left: -400px;
+  top: -1100px;
+  width: 1994px;
+  height: 3200px;
+}
+
+.player {
+  width: 2720px;
+}
+
+.planet {
+  left: -100px;
+  width: 1394px;
+}
+
+.desktop {
+  display: none;
+}
+
+@media (min-aspect-ratio: 155/100) {
+  .tablet {
+    display: none;
+  }
+
+  .desktop {
+    display: block;
+  }
+
+  .background {
+    width: 2720px;
+  }
+
+  .planet {
+    width: 2120px;
+  }
+}

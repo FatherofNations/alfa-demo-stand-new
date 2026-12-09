@@ -1,0 +1,36 @@
+.scroll,
+.zoom {
+  position: absolute;
+  inset: 0;
+}
+
+.scroll :global([data-part="content"]) {
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.zoom {
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* окно под кнопкой — когда камера почти доехала */
+.zoom :global([data-popover]) {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.zoom[data-zoomed] :global([data-popover]) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 1.05s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll :global([data-part="content"]),
+  .zoom,
+  .zoom :global([data-popover]) {
+    transition: none;
+  }
+}

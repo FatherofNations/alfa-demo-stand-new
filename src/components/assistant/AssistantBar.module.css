@@ -1,0 +1,101 @@
+.bar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(-75.1302deg, #f2f3f5 87.714%, #e3e6fe 96.192%, #f1e2fc 102.82%);
+  box-shadow: inset 1px 1px 2px #fff;
+  color: rgba(3, 3, 6, 0.88);
+  font: 400 16px / 20px var(--font-ui);
+}
+
+.bar img {
+  display: block;
+  flex: none;
+  max-width: none;
+}
+
+.brand {
+  display: flex;
+  flex: 0 0 248px;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 14px 12px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: 0.43px;
+  white-space: nowrap;
+}
+
+.brand img {
+  width: 28px;
+  height: 28px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  padding-inline: 12px 6px;
+}
+
+.field,
+.support {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border-radius: 999px;
+}
+
+.field {
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  padding-inline: 20px;
+  background: #fff;
+  color: rgba(4, 4, 19, 0.55);
+  letter-spacing: -0.24px;
+}
+
+.prompt {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field:has(.clip) {
+  padding-left: 12px;
+}
+
+.clip,
+.support img {
+  width: 24px;
+  height: 24px;
+}
+
+.expand {
+  width: 20px;
+  height: 20px;
+}
+
+.support {
+  flex: none;
+  gap: 4px;
+  padding-inline: 20px;
+  background: #212124;
+  color: rgba(255, 255, 255, 0.94);
+  font-weight: 500;
+  letter-spacing: -0.05px;
+  white-space: nowrap;
+}
+
+.support span {
+  padding-inline: 4px;
+}

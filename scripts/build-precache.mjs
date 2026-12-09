@@ -4,7 +4,19 @@ import path from "node:path";
 
 const out = path.resolve(import.meta.dirname, "../out");
 const excluded = new Set(["/sw.js", "/precache-manifest.json"]);
-const slideOrder = ["login", "intro", "dashboard", "assistant", "accountant", "feedback"];
+const slideOrder = [
+  "login",
+  "onboarding",
+  "accountant",
+  "home",
+  "assistant",
+  "dashboard",
+  "benefits",
+  "feedback",
+  "onboarding-ksb",
+  "ksb-boss",
+  "ksb-expert",
+];
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 async function* walk(dir, segments = []) {
@@ -18,7 +30,7 @@ async function* walk(dir, segments = []) {
 
 function group(url) {
   if (url.startsWith("/video/")) return "video";
-  if (url.startsWith("/assets/slides/")) return "large";
+  if (/^\/(assets|svg)\/(onboarding-ksb|ksb[-/])/.test(url)) return "large";
   if (/^\/assets\/(welcome|player|final)\//.test(url)) return "shell";
   if (url.startsWith("/assets/") || url.startsWith("/svg/")) return "small";
   return "shell";

@@ -1,54 +1,57 @@
-/* «Продолжите знакомство с Альфа-Бизнес»: Styrene Bold 70/0.95, центр по x = 596.78 */
 .title {
   position: absolute;
-  left: 596.78px;
   top: 128px;
+  left: 596.78px;
   width: 972px;
-  margin: 0;
   transform: translateX(-50%);
-  font-family: var(--font-heading);
+  color: #fff;
+  font-family: var(--font-ui);
   font-weight: 700;
   font-size: 70px;
   line-height: 0.95;
   letter-spacing: -2px;
   text-align: center;
-  color: #fff;
 }
 
-/* «Выбрать сценарий»: капсула 288×100 */
 .home {
   position: absolute;
-  left: calc(50% - 144px);
   top: 691px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
   width: 288px;
   height: 100px;
-  padding: 19px 32px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgb(255 255 255 / 15%);
   border-radius: 94px;
-  background: rgba(255, 255, 255, 0.16);
-  font-family: var(--font-ui);
+  background: rgb(255 255 255 / 16%);
+  color: var(--color-text-primary);
   font-weight: 500;
   font-size: 16px;
   line-height: 20px;
   letter-spacing: -0.05px;
-  color: rgba(255, 255, 255, 0.94);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    transform 0.15s ease;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .home:hover {
+    background-color: rgb(255 255 255 / 24%);
+  }
 }
 
 .home:active {
-  background: rgba(255, 255, 255, 0.24);
-  transform: scale(0.97);
+  background-color: rgb(255 255 255 / 32%);
 }
 
-.home:focus {
-  outline: none;
-}
+@media (min-aspect-ratio: 155/100) {
+  .title {
+    top: 344px;
+    left: 50%;
+    width: 870px;
+    letter-spacing: -5px;
+  }
 
-.home:focus-visible {
-  outline: 2PX solid rgba(255, 255, 255, 0.6);
-  outline-offset: 4px;
+  .home {
+    top: 932px;
+  }
 }

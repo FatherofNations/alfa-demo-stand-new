@@ -25,33 +25,53 @@
   }
 }
 
-/* Frame 2147238677 1 — мокап ноутбука */
+/* Frame 2147238677 1 */
 .laptop {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 1194.458px;
-  height: 850.934px;
+  left: -51px;
+  top: -50px;
+  width: 1296px;
+  height: 923px;
 }
 
-/* Frame «1» — экран ноутбука */
-.screen {
+.device .screen {
+  --page-scale: calc(1118 / 1600);
   position: absolute;
-  left: 81.934px;
-  top: 86.66px;
-  width: 1030.82px;
-  height: 579.836px;
-  border-radius: 16px 16px 0 0;
+  left: 38px;
+  top: 44px;
+  width: 1118px;
+  height: 629px;
+  border-radius: 17.355px 17.355px 0 0;
   background: #e7e8eb;
-  /* свой контекст наложения: z-index внутри слайдов (карточки, круг касания) не вылезают наружу */
   isolation: isolate;
 }
 
-/* Кнопки */
 .controls {
   position: absolute;
   left: 941px;
   top: 644px;
-  /* стрелки всегда поверх экрана ноутбука */
   z-index: 10;
+}
+
+@media (min-aspect-ratio: 155/100) {
+  .laptop {
+    left: 0;
+    top: 0;
+    width: 1516px;
+    height: 1080px;
+  }
+
+  .device .screen {
+    --page-scale: calc(1308 / 1600);
+    left: 104px;
+    top: 110px;
+    width: 1308px;
+    height: 736px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .controls {
+    left: 1617px;
+    top: 850px;
+  }
 }

@@ -1,4 +1,19 @@
 {
+  "accountant/accountant-role": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "accountant/art-flora": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "accountant/auto-garant": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
   "accountant/avatar": {
     "width": 24,
     "height": 24,
@@ -24,6 +39,26 @@
     "height": 40,
     "alpha": false
   },
+  "accountant/credit-card-banner": {
+    "width": 64,
+    "height": 104,
+    "alpha": true
+  },
+  "accountant/guarantee-banner": {
+    "width": 64,
+    "height": 104,
+    "alpha": true
+  },
+  "accountant/interior-solutions": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "accountant/koven-home": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
   "accountant/payroll-promo": {
     "width": 64,
     "height": 93,
@@ -37,6 +72,11 @@
   "accountant/prize": {
     "width": 54,
     "height": 54,
+    "alpha": true
+  },
+  "accountant/savings-banner": {
+    "width": 64,
+    "height": 104,
     "alpha": true
   },
   "accountant/tariff-task": {
@@ -107,6 +147,16 @@
   "benefits/pyatnitsa": {
     "width": 186,
     "height": 186,
+    "alpha": true
+  },
+  "benefits/rubles-card": {
+    "width": 200,
+    "height": 200,
+    "alpha": true
+  },
+  "benefits/rubles-store": {
+    "width": 32,
+    "height": 32,
     "alpha": true
   },
   "benefits/vkusvill": {
@@ -199,14 +249,129 @@
     "height": 24,
     "alpha": true
   },
+  "final/background-desktop": {
+    "width": 340,
+    "height": 400,
+    "alpha": false
+  },
   "final/background": {
     "width": 250,
     "height": 400,
     "alpha": false
   },
+  "final/planet-desktop": {
+    "width": 2120,
+    "height": 510,
+    "alpha": true
+  },
   "final/planet": {
     "width": 1394,
     "height": 504,
+    "alpha": true
+  },
+  "home/bank-cards": {
+    "width": 56,
+    "height": 26,
+    "alpha": true
+  },
+  "home/banner-acquiring": {
+    "width": 108,
+    "height": 120,
+    "alpha": true
+  },
+  "home/banner-discount": {
+    "width": 130,
+    "height": 93,
+    "alpha": true
+  },
+  "home/banner-guarantee": {
+    "width": 108,
+    "height": 120,
+    "alpha": true
+  },
+  "home/company-operation": {
+    "width": 52,
+    "height": 52,
+    "alpha": false
+  },
+  "home/company": {
+    "width": 40,
+    "height": 40,
+    "alpha": false
+  },
+  "home/lapas-feed-logo": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "home/lapas-laurel": {
+    "width": 11,
+    "height": 23,
+    "alpha": true
+  },
+  "home/lapas-logo": {
+    "width": 36,
+    "height": 36,
+    "alpha": true
+  },
+  "home/lapas-photo": {
+    "width": 181,
+    "height": 243,
+    "alpha": true
+  },
+  "home/lapas-play": {
+    "width": 21,
+    "height": 21,
+    "alpha": true
+  },
+  "home/loyalty-heart": {
+    "width": 20,
+    "height": 20,
+    "alpha": true
+  },
+  "home/lucky-switch": {
+    "width": 29,
+    "height": 20,
+    "alpha": true
+  },
+  "home/profile-avatar": {
+    "width": 20,
+    "height": 20,
+    "alpha": true
+  },
+  "home/rating-gravity": {
+    "width": 36,
+    "height": 36,
+    "alpha": true
+  },
+  "home/rating-staya": {
+    "width": 36,
+    "height": 36,
+    "alpha": true
+  },
+  "home/rating-strelka": {
+    "width": 36,
+    "height": 36,
+    "alpha": true
+  },
+  "home/rating-temp": {
+    "width": 36,
+    "height": 36,
+    "alpha": true
+  },
+  "home/smart-and-free": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "home/task-protection": {
+    "width": 64,
+    "height": 64,
+    "alpha": true
+  },
+  "home/task-tariff": {
+    "width": 64,
+    "height": 64,
     "alpha": true
   },
   "intro/poster": {
@@ -214,134 +379,164 @@
     "height": 580,
     "alpha": false
   },
+  "ksb-boss/companies": {
+    "width": 34,
+    "height": 34,
+    "alpha": true
+  },
+  "ksb-boss/discount": {
+    "width": 287,
+    "height": 120,
+    "alpha": true
+  },
+  "ksb-boss/guarantee": {
+    "width": 287,
+    "height": 120,
+    "alpha": true
+  },
+  "ksb-boss/logo-alfa": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "ksb-boss/logo-kostin": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "ksb-boss/logo-svet": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "ksb-boss/personalized": {
+    "width": 370,
+    "height": 96,
+    "alpha": true
+  },
+  "ksb-boss/portrait-boss": {
+    "width": 34,
+    "height": 34,
+    "alpha": true
+  },
+  "ksb-boss/portrait-expert": {
+    "width": 34,
+    "height": 34,
+    "alpha": true
+  },
+  "ksb-boss/rate": {
+    "width": 287,
+    "height": 120,
+    "alpha": true
+  },
+  "ksb-boss/role": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "ksb-boss/story-credit": {
+    "width": 129,
+    "height": 174,
+    "alpha": true
+  },
+  "ksb-boss/story-finance": {
+    "width": 129,
+    "height": 174,
+    "alpha": true
+  },
+  "ksb-boss/story-money": {
+    "width": 129,
+    "height": 174,
+    "alpha": true
+  },
+  "ksb-boss/story-summit": {
+    "width": 129,
+    "height": 174,
+    "alpha": true
+  },
+  "ksb-expert/company-marks": {
+    "width": 34,
+    "height": 34,
+    "alpha": true
+  },
+  "ksb-expert/expert-avatar": {
+    "width": 24,
+    "height": 24,
+    "alpha": true
+  },
+  "ksb-expert/salary-art": {
+    "width": 109,
+    "height": 192,
+    "alpha": true
+  },
   "login/gradient": {
     "width": 525,
     "height": 490,
     "alpha": true
   },
+  "onboarding/accountant": {
+    "width": 140,
+    "height": 216,
+    "alpha": true
+  },
+  "onboarding/assistant-orb": {
+    "width": 216,
+    "height": 216,
+    "alpha": true
+  },
+  "onboarding/entrepreneur": {
+    "width": 140,
+    "height": 216,
+    "alpha": true
+  },
+  "onboarding-ksb/boss": {
+    "width": 132,
+    "height": 214,
+    "alpha": true
+  },
+  "onboarding-ksb/expert": {
+    "width": 132,
+    "height": 214,
+    "alpha": true
+  },
+  "onboarding-ksb/glass-orb": {
+    "width": 233,
+    "height": 233,
+    "alpha": true
+  },
+  "onboarding-ksb/planet": {
+    "width": 821,
+    "height": 211,
+    "alpha": true
+  },
+  "onboarding-ksb/role-orb": {
+    "width": 68,
+    "height": 68,
+    "alpha": true
+  },
   "player/background": {
-    "width": 250,
+    "width": 340,
     "height": 400,
     "alpha": false
   },
   "player/laptop": {
-    "width": 1195,
-    "height": 851,
+    "width": 1516,
+    "height": 1080,
     "alpha": true
   },
-  "slides/placeholder-1": {
-    "width": 1031,
-    "height": 580,
+  "player/persona-ksb": {
+    "width": 359,
+    "height": 400,
     "alpha": true
   },
-  "slides/placeholder-2": {
-    "width": 1031,
-    "height": 580,
+  "player/persona-mmb": {
+    "width": 359,
+    "height": 400,
     "alpha": true
   },
-  "slides/placeholder-3": {
-    "width": 1031,
-    "height": 580,
-    "alpha": true
-  },
-  "slides/placeholder-4": {
-    "width": 1031,
-    "height": 580,
-    "alpha": true
-  },
-  "slides/placeholder-5": {
-    "width": 1031,
-    "height": 580,
-    "alpha": true
-  },
-  "slides/small/01": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/02": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/03": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/04": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/05": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/06": {
-    "width": 1031,
-    "height": 580,
-    "alpha": true
-  },
-  "slides/small/07": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/08": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/09": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/10": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/11": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/12": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/13": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/14": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/15": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/16": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/17": {
-    "width": 1031,
-    "height": 580,
-    "alpha": false
-  },
-  "slides/small/18": {
-    "width": 1031,
-    "height": 580,
+  "welcome/background-desktop": {
+    "width": 340,
+    "height": 400,
     "alpha": false
   },
   "welcome/background": {
@@ -349,14 +544,34 @@
     "height": 400,
     "alpha": false
   },
-  "welcome/person-large": {
+  "welcome/person-large-desktop": {
+    "width": 248,
+    "height": 354,
+    "alpha": true
+  },
+  "welcome/person-large-tablet": {
     "width": 308,
-    "height": 300,
+    "height": 440,
+    "alpha": true
+  },
+  "welcome/person-large": {
+    "width": 192,
+    "height": 196,
+    "alpha": true
+  },
+  "welcome/person-small-desktop": {
+    "width": 248,
+    "height": 354,
     "alpha": true
   },
   "welcome/person-small": {
     "width": 308,
     "height": 327,
+    "alpha": true
+  },
+  "welcome/planet-desktop": {
+    "width": 2120,
+    "height": 445,
     "alpha": true
   },
   "welcome/planet": {

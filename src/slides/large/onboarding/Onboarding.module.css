@@ -1,0 +1,234 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.screen img {
+  display: block;
+  max-width: none;
+}
+
+.glassOrb {
+  position: absolute;
+  top: calc(50% + 0.5px);
+  left: calc(50% + 0.5px);
+  width: 233px;
+  height: 233px;
+  transform: translate(-50%, -50%);
+}
+
+.planet {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + 0.5px);
+  width: 821px;
+  height: 211px;
+  transform: translateX(-50%);
+}
+
+.welcomeTitle {
+  position: absolute;
+  top: calc(50% - 46px);
+  left: calc(50% - 482px);
+  display: flex;
+  gap: 44px;
+  margin: 0;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 92px;
+  white-space: nowrap;
+}
+
+.progress {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  width: 384px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.progressTrack {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.progressTrack::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 308px;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 3px,
+    rgba(255, 255, 255, 0.08) 3px 4px
+  );
+  content: "";
+}
+
+.progressFill {
+  position: relative;
+  height: 100%;
+  width: 50%;
+  border-radius: inherit;
+  background: #0d8e74;
+}
+
+.progress p {
+  margin: 20px 0 0;
+  color: rgba(238, 238, 251, 0.55);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+}
+
+.prompt {
+  position: absolute;
+  top: calc(50% - 167px);
+  left: calc(50% - 418px);
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.roleOrb {
+  width: 68px;
+  height: 68px;
+}
+
+.prompt h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+  letter-spacing: 0.1px;
+}
+
+.note {
+  width: 509px;
+  margin: 21px 0 0;
+  border-radius: 16px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.24px;
+}
+
+.cards {
+  position: absolute;
+  bottom: 58px;
+  left: calc(50% - 318px);
+  display: flex;
+  gap: 12px;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  width: 363px;
+  height: 214px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.card h2,
+.card p {
+  position: relative;
+  margin: 0;
+}
+
+.card h2 {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.card p {
+  margin-top: 8px;
+  color: rgba(238, 238, 251, 0.55);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.08px;
+}
+
+.card p span {
+  display: block;
+}
+
+.portrait {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 132px;
+  height: 214px;
+}
+
+.badge {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  width: 104.236px;
+  height: 20px;
+}
+
+.badge img {
+  position: absolute;
+}
+
+.badge img:first-child {
+  top: 0.01px;
+  left: 0;
+  width: 41.994px;
+  height: 19.989px;
+}
+
+.badge img:last-child {
+  top: 0;
+  left: 41.98px;
+  width: 62.256px;
+  height: 19.992px;
+}
+
+.orbScene {
+  background:
+    radial-gradient(473px 368px at 45.2% 56.8%,
+      #3f1212, #3f1212e1 16%, #3f12129e 31%, #3f121254 47%, #3f121223 63%, #3f12120b 78%, #3f121200 100%),
+    radial-gradient(319px 287px at 52.5% 45.9%,
+      #5f1c1c, #5f1c1ce1 16%, #5f1c1c9e 31%, #5f1c1c54 47%, #5f1c1c23 63%, #5f1c1c0b 78%, #5f1c1c00 100%),
+    radial-gradient(3799px 2181px at 77.2% 31.3%,
+      #240606, #240606e1 16%, #2406069e 31%, #24060654 47%, #24060623 63%, #2406060b 78%, #24060600 100%),
+    #030000;
+}
+
+.welcome {
+  background:
+    radial-gradient(574px 487px at 51.5% 81.7%,
+      #781919, #781919e1 16%, #7819199e 31%, #78191954 47%, #78191923 63%, #7819190b 78%, #78191900 100%),
+    radial-gradient(1175px 1194px at 50.5% 95.6%,
+      #260c0c, #260c0ce1 16%, #260c0c9e 31%, #260c0c54 47%, #260c0c23 63%, #260c0c0b 78%, #260c0c00 100%),
+    radial-gradient(1467px 822px at 114.5% 24.9%,
+      #240606, #240606e1 16%, #2406069e 31%, #24060654 47%, #24060623 63%, #2406060b 78%, #24060600 100%),
+    #1f0505;
+}
+
+.persona {
+  background:
+    radial-gradient(795px 965px at 79.4% 45.3%,
+      #180404, #180404e1 16%, #1804049e 31%, #18040454 47%, #18040423 63%, #1804040b 78%, #18040400 100%),
+    radial-gradient(461px 514px at 24.1% 43.9%,
+      #400f0f, #400f0fe1 16%, #400f0f9e 31%, #400f0f54 47%, #400f0f23 63%, #400f0f0b 78%, #400f0f00 100%),
+    radial-gradient(1616px 1123px at 47.8% 48.1%,
+      #190505, #190505e1 16%, #1905059e 31%, #19050554 47%, #19050523 63%, #1905050b 78%, #19050500 100%),
+    #000000;
+}

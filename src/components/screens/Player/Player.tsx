@@ -4,6 +4,8 @@ import { useCallback, useEffect } from "react";
 import { Stage } from "@/components/Stage/Stage";
 import { Picture } from "@/components/Picture/Picture";
 import { BakedBackground } from "@/components/Baked/Baked";
+import { PersonaCard, type PersonaCardProps } from "@/components/PersonaCard/PersonaCard";
+import { RestartButton } from "@/components/PlayerControls/RestartButton";
 import { PlayerControls } from "@/components/PlayerControls/PlayerControls";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useTapNext } from "@/components/TapCue/tapCue";
@@ -17,6 +19,8 @@ type PlayerProps = {
   onNext: () => void;
   /** Назад; на первом слайде — возврат к выбору сегмента */
   onPrev: () => void;
+  persona?: PersonaCardProps;
+  onRestart?: () => void;
 };
 
 /**
@@ -27,8 +31,8 @@ function Background() {
   return <BakedBackground name="player/background" />;
 }
 
-/** Figma 6583:22399 «Плеер» */
-export function Player({ scenario, index, onNext, onPrev }: PlayerProps) {
+/** Figma 6583:22399 и 6779:198886 «Плеер» */
+export function Player({ scenario, index, onNext, onPrev, persona, onRestart }: PlayerProps) {
   // «Далее» от ведущего: если у слайда задан `tap` — сначала имитация касания
   const next = useTapNext(onNext, scenario.slides[index]?.tap);
   const prev = useCallback(() => {
@@ -37,6 +41,8 @@ export function Player({ scenario, index, onNext, onPrev }: PlayerProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Пробел активирует кнопку перезапуска, когда она в фокусе.
+      if (e.key === " " && e.target instanceof HTMLButtonElement && e.target.hasAttribute("data-player-restart")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
         next();
@@ -74,6 +80,8 @@ export function Player({ scenario, index, onNext, onPrev }: PlayerProps) {
           />
         </div>
       </div>
+      {persona ? <PersonaCard {...persona} /> : null}
+      {onRestart ? <RestartButton onClick={onRestart} /> : null}
     </Stage>
   );
 }

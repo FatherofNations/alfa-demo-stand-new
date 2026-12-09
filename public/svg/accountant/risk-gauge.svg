@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="294" height="161" viewBox="0 0 294 161" fill="none">
+  <defs>
+    <linearGradient id="fade" x1="0" x2="0" y1="60" y2="125" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ebedef"/>
+      <stop offset="1" stop-color="#ebedef" stop-opacity=".2"/>
+    </linearGradient>
+    <filter id="glow" x="6" y="46" width="57" height="115" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <g stroke-width="4" stroke-linecap="round">
+    <path d="M28 123a119 119 0 0 1 17-61" stroke="#0cc44d" filter="url(#glow)" opacity=".55"/>
+    <path d="M28 123a119 119 0 0 1 17-61" stroke="#0cc44d"/>
+    <path d="M55 47a119 119 0 0 1 83-43m19 0a119 119 0 0 1 82 43" stroke="#ebedef"/>
+    <path d="M249 62a119 119 0 0 1 17 61" stroke="url(#fade)"/>
+  </g>
+  <circle cx="50" cy="54" r="3" fill="#0cc44d"/>
+  <circle cx="147" cy="4" r="3" fill="#ebedef"/>
+  <circle cx="244" cy="54" r="3" fill="#ebedef"/>
+</svg>

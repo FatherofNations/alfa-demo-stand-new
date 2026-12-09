@@ -1,0 +1,34 @@
+.restart {
+  display: none;
+}
+
+@media (min-aspect-ratio: 155/100) {
+  .restart {
+    position: absolute;
+    left: 1770px;
+    top: 80px;
+    display: grid;
+    place-items: center;
+    width: 70px;
+    height: 70px;
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 16%);
+    transition: background-color 150ms ease;
+  }
+
+  .restart img {
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (hover: hover) {
+    .restart:hover {
+      background-color: rgb(255 255 255 / 24%);
+    }
+  }
+
+  .restart:active {
+    background-color: rgb(255 255 255 / 32%);
+  }
+}

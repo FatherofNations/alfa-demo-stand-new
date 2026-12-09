@@ -1,0 +1,270 @@
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.panel {
+  position: absolute;
+  inset: 12px 12px 12px auto;
+  width: 600px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.toolbar {
+  position: absolute;
+  inset: 20px 20px auto;
+  display: flex;
+  justify-content: space-between;
+}
+
+.back,
+.close {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.back {
+  gap: 8px;
+  font: 500 18px / 24px var(--font-ui);
+  letter-spacing: -0.17px;
+}
+
+.close {
+  margin-left: auto;
+}
+
+.toolbar img,
+.stepper img {
+  width: 24px;
+  height: 24px;
+}
+
+.form {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse 395px 181px at 50% -11px, #fcfcfc 44%, #f2f3f5 100%);
+}
+
+.formBody {
+  padding: 40px 32px 32px;
+}
+
+.intro {
+  text-align: center;
+}
+
+.cardFrame {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-inline: auto;
+}
+
+.cardImage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.cardShadow {
+  top: 30px;
+  left: -0.21px;
+  opacity: 0.3;
+  filter: blur(24px);
+}
+
+.formTitle {
+  position: relative;
+  margin: 4px 0 8px;
+  font: 700 30px / 36px var(--font-ui);
+  letter-spacing: 0.1px;
+}
+
+.store {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  margin-top: 32px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 16px;
+  background: #e3e6fe;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.08px;
+}
+
+.store > picture,
+.storeChevron,
+.detailsChevron {
+  flex: none;
+}
+
+.storeImage {
+  display: block;
+  width: 32px;
+  height: 32px;
+  max-width: none;
+}
+
+.storeText {
+  flex: 1;
+}
+
+.storeChevron,
+.detailsChevron {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.storeChevron img,
+.detailsChevron img {
+  width: 24px;
+  height: 24px;
+}
+
+.amount,
+.details {
+  margin-top: 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.amount {
+  padding: 24px 24px 32px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: 700 22px / 26px var(--font-ui);
+  letter-spacing: 0.2px;
+}
+
+.limit {
+  margin-top: 8px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin-top: 24px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 25, 55, 0.1);
+  color: rgba(4, 4, 19, 0.55);
+  line-height: 20px;
+}
+
+.stepper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.stepperDivider {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 18px;
+  background: rgba(15, 25, 55, 0.1);
+}
+
+.hint {
+  margin-top: 6px;
+  color: rgba(4, 4, 19, 0.55);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 24px 24px 26px;
+}
+
+.footer {
+  display: flex;
+  padding: 16px 32px 32px;
+}
+
+.submit,
+.allOffers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 16px / 20px var(--font-ui);
+  letter-spacing: -0.05px;
+}
+
+.submit {
+  min-width: 128px;
+  min-height: 56px;
+  padding: 4px 28px;
+  border-radius: 12px;
+  background: #ef3124;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.done {
+  position: absolute;
+  inset: 84px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.success {
+  margin-bottom: 24px;
+}
+
+.success img {
+  width: 72px;
+  height: 72px;
+}
+
+.doneNote {
+  margin-top: 16px;
+}
+
+.allOffers {
+  min-width: 104px;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 4px 24px;
+  border-radius: 10px;
+  background: rgba(15, 25, 55, 0.1);
+}

@@ -1,10 +1,18 @@
 /* eslint-disable @next/next/no-img-element -- Local SVG exports use native images. */
 import type { ReactNode } from "react";
-import { Picture } from "@/components/Picture/Picture";
+import { Picture, type AssetName } from "@/components/Picture/Picture";
 import styles from "./AssistantShell.module.css";
 import { asset } from "@/lib/basePath";
 
 type Thread = { title: string; active?: boolean };
+type Account = { company: string; name: string; role: string };
+type AccountProps = { account?: Account; companyLogo?: AssetName };
+
+const defaultAccount: Account = {
+  company: "ООО «Город Нагатино»",
+  name: "Набоков И.Д.",
+  role: "Предприниматель",
+};
 
 function Icon({ name, size }: { name: string; size: 20 | 24 | 40 }) {
   return (
@@ -19,7 +27,7 @@ function Icon({ name, size }: { name: string; size: 20 | 24 | 40 }) {
   );
 }
 
-export function AssistantHeader() {
+export function AssistantHeader({ account = defaultAccount, companyLogo }: AccountProps) {
   return (
     <header className={styles.header}>
       <div className={styles.headerBackground} data-part="header-bg" />
@@ -53,12 +61,12 @@ export function AssistantHeader() {
           data-flip-scale=""
         />
         <div className={styles.company} data-flip="company">
-          <span className={styles.companyAvatar}>
-            <Picture name="assistant/company" className={styles.companyImage} />
+          <span className={companyLogo ? styles.companyLogo : styles.companyAvatar}>
+            <Picture name={companyLogo ?? "assistant/company"} className={styles.companyImage} />
           </span>
           <div>
-            <div className={styles.companyName}>ООО «Город Нагатино»</div>
-            <div className={styles.accountName}>Набоков И.Д.</div>
+            <div className={styles.companyName}>{account.company}</div>
+            <div className={styles.accountName}>{account.name}</div>
           </div>
         </div>
         <span
@@ -70,7 +78,7 @@ export function AssistantHeader() {
           <span className={styles.roleAvatar}>
             <Picture name="assistant/avatar" className={styles.roleImage} />
           </span>
-          <span className={styles.roleLabel}>Предприниматель</span>
+          <span className={styles.roleLabel}>{account.role}</span>
         </div>
         <span
           className={styles.divider}
@@ -149,14 +157,18 @@ function ChatFooter() {
 
 export function AssistantShell({
   threads,
+  account,
+  companyLogo,
+  scrollMessages = false,
   children,
-}: {
+}: AccountProps & {
   threads: Thread[];
+  scrollMessages?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className={styles.shell}>
-      <AssistantHeader />
+      <AssistantHeader account={account} companyLogo={companyLogo} />
       <section className={styles.panel} data-part="panel">
         <Sidebar threads={threads} />
         <div className={styles.chat}>
@@ -171,7 +183,14 @@ export function AssistantShell({
               <Icon name="close" size={24} />
             </span>
           </div>
-          <div className={styles.messages}>{children}</div>
+          <div
+            className={scrollMessages ? `${styles.messages} ${styles.scrollMessages}` : styles.messages}
+            tabIndex={scrollMessages ? 0 : undefined}
+            role={scrollMessages ? "region" : undefined}
+            aria-label={scrollMessages ? "Лента сообщений" : undefined}
+          >
+            {scrollMessages ? <div className={styles.messageList}>{children}</div> : children}
+          </div>
           <ChatFooter />
         </div>
       </section>

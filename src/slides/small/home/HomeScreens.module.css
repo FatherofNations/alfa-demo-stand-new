@@ -1,0 +1,23 @@
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* всплывающие карточки ленты появляются с лёгким подъёмом */
+.page :global([data-overlay]) {
+  animation: pop 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page :global([data-overlay]) {
+    animation: none;
+  }
+}

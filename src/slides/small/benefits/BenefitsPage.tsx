@@ -1,5 +1,6 @@
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
+import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { DashboardChrome } from "../dashboard/Dashboard";
 import s from "./BenefitsPage.module.css";
 
@@ -223,7 +224,7 @@ function BenefitsAside() {
 
 export function BenefitsPage({ className }: { className?: string }) {
   return (
-    <DashboardChrome className={className}>
+    <DashboardChrome className={className ? `${s.page} ${className}` : s.page}>
       <main className={s.content} data-part="content">
         <header className={s.heading}>
           <h1>Альфа-Выгодно</h1>
@@ -240,6 +241,7 @@ export function BenefitsPage({ className }: { className?: string }) {
           <BenefitsAside />
         </div>
       </main>
+      <AssistantBar prompt="Спросите что угодно" attach />
     </DashboardChrome>
   );
 }

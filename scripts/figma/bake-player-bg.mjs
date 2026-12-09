@@ -9,7 +9,7 @@
  * поэтому смешиваем сами по формулам W3C Compositing (в sRGB) и отдаём готовый растр.
  * Деталей нет — хватает 1/4 разрешения макета, браузер растягивает плавно.
  *
- * Картинка покрывает с запасом область вокруг холста 1194×834: при любом соотношении
+ * Картинка покрывает с запасом область вокруг холстов 1194×834 и 1920×1080: при любом соотношении
  * сторон (iPad портрет/ландшафт) фон не обрывается.
  */
 import path from "node:path";
@@ -19,8 +19,8 @@ import { blurredDiscIntensity, FIGMA_BLUR_K } from "../../src/lib/glow.ts";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const OUT = path.join(ROOT, "assets-src/player/background.png");
 
-/** Область в координатах макета и масштаб растра (см. .background в Player.module.css) */
-export const AREA = { x: -400, y: -1100, w: 1994, h: 3200 };
+/** Область в координатах макета и масштаб растра (см. .player в Baked.module.css) */
+export const AREA = { x: -400, y: -1100, w: 2720, h: 3200 };
 const SCALE = 0.25;
 const W = Math.round(AREA.w * SCALE);
 const H = Math.round(AREA.h * SCALE);

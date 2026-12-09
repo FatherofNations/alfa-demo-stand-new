@@ -24,7 +24,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${alfaInterfaceSans.variable} ${styreneUI.variable}`}>
+    <html
+      lang="ru"
+      className={`${alfaInterfaceSans.variable} ${styreneUI.variable}`}
+      // Расширения браузера дописывают атрибуты в <html> до гидрации (напр. data-anl-ext)
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   );

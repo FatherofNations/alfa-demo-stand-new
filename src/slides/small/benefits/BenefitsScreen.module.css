@@ -1,0 +1,32 @@
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* панель «Получить рубли» выезжает справа, затемнение проявляется */
+.enter :global([data-modal-part="shade"]) {
+  animation: shade 0.45s ease-out 0.15s both;
+}
+
+.enter :global([data-modal-part="panel"]) {
+  animation: panel 0.7s cubic-bezier(0.32, 0.72, 0, 1) 0.15s both;
+}
+
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes panel {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter :global([data-modal-part]) {
+    animation: none;
+  }
+}
