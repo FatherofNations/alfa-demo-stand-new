@@ -33,6 +33,20 @@
   }
 }
 
+/* Слайд сам анимирует переход (общий элемент): приходит сразу, уходящий держим под ним */
+.slide[data-active][data-enter="cut"] {
+  animation: hold 1.1s linear both;
+}
+
+@keyframes hold {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slide[data-active] {
     animation-duration: 1ms;

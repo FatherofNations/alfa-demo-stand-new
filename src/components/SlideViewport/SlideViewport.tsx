@@ -129,6 +129,7 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
             key={`${slide.id}:${shown.gen}`}
             className={styles.slide}
             data-active={active || undefined}
+            data-enter={slide.enter}
             onAnimationEnd={active ? onEntered : undefined}
             aria-hidden={!active}
             aria-roledescription="слайд"

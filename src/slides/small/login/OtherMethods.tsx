@@ -1,4 +1,4 @@
-/* Другие способы входа (Figma 6948:113629): иконки glyph-26 line 24 */
+/* Другие способы входа (Figma 6948:113629): иконки glyph-26 line 24, PaintMe #741035 на стеклянном круге */
 import styles from "./LoginPage.module.css";
 
 const METHODS = [
@@ -27,7 +27,7 @@ export function OtherMethods() {
         <div key={m.label} className={styles.method}>
           <span className={styles.methodIcon}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={m.d} fill="white" />
+              <path d={m.d} fill="#741035" />
             </svg>
           </span>
           <span className={styles.methodLabel}>{m.label}</span>

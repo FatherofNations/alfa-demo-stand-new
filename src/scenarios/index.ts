@@ -6,7 +6,8 @@ import { MmbHello, MmbPersona } from "@/slides/small/onboarding/Onboarding";
 import { MmbSetupScreen } from "@/slides/small/onboarding/MmbSetupScreen";
 import { PersonaSwitchVideo } from "@/slides/small/persona/PersonaSwitchVideo";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
-import { FeedLapas, FeedRating, HomeScreen } from "@/slides/small/home/HomeScreens";
+import { FeedLapas, FeedRating } from "@/slides/small/home/HomeScreens";
+import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
 import { SalaryChat, SalaryNotice } from "@/slides/small/assistant/BusinessScreens";
@@ -46,6 +47,11 @@ export type Slide = {
   preload?: AssetName[];
   /** Чьими глазами смотрим экран — карточка справа от ноутбука в десктопном плеере */
   persona?: Persona;
+  /**
+   * Как слайд приходит: по умолчанию проявляется поверх уходящего; "cut" — сразу,
+   * а уходящий ещё секунду лежит снизу (слайд сам анимирует переход, напр. общим элементом).
+   */
+  enter?: "cut";
 };
 
 export type Persona = {
@@ -83,7 +89,7 @@ const KSB_ONBOARDING = assetsIn("onboarding-ksb");
 const BOSS = assetsIn("ksb-boss");
 const EXPERT = assetsIn("ksb-expert");
 
-type Live = Pick<Slide, "component" | "preload" | "tap" | "persona">;
+type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter">;
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
@@ -124,14 +130,15 @@ const SMALL: Chapter[] = [
       { component: AccountantScroll, preload: ACCOUNTANT },
       // розовый круг выбирает «Предприниматель» в «Вид главной» — дальше дашборд предпринимателя
       { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME], tap: '[data-role="Предприниматель"]' },
-      // ролик смены персоны: бухгалтер → предприниматель; по концу — дашборд предпринимателя
-      { component: PersonaSwitchVideo, preload: HOME },
+      // смена персоны: аватарка «Предприниматель» раскрывается в ролик, ролик сворачивается в аватар дашборда
+      { component: PersonaSwitchVideo, preload: [...HOME, "persona/switch-first"], enter: "cut" },
     ],
   ],
   [
     "Как менять баллы на рубли",
     [
-      { component: HomeScreen, preload: HOME, tap: "[data-notice-action]", persona: PERSONAS.entrepreneur },
+      // дашборд уже собран под роликом — без повторного въезда
+      { component: still(HomeDashboard), preload: HOME, tap: "[data-notice-action]", persona: PERSONAS.entrepreneur, enter: "cut" },
       { component: PointsScreen, preload: [...HOME, ...ASSISTANT], tap: '[data-link="benefits"]' },
       {
         component: BenefitsScreen,

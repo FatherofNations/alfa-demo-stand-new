@@ -134,6 +134,12 @@
   height: 48px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.33);
+  /* Glass 4 из макета: размытие подложки и тонкий блик по краю */
+  -webkit-backdrop-filter: blur(4px) saturate(1.4);
+  backdrop-filter: blur(4px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 .methodIcon svg {
