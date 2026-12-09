@@ -965,3 +965,174 @@
 .loanStatus span {
   color: rgb(4 4 19 / 55%);
 }
+
+/* ── Лента операций (Figma 7039:125008) ── */
+.feed {
+  margin-top: 48px;
+}
+
+.feedTitle {
+  margin: 0;
+  font: 700 30px / 36px var(--font-ui);
+  letter-spacing: -0.3px;
+}
+
+.feedFilters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  font: 500 14px / 20px var(--font-ui);
+}
+
+.feedTag,
+.feedSearch,
+.feedFilter,
+.feedDownload {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.feedTag {
+  gap: 8px;
+  padding-inline: 12px 16px;
+}
+
+.feedSearch {
+  gap: 14px;
+  width: 472px;
+  padding-inline: 12px;
+  color: rgb(4 4 19 / 55%);
+  font-weight: 400;
+}
+
+.feedFilter {
+  justify-content: center;
+  width: 40px;
+}
+
+.feedDownload {
+  gap: 6px;
+  margin-left: auto;
+  padding-inline: 20px 16px;
+  color: #fffffff0;
+  background: #ef3124;
+}
+
+.feedTable {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 22px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.feedDay h3 {
+  margin: 0 4px;
+  padding: 0 12px 20px;
+  border-bottom: 1px solid var(--line);
+  font: 700 18px / 22px var(--font-ui);
+}
+
+.feedRow {
+  display: grid;
+  grid-template-columns: 24px 52px minmax(0, 1fr) 120px 176px 24px;
+  column-gap: 20px;
+  align-items: start;
+  padding: 24px 16px;
+  font: 400 16px / 24px var(--font-ui);
+}
+
+.feedRow + .feedRow {
+  border-top: 1px solid var(--line);
+}
+
+/* у второго дня отступ до строки больше: заголовок дня с gap 20 */
+.feedDay + .feedDay .feedRow {
+  margin-top: 20px;
+}
+
+.feedCheckbox {
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  border: 1.5px solid #04041578;
+  border-radius: 4px;
+}
+
+.feedLogo {
+  width: 52px;
+  height: 52px;
+}
+
+.feedText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 680px;
+  margin-right: 4px;
+}
+
+.feedText strong {
+  font-weight: 700;
+}
+
+.feedText small {
+  margin-top: 12px;
+  color: rgb(4 4 19 / 55%);
+  font-size: 16px;
+}
+
+.feedStatus {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: #0d9336;
+  background: #d1f1d7;
+  font: 700 11px / 16px var(--font-ui);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.feedStatus[data-status="rejected"] {
+  color: #ec2d20;
+  background: #ffdfdf;
+}
+
+.feedStatus[data-status="sign"] {
+  color: #2a77ef;
+  background: #dbeafe;
+}
+
+.feedAmount {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.feedAmount[data-positive] {
+  color: #0d9336;
+}
+
+.feedMore {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  margin: 0 16px;
+  border-radius: 12px;
+  background: var(--line);
+  font: 500 16px / 20px var(--font-ui);
+}
+
+/* размеры иконок — в CSS: атрибут width у <img> не масштабируется вместе со стендом */
+.feedTag img { width: 16px; height: 17px; margin: 1px 2px 2px; }
+.feedSearch img,
+.feedFilter img,
+.feedDownload img { width: 16px; height: 16px; }
+.feedRow > img { width: 24px; height: 24px; }

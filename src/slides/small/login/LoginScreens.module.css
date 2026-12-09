@@ -1,11 +1,11 @@
 /* ── Градиент: область запекания AREA из scripts/figma/bake-login-gradient.mjs ── */
 .gradient {
   position: absolute;
-  left: 400px;
-  /* top 440 в кадре 900 — от низа, чтобы на высокой странице (плеер v2) градиент оставался внизу */
-  bottom: -520px;
-  width: 1050px;
-  height: 980px;
+  left: 290px;
+  /* top 380 в кадре 900 — от низа, чтобы на высокой странице (плеер v2) градиент оставался внизу */
+  bottom: -580px;
+  width: 1080px;
+  height: 1100px;
   pointer-events: none;
   transform-origin: 50% 100%;
 }

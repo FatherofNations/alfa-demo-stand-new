@@ -10,7 +10,7 @@
  * Поэтому считаем картинку сами — по формулам W3C Compositing (в sRGB, как Figma и Chromium).
  *
  * На каждый экран — два файла:
- *   <экран>/background — всё целиком, кроме самого круга планеты, в 1/4 разрешения (деталей нет);
+ *   <экран>/background — всё целиком, кроме самого круга планеты, в 1/2 разрешения (в 1/4 у края планеты была видна лесенка);
  *   <экран>/planet     — круг планеты в 2x с прозрачностью снаружи: резкий край и текстура.
  * Круг лежит в слое контента — на экране выбора роли он перекрывает низ карточек, как в макете.
  */
@@ -23,7 +23,7 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const ASSETS = path.join(ROOT, "assets-src");
 
 // Области должны совпадать с Baked.module.css и Baked.tsx.
-const BG_SCALE = 0.25;
+const BG_SCALE = 0.5;
 const PLANET_SCALE = 2;
 const DESKTOP_PLANET_SCALE = 2271.336 / 1808.708;
 const variants = [
@@ -210,7 +210,7 @@ for (const variant of variants) {
   const m = screenModel(variant);
   await mkdir(path.join(ASSETS, name), { recursive: true });
 
-  // 1. Фон в 1/4. Глубоко внутри круга — цвет планеты (виден ниже резкого слоя в портрете),
+  // 1. Фон в 1/2. Глубоко внутри круга — цвет планеты (виден ниже резкого слоя в портрете),
   //    у края — цвет снаружи, чтобы размытый край не просвечивал из-под резкого слоя.
   {
     const W = Math.round(bgArea.w * BG_SCALE);
@@ -228,7 +228,7 @@ for (const variant of variants) {
     await sharp(buf, { raw: { width: W, height: H, channels: 3 } })
       .png({ compressionLevel: 9 })
       .toFile(path.join(ASSETS, name, `background${suffix}.png`));
-    console.log(`${name}/background${suffix}.png ${W}×${H} (1/4)`);
+    console.log(`${name}/background${suffix}.png ${W}×${H} (1/2)`);
   }
 
   // 2. Круг планеты в 2x: внутри — непрозрачный, край сглажен, снаружи прозрачно

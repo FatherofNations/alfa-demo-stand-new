@@ -93,8 +93,9 @@
 
 .heading {
   margin: 32px 0 0;
-  font: 700 40px / 48px var(--font-heading);
-  letter-spacing: -1.2px;
+  /* Headline-System 40/48: Alfa Interface Sans Bold, не заголовочный шрифт */
+  font: 700 40px / 48px var(--font-ui);
+  letter-spacing: 0.1px;
 }
 
 /* [D] Button accent 56: ширина по тексту */
@@ -132,7 +133,7 @@
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.54);
+  background: rgba(255, 255, 255, 0.33);
 }
 
 .methodIcon svg {

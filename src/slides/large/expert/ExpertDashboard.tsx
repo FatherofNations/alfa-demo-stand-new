@@ -1,4 +1,5 @@
 import { AssistantBar } from "@/components/assistant/AssistantBar";
+import { Fragment } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import styles from "./ExpertDashboard.module.css";
@@ -62,12 +63,45 @@ const tabs = ["Счета", "Заявки", "Операции", "Кредиты"
 const groups = ["По компаниям", "По банкам", "По валютам"];
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
 
-const accounts = [
-  { id: "0025250", bank: "alfa", amounts: ["57 320 000", "40 460 000", "48 530 000", "49 250 000", "49 250 000"] },
-  { id: "0037184", bank: "vtb", amounts: ["12 840 500", "8 315 200", "6 490 700", "14 665 000", "14 665 000"] },
-  { id: "0048902", bank: "teal-bank", amounts: ["3 205 000", "1 480 000", "2 735 000", "1 950 000", "1 700 000"] },
-  { id: "0051376", bank: "alfa", amounts: ["890 000", "2 145 000", "1 260 000", "1 775 000", "1 775 000"] },
-  { id: "0063815", bank: "alfa", yuan: true, amounts: ["4 120 000", "2 860 000", "3 540 000", "3 440 000", "3 440 000"] },
+type Account = { id: string; bank: string; yuan?: boolean; amounts: string[] };
+
+/** Компании филиала и их счета: «Доступно» по счетам складывается в сумму компании */
+const companies: { name: string; logo: string; total: string; accounts: Account[] }[] = [
+  {
+    name: "ООО «Ванкор-Н»",
+    logo: "expert-company",
+    total: "67 390 000,00 ₽  ·  4 330 000,00 ¥",
+    accounts: [
+      { id: "0025250", bank: "alfa", amounts: ["57 320 000", "40 460 000", "48 530 000", "49 250 000", "49 250 000"] },
+      { id: "0037184", bank: "vtb", amounts: ["12 840 500", "8 315 200", "6 490 700", "14 665 000", "14 665 000"] },
+      { id: "0048902", bank: "teal-bank", amounts: ["3 205 000", "1 480 000", "2 735 000", "1 950 000", "1 700 000"] },
+      { id: "0051376", bank: "alfa", amounts: ["890 000", "2 145 000", "1 260 000", "1 775 000", "1 775 000"] },
+      { id: "0063815", bank: "alfa", yuan: true, amounts: ["4 120 000", "2 860 000", "3 540 000", "3 440 000", "3 440 000"] },
+    ],
+  },
+  {
+    name: "ООО «Ванкор-Сервис»",
+    logo: "expert-company-service",
+    total: "27 920 000,00 ₽  ·  1 500 000,00 ¥",
+    accounts: [
+      { id: "0072418", bank: "alfa", amounts: ["18 450 000", "9 120 000", "11 870 000", "15 700 000", "15 700 000"] },
+      { id: "0079036", bank: "vtb", amounts: ["6 230 000", "3 940 000", "2 610 000", "7 560 000", "7 560 000"] },
+      { id: "0081154", bank: "teal-bank", amounts: ["2 115 000", "860 000", "1 340 000", "1 635 000", "1 480 000"] },
+      { id: "0082903", bank: "alfa", amounts: ["2 940 000", "1 715 000", "1 475 000", "3 180 000", "3 180 000"] },
+      { id: "0084627", bank: "alfa", yuan: true, amounts: ["1 260 000", "940 000", "700 000", "1 500 000", "1 500 000"] },
+    ],
+  },
+  {
+    name: "ООО «Северный терминал»",
+    logo: "expert-company-terminal",
+    total: "14 645 000,00 ₽",
+    accounts: [
+      { id: "0090315", bank: "alfa", amounts: ["9 870 000", "4 650 000", "5 320 000", "9 200 000", "9 200 000"] },
+      { id: "0093742", bank: "vtb", amounts: ["3 410 000", "1 275 000", "1 985 000", "2 700 000", "2 700 000"] },
+      { id: "0096208", bank: "alfa", amounts: ["540 000", "1 380 000", "815 000", "1 105 000", "1 105 000"] },
+      { id: "0098571", bank: "teal-bank", amounts: ["1 820 000", "590 000", "640 000", "1 770 000", "1 640 000"] },
+    ],
+  },
 ];
 
 function Icon({
@@ -252,20 +286,24 @@ function Accounts({ salary }: { salary: boolean }) {
             </tr>
           </thead>
           <tbody>
-            <tr className={styles.companyRow}>
-              <td><Icon name="chevron-down" size={12} className={styles.darkIcon} /></td>
-              <th scope="rowgroup" colSpan={6}>
-                <span><Icon name="expert-company" size={24} />ООО «Ванкор-Н»  ·  67 390 000,00 ₽  ·  4 330 000,00 ¥</span>
-              </th>
-            </tr>
-            {accounts.map(({ id, bank, yuan, amounts }, index) => (
-              <tr className={styles.accountRow} key={id}>
-                <td>{index + 1}</td>
-                <th scope="row">
-                  <span><Icon name={`expert-${bank}`} size={16} />{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
-                </th>
-                {amounts.map((amount, column) => <td key={column}>{amount},00 {yuan ? "¥" : "₽"}</td>)}
-              </tr>
+            {companies.map((company) => (
+              <Fragment key={company.name}>
+                <tr className={styles.companyRow}>
+                  <td><Icon name="chevron-down" size={12} className={styles.darkIcon} /></td>
+                  <th scope="rowgroup" colSpan={6}>
+                    <span><Icon name={company.logo} size={24} />{company.name}  ·  {company.total}</span>
+                  </th>
+                </tr>
+                {company.accounts.map(({ id, bank, yuan, amounts }, index) => (
+                  <tr className={styles.accountRow} key={id}>
+                    <td>{index + 1}</td>
+                    <th scope="row">
+                      <span><Icon name={`expert-${bank}`} size={16} />{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
+                    </th>
+                    {amounts.map((amount, column) => <td key={column}>{amount},00 {yuan ? "¥" : "₽"}</td>)}
+                  </tr>
+                ))}
+              </Fragment>
             ))}
           </tbody>
         </table>

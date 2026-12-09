@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Градиент страницы входа (Figma 6610:610836 «Gradient», 8 размытых эллипсов) → assets-src/login/gradient.png.
+ * Градиент страницы входа (Figma 6854:676390 «Gradient», 8 размытых эллипсов, включая серое свечение справа) → assets-src/login/gradient.png.
  *
  *   node scripts/figma/bake-login-gradient.mjs
  *
@@ -16,7 +16,7 @@ import sharp from "sharp";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 /** См. FIGMA_BLUR_K в src/lib/glow.ts */
 const FIGMA_BLUR_K = 0.85;
-export const AREA = { x: 400, y: 440, w: 1050, h: 980 };
+export const AREA = { x: 290, y: 380, w: 1080, h: 1100 };
 const SCALE = 0.5;
 
 let svg = await readFile(path.join(ROOT, "scripts/figma/intermediate/login-gradient.svg"), "utf8");

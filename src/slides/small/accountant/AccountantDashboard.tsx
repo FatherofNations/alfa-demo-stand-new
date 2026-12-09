@@ -317,6 +317,95 @@ function LoansWidget() {
   );
 }
 
+type FeedRow = {
+  logo: AssetName;
+  title: string;
+  description: string;
+  reference: string;
+  status: "done" | "rejected" | "sign";
+  amount: string;
+  positive?: boolean;
+};
+
+const STATUS_LABEL = { done: "исполнен", rejected: "отклонён", sign: "на подпись" } as const;
+
+const centrsvetAdvance = {
+  logo: "accountant/feed-centrsvet",
+  title: "ООО «Центрсвет Бутово» → ООО «Умные и свободные»",
+  description: "Аванс по договору №51/9-12 от 27.07.2023",
+  amount: "−3 000,00 ₽",
+} as const;
+
+/** Лента операций (Figma 7039:125008) */
+const feedDays: { date: string; rows: FeedRow[] }[] = [
+  {
+    date: "10 августа",
+    rows: [
+      { ...centrsvetAdvance, reference: "№63677, Т-Банк, ·· 9909", status: "done" },
+      {
+        logo: "accountant/feed-kostin",
+        title: "ИП «Костин Иван Федорович» → ООО «Центрсвет Измайлово»",
+        description: "Перевод себе в Альфа-Банк",
+        reference: "№105, Альфа-Банк, ·· 5370",
+        status: "done",
+        amount: "+1 234 567,00 ₽",
+        positive: true,
+      },
+      {
+        logo: "accountant/feed-bank",
+        title: "ООО «Центрсвет Бутово» → АО «Альфа-Банк»",
+        description: "Комиссия за SMS-оповещение за август 2025 Согласно тарифам Банка ИП Костин Иван Федорович",
+        reference: "№87896",
+        status: "rejected",
+        amount: "−1 000,00 ₽",
+      },
+    ],
+  },
+  {
+    date: "9 августа",
+    rows: [{ ...centrsvetAdvance, reference: "№ 105, Т-Банк, ·· 9909", status: "sign" }],
+  },
+];
+
+function OperationsFeed() {
+  return (
+    <section className={styles.feed} aria-label="Лента операций" data-node-id="7039:125008">
+      <h2 className={styles.feedTitle}>Лента операций</h2>
+      <div className={styles.feedFilters}>
+        <span className={styles.feedTag}><Icon name="feed-calendar" />Период</span>
+        <span className={styles.feedSearch}>
+          <Icon name="feed-search" size={16} />
+          Контрагент, ИНН, назначение платежа или номер счёта
+        </span>
+        <span className={styles.feedFilter}><Icon name="feed-sliders" size={16} /></span>
+        <span className={styles.feedDownload}>Скачать<Icon name="feed-chevron" size={16} /></span>
+      </div>
+      <div className={styles.feedTable}>
+        {feedDays.map(({ date, rows }) => (
+          <div className={styles.feedDay} key={date}>
+            <h3>{date}</h3>
+            {rows.map((row) => (
+              <div className={styles.feedRow} key={row.reference}>
+                <span className={styles.feedCheckbox} aria-hidden="true" />
+                <Picture name={row.logo} className={styles.feedLogo} />
+                <div className={styles.feedText}>
+                  <strong>{row.title}</strong>
+                  <span>{row.description}</span>
+                  <small>{row.reference}</small>
+                </div>
+                <span className={styles.feedStatus} data-status={row.status}>{STATUS_LABEL[row.status]}</span>
+                <strong className={styles.feedAmount} data-positive={row.positive || undefined}>{row.amount}</strong>
+                <Icon name="feed-dots" size={24} />
+              </div>
+            ))}
+          </div>
+        ))}
+        <span className={styles.feedMore}>Показать ещё</span>
+      </div>
+    </section>
+  );
+}
+
 export function AccountantDashboard({
   className,
   scrollY = 0,
@@ -361,6 +450,7 @@ export function AccountantDashboard({
             <CounterpartiesWidget />
             <LoansWidget />
           </div>
+          <OperationsFeed />
         </main>
       </div>
       {bar && <AssistantBar />}

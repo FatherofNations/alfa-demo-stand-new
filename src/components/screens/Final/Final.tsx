@@ -17,10 +17,14 @@ export function Final({ onHome, onRestart }: FinalProps) {
     <div className={styles.enter}>
       <Stage
         background={
-          <BakedBackground
-            name="final/background"
-            desktop="final/background-desktop"
-          />
+          // фон поднимается вместе с планетой: в нём запечена её размытая копия в 1/4,
+          // и при раздельной анимации она проглядывала из-под резкого слоя
+          <div className={styles.planet}>
+            <BakedBackground
+              name="final/background"
+              desktop="final/background-desktop"
+            />
+          </div>
         }
       >
         <div className={styles.planet}>

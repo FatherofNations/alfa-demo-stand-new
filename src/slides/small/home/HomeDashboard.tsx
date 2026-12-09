@@ -26,7 +26,7 @@ export const HOME_INVOICE: HomeNotice = {
 
 export const HOME_FEED_SCROLL = 730;
 
-type FeedVariant = "lapas" | "rating" | "result";
+type FeedVariant = "lapas" | "rating";
 
 const menu = [
   ["Все сервисы", "services"],
@@ -53,7 +53,7 @@ const tabs = ["Ваш бизнес", "Сводка", "Мои продукты", 
 const filters = ["Дела в работе", "Настроить банк", "Быстрые действия", "Новый продукт"];
 
 const offers = [
-  { kind: "discount", title: "Скидка 33%", copy: <>Активные расчёты<br />3 месяца — 2690 ₽</> },
+  { kind: "fund", title: "Фонд немалого бизнеса", copy: <>Поддержка бизнеса<br />по всей стране</> },
   { kind: "guarantee", title: "До 300 000 000 ₽", copy: <>Онлайн-гарантия<br />до 10+ лет</> },
   { kind: "acquiring", title: "Снижаем ставку", copy: "По торговому эквайрингу за оборот" },
 ] as const;
@@ -273,10 +273,9 @@ const deposit: Operation = {
 const feedRows: Record<FeedVariant, readonly Operation[]> = {
   lapas: [advance, lapas, commission],
   rating: [advance, kostin, commission],
-  result: [advance, kostin, commission],
 };
 
-function OperationRow({ row, result, markLapas }: { row: Operation; result: boolean; markLapas: boolean }) {
+function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }) {
   return (
     <li
       className={s.operation}
@@ -287,7 +286,6 @@ function OperationRow({ row, result, markLapas }: { row: Operation; result: bool
       <span className={s.checkbox} aria-hidden="true" />
       <div className={s.operationLogo}>
         {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <Picture name={`home/${row.logo}`} />}
-        {result && row.id === "kostin" && <Icon name="kostin-ring" className={s.kostinRing} />}
         {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
       </div>
       <div className={s.operationDetails}>
@@ -322,7 +320,7 @@ function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean
         {groups.map(({ date, rows }) => (
           <div className={s.operationGroup} key={date}>
             <h3>{date}</h3>
-            <ul>{rows.map((row) => <OperationRow key={row.id} row={row} result={feed === "result"} markLapas={markLapas} />)}</ul>
+            <ul>{rows.map((row) => <OperationRow key={row.id} row={row} markLapas={markLapas} />)}</ul>
           </div>
         ))}
         <p className={s.moreOperations}>Ещё операции</p>

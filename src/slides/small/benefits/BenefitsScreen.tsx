@@ -16,7 +16,7 @@ import s from "./BenefitsScreen.module.css";
  */
 export function BenefitsScreen({ active }: SlideProps) {
   return (
-    <AssistantRise reverse active={active} from={<BenefitsPage />}>
+    <AssistantRise reverse active={active} from={<BenefitsPage intro={active} />}>
       <AssistantShell threads={POINTS_THREADS}>
         <AssistantChat history={POINTS_STEPS} steps={[]} active={false} />
       </AssistantShell>

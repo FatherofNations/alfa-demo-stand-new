@@ -30,15 +30,21 @@ export function AccountantScroll({ active }: SlideProps) {
   );
 }
 
-/** Камера едет к кнопке роли, под ней открывается окно */
+/**
+ * Камера едет к кнопке роли, под ней открывается окно.
+ * Сначала дашборд прокручивается наверх, и только потом приближается целиком: если делать
+ * это одновременно, карточки едут под шапкой, которая лишь масштабируется, — вёрстка «плывёт».
+ */
 export function AccountantZoom({ active }: SlideProps) {
-  const on = useLater(active, 250);
+  const top = useLater(active, 150);
+  // прокрутка (1.4 с, ease-in-out) к этому моменту почти закончилась
+  const on = useLater(active, 1350);
   // камера почти доехала — розовый круг нажимает кнопку роли, и только тогда открывается окно
-  const pressed = useTapThen(useLater(active, 1550), "[data-role-button]");
+  const pressed = useTapThen(useLater(active, 2650), "[data-role-button]");
   return (
     <Scroll>
       <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM} popover={pressed}>
-        <AccountantDashboard scrollY={on ? 0 : ACCOUNTANT_SCROLL} rolePopover bar={false} />
+        <AccountantDashboard scrollY={top ? 0 : ACCOUNTANT_SCROLL} rolePopover bar={false} />
       </Zoom>
       {/* в макете строка ассистента не приближается вместе с дашбордом */}
       <AssistantBar />

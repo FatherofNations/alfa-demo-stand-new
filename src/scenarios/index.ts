@@ -5,7 +5,7 @@ import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
 import { MmbHello, MmbPersona } from "@/slides/small/onboarding/Onboarding";
 import { MmbSetupScreen } from "@/slides/small/onboarding/MmbSetupScreen";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
-import { FeedLapas, FeedRating, FeedResult, HomeScreen } from "@/slides/small/home/HomeScreens";
+import { FeedLapas, FeedRating, HomeScreen } from "@/slides/small/home/HomeScreens";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
 import { SalaryChat, SalaryNotice } from "@/slides/small/assistant/BusinessScreens";
@@ -165,7 +165,6 @@ const SMALL: Chapter[] = [
     [
       { component: FeedLapas, preload: [...HOME, ...ASSISTANT], tap: '[data-lapas="category"]' },
       { component: FeedRating, preload: HOME },
-      { component: FeedResult, preload: HOME },
     ],
   ],
 ];

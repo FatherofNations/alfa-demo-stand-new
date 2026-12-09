@@ -67,12 +67,3 @@ export function FeedRating({ active }: SlideProps) {
     </div>
   );
 }
-
-/** «Фантех в ленте», 3: итог в ленте */
-export function FeedResult() {
-  return (
-    <div className={s.page}>
-      <HomeDashboard notice={HOME_SALARY} scrollY={HOME_FEED_SCROLL} feed="result" />
-    </div>
-  );
-}

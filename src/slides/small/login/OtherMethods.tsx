@@ -27,7 +27,7 @@ export function OtherMethods() {
         <div key={m.label} className={styles.method}>
           <span className={styles.methodIcon}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={m.d} fill="#030306" fillOpacity="0.88" />
+              <path d={m.d} fill="white" />
             </svg>
           </span>
           <span className={styles.methodLabel}>{m.label}</span>

@@ -28,10 +28,10 @@ function Icon({
   );
 }
 
-function BenefitsWidgets() {
+function BenefitsWidgets({ intro }: { intro: boolean }) {
   return (
     <div className={s.widgets}>
-      <section className={s.friday}>
+      <section className={s.friday} data-intro={intro || undefined}>
         <div className={s.fridayCard}>
           <Picture name="benefits/pyatnitsa" className={s.fridayImage} />
           <h2>Альфа-Пятница</h2>
@@ -222,7 +222,11 @@ function BenefitsAside() {
   );
 }
 
-export function BenefitsPage({ className }: { className?: string }) {
+/**
+ * `intro` — проиграть появление карточки «Альфа-Пятница»: задние карточки выезжают из-под
+ * основной и расходятся веером на свои места (экран, где ассистент закрывается и открывает раздел).
+ */
+export function BenefitsPage({ className, intro = false }: { className?: string; intro?: boolean }) {
   return (
     <DashboardChrome className={className ? `${s.page} ${className}` : s.page}>
       <main className={s.content} data-part="content">
@@ -235,7 +239,7 @@ export function BenefitsPage({ className }: { className?: string }) {
         </header>
         <div className={s.columns}>
           <div>
-            <BenefitsWidgets />
+            <BenefitsWidgets intro={intro} />
             <OfferCatalog />
           </div>
           <BenefitsAside />

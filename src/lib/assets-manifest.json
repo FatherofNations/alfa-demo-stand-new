@@ -49,6 +49,21 @@
     "height": 104,
     "alpha": true
   },
+  "accountant/feed-bank": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "accountant/feed-centrsvet": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "accountant/feed-kostin": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
   "accountant/guarantee-banner": {
     "width": 64,
     "height": 104,
@@ -255,13 +270,13 @@
     "alpha": true
   },
   "final/background-desktop": {
-    "width": 340,
-    "height": 400,
+    "width": 680,
+    "height": 800,
     "alpha": false
   },
   "final/background": {
-    "width": 250,
-    "height": 400,
+    "width": 499,
+    "height": 800,
     "alpha": false
   },
   "final/planet-desktop": {
@@ -284,9 +299,9 @@
     "height": 120,
     "alpha": true
   },
-  "home/banner-discount": {
-    "width": 130,
-    "height": 93,
+  "home/banner-fund": {
+    "width": 281,
+    "height": 163,
     "alpha": true
   },
   "home/banner-guarantee": {
@@ -465,8 +480,8 @@
     "alpha": true
   },
   "login/gradient": {
-    "width": 525,
-    "height": 490,
+    "width": 540,
+    "height": 550,
     "alpha": true
   },
   "onboarding/accountant": {
@@ -545,13 +560,13 @@
     "alpha": true
   },
   "welcome/background-desktop": {
-    "width": 340,
-    "height": 400,
+    "width": 680,
+    "height": 800,
     "alpha": false
   },
   "welcome/background": {
-    "width": 250,
-    "height": 400,
+    "width": 499,
+    "height": 800,
     "alpha": false
   },
   "welcome/person-large-desktop": {
