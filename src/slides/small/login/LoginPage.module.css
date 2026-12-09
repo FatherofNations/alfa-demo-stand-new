@@ -76,24 +76,19 @@
 }
 
 .tile {
+  display: grid;
+  place-items: center;
   width: 100px;
   height: 100px;
-  padding-top: 27px;
   border-radius: 32px;
   background: linear-gradient(180deg, #fdfdfd, #fae9f5);
 }
 
-.fingerFrame {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-inline: auto;
-}
-
-.finger {
-  width: 36.9165px;
-  height: 40.0526px;
+/* face-id xxl, 64×64 */
+.faceId {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
 }
 
 .heading {
@@ -102,11 +97,52 @@
   letter-spacing: -1.2px;
 }
 
+/* [D] Button accent 56: ширина по тексту */
 .action {
-  width: 364px;
   height: 56px;
+  padding-inline: 32px;
   margin-top: 40px;
   border-radius: 16px;
   background: #212124;
   color: #fff;
+}
+
+/* Other Buttons (Figma 6948:113629): от низа — на высокой странице плеера v2 остаются внизу */
+.methods {
+  position: absolute;
+  left: 50%;
+  bottom: 35px;
+  display: flex;
+  gap: 20px;
+  transform: translateX(-50%);
+  margin-left: -0.5px;
+}
+
+.method {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 80px;
+}
+
+.methodIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.54);
+}
+
+.methodIcon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.methodLabel {
+  font: 500 14px / 20px var(--font-ui);
+  letter-spacing: 0.07px;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
 }

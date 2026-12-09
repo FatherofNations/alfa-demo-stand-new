@@ -3,11 +3,12 @@
 import type { SlideProps } from "@/scenarios";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
+import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { ACCOUNTANT_SCROLL, AccountantDashboard } from "./AccountantDashboard";
 
-/** Приближение к кнопке роли «Бухгалтер» (кадр «29»): точка, которая стоит на месте, и масштаб */
-const ROLE_FOCUS: [number, number] = [1574, 14];
-const ROLE_ZOOM = 1.9;
+/** Figma 6853:213016: дашборд ×1.437, привязан к правому верхнему углу (страница бывает шире 1600) */
+const ROLE_FOCUS: [string, number] = ["100%", 0];
+const ROLE_ZOOM = 1.437;
 
 /** Дашборд бухгалтера после «Настраиваю главный экран…»: блоки подъезжают */
 export function AccountantScreen() {
@@ -34,8 +35,10 @@ export function AccountantZoom({ active }: SlideProps) {
   return (
     <Scroll>
       <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM}>
-        <AccountantDashboard scrollY={on ? 0 : ACCOUNTANT_SCROLL} rolePopover />
+        <AccountantDashboard scrollY={on ? 0 : ACCOUNTANT_SCROLL} rolePopover bar={false} />
       </Zoom>
+      {/* в макете строка ассистента не приближается вместе с дашбордом */}
+      <AssistantBar />
     </Scroll>
   );
 }

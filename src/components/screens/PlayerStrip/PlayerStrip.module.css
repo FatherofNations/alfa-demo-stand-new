@@ -1,0 +1,153 @@
+/*
+ * Плеер с полосой (Figma 6953:179626, кадр 1728×1084): страница 1728×972 со скруглёнными
+ * нижними углами, под ней чёрная полоса 112 с кнопками Ø70 (отступ от края 45, между ← и → 16).
+ *
+ * Полоса и кнопки — в своей единице --u: 1 px макета 1728×1084, вписанного в окно.
+ * От неё не зависит масштаб страницы (его считает usePageFit), поэтому PX заглавными —
+ * чтобы postcss не перевёл их в rem холста. Нижняя граница — чтобы на узком планшете
+ * кнопки оставались удобными для пальца.
+ */
+.root {
+  --u: clamp(0.62PX, min(100vw / 1728, 100dvh / 1084), 1.4PX);
+  --bar: calc(112 * var(--u));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.screen {
+  position: absolute;
+  inset: 0 0 var(--bar);
+  overflow: hidden;
+  border-radius: 0 0 calc(24 * var(--u)) calc(24 * var(--u));
+  background: #f2f3f5;
+  isolation: isolate;
+  animation: screen-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+}
+
+.bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  height: var(--bar);
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: max(calc(45 * var(--u)), env(safe-area-inset-left, 0PX)) max(calc(45 * var(--u)), env(safe-area-inset-right, 0PX));
+  animation: bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(24 * var(--u)));
+  }
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+}
+
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(70 * var(--u));
+  height: calc(70 * var(--u));
+  border-radius: 50%;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+  touch-action: manipulation;
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+.button:focus-visible {
+  outline: 2PX solid rgb(255 255 255 / 70%);
+  outline-offset: 3PX;
+}
+
+/* Стекло: белый 16% и обводка 1px — градиент белый → прозрачный → белый, 16% */
+.glass {
+  background: rgb(255 255 255 / 16%);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1PX;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 0%) 50%, rgb(255 255 255 / 16%));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.solid {
+  background: #fff;
+}
+
+@media (hover: hover) {
+  .glass:hover {
+    background-color: rgb(255 255 255 / 24%);
+  }
+
+  .solid:hover {
+    background-color: rgb(255 255 255 / 88%);
+  }
+}
+
+.glass:active {
+  background-color: rgb(255 255 255 / 32%);
+}
+
+/* Полноэкранный режим — не из макета: кнопка поменьше, рядом с «заново» */
+.small {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+}
+
+.button img,
+.arrow {
+  width: calc(32 * var(--u)) !important;
+  height: calc(32 * var(--u)) !important;
+}
+
+.fsIcon {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  color: #fff;
+}
+
+.flip {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .bar {
+    animation: none;
+  }
+}

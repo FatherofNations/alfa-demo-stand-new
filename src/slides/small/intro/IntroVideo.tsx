@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { Entrance } from "@/components/motion/Entrance";
-import { LoginTouchId } from "@/slides/small/login/LoginScreens";
+import { LoginFaceIdDone } from "@/slides/small/login/LoginScreens";
 import { Dashboard, OfferCard, continueFromIntro } from "@/slides/small/dashboard/Dashboard";
 import { fadeOutIntro, getIntroVideo, playIntro, restoreIntroVolume } from "@/lib/introVideo";
 import type { SlideProps } from "@/scenarios";
@@ -190,7 +190,7 @@ export function IntroVideo({ active, onDone }: SlideProps) {
         </div>
       ) : (
         <div className={styles.still} aria-hidden>
-          <LoginTouchId />
+          <LoginFaceIdDone />
         </div>
       )}
       <div className={styles.arch} data-open={open || undefined} data-exit={exiting || undefined}>

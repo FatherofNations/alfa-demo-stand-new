@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useTapNext } from "@/components/TapCue/tapCue";
 import type { Scenario } from "@/scenarios";
+import { usePageFit } from "@/lib/usePageFit";
 import { Onboarding } from "./Onboarding";
 import styles from "./PlayerV2.module.css";
 
@@ -13,10 +14,6 @@ type PlayerV2Props = {
   onNext: () => void;
   onPrev: () => void;
 };
-
-/** Размер страницы в «пикселях макета»: ширина не меньше 1600, высота не меньше 900 */
-const DESIGN_W = 1600;
-const DESIGN_H = 900;
 
 /**
  * Плеер v2 (`/v2/`): интерфейс на весь экран, как настоящий интернет-банк, без кнопок.
@@ -30,30 +27,7 @@ export function PlayerV2({ scenario, index, onNext, onPrev }: PlayerV2Props) {
   const [flash, setFlash] = useState<{ side: "left" | "right"; n: number } | null>(null);
 
   // Страница под экран: переменные читает PageFrame
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const fit = () => {
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
-      const w = el.clientWidth;
-      const h = el.clientHeight;
-      if (!w || !h) return;
-      const pageW = Math.max(DESIGN_W, (DESIGN_H * w) / h);
-      const scale = w / (pageW * rem);
-      const pageH = h / (scale * rem);
-      el.style.setProperty("--page-w", `${pageW}rem`);
-      el.style.setProperty("--page-h", `${pageH}rem`);
-      el.style.setProperty("--page-scale", `${scale}`);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    window.addEventListener("resize", fit);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", fit);
-    };
-  }, []);
+  usePageFit(root);
 
   const next = useTapNext(onNext, scenario.slides[index]?.tap);
   const prev = useCallback(() => {

@@ -52,12 +52,15 @@ export function FeedLapas({ active }: SlideProps) {
   );
 }
 
-/** «Фантех в ленте», 2: рейтинг компаний категории */
+/**
+ * «Фантех в ленте», 2: по нажатию «#2 товары для животных» карточка LAPA'S перетекает в лидерборд
+ * категории на том же экране (Figma 6853:217002). Начинается с конечного кадра прошлого слайда.
+ */
 export function FeedRating({ active }: SlideProps) {
-  const popped = useLater(active, 250);
+  const open = useLater(active, 120);
   return (
     <div className={s.page}>
-      <HomeDashboard scrollY={HOME_FEED_SCROLL} feed="rating" overlay={popped ? "rating" : undefined} />
+      <HomeDashboard scrollY={HOME_FEED_SCROLL} feed="lapas" overlay={open ? "rated" : "rating"} />
     </div>
   );
 }

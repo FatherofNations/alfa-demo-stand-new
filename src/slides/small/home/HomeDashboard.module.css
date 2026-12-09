@@ -1,4 +1,7 @@
 .page {
+  /* страница шире 1600 (широкий экран): колонка контента и карточки над ней остаются по центру
+     между меню и правым краем — сдвигаются на половину лишней ширины */
+  --shift: calc((var(--page-w, 1600rem) - 1600rem) / 2);
   --surface: #f2f3f5;
   --ink: #030306e0;
   --muted: #05081d61;
@@ -48,7 +51,7 @@
 .glow {
   position: absolute;
   top: 0;
-  left: 482px;
+  left: calc(482px + var(--shift));
   width: 960px;
   height: 184px;
   background:
@@ -271,7 +274,7 @@
 .content {
   position: absolute;
   top: 0;
-  left: 472px;
+  left: calc(472px + var(--shift));
   width: 972px;
   transform: translateY(calc(-1 * var(--home-scroll)));
 }
@@ -839,7 +842,7 @@
 .lapasOverlay {
   position: absolute;
   z-index: 2;
-  left: 317px;
+  left: calc(317px + var(--shift));
   top: calc(942.5px - var(--home-scroll));
   display: flex;
   gap: 28.375px;
@@ -993,7 +996,7 @@
   gap: 2px;
   padding: 5px 6px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #edc308, #d3a109);
+  background: linear-gradient(135deg, #b4c5d6, #758385);
   color: white;
   font-size: 12px;
   line-height: 16px;
@@ -1001,24 +1004,159 @@
 
 .lapasCategory img { filter: invert(1); }
 
-.ratingOverlay {
+/*
+ * Морф «карточка LAPA'S → лидерборд». Плашка растёт на месте: центр по горизонтали (567 —
+ * логотип LAPA'S в ленте, куда смотрит хвостик) и нижний край (1212.5 − скролл) не двигаются,
+ * 500×270 → 546×357. Слои содержимого лежат в своих размерах и обрезаются плашкой.
+ */
+.morph {
+  --morph-ease: cubic-bezier(0.65, 0, 0.35, 1);
   position: absolute;
-  z-index: 6;
-  top: 0;
-  right: 0;
-  width: 546px;
-  height: 892px;
-  padding: 18px;
-  overflow: hidden;
-  border-radius: 28px;
+  z-index: 2;
+  left: calc(317px + var(--shift));
+  top: calc(942.5px - var(--home-scroll));
+  width: 500px;
+  height: 270px;
+  border-radius: 32px;
   background: white;
+  box-shadow: 0 8.4px 42px rgb(0 0 0 / 30%);
   color: black;
-  box-shadow: 0 7.5px 37.5px #0006;
+  transition:
+    left 0.75s var(--morph-ease),
+    top 0.75s var(--morph-ease),
+    width 0.75s var(--morph-ease),
+    height 0.75s var(--morph-ease),
+    border-radius 0.75s var(--morph-ease),
+    box-shadow 0.75s var(--morph-ease);
+}
+
+/* хвостик карточки к строке ленты */
+.morph::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  transform: rotate(45deg);
+  border-radius: 5px;
+  background: white;
+}
+
+.morph[data-open] {
+  left: calc(294px + var(--shift));
+  top: calc(855.5px - var(--home-scroll));
+  width: 546px;
+  height: 357px;
+  border-radius: 28.5px;
+  box-shadow: 0 7.5px 37.5px rgb(0 0 0 / 28%);
+}
+
+.morphClip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: white;
+}
+
+.morphLapas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 28.375px;
+  width: 500px;
+  height: 270px;
+  padding: 13.5px;
+  transform-origin: 50% 40%;
+  transition:
+    opacity 0.3s ease-out,
+    filter 0.3s ease-out,
+    transform 0.75s var(--morph-ease);
+}
+
+.morph[data-open] .morphLapas {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(1.06);
+}
+
+.morphRating {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 546px;
+  height: 357px;
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: 50% 40%;
+  transition:
+    opacity 0.4s ease-out,
+    transform 0.75s var(--morph-ease);
+}
+
+.morph[data-open] .morphRating {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s, 0s;
+}
+
+.morphRating h2,
+.morphRating li {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.morph[data-open] .morphRating h2,
+.morph[data-open] .morphRating li {
+  opacity: 1;
+  transform: none;
+}
+
+.morph[data-open] .morphRating h2 { transition-delay: 0.3s; }
+.morph[data-open] .morphRating li:nth-child(1) { transition-delay: 0.36s; }
+.morph[data-open] .morphRating li:nth-child(2) { transition-delay: 0.42s; }
+.morph[data-open] .morphRating li:nth-child(3) { transition-delay: 0.48s; }
+.morph[data-open] .morphRating li:nth-child(4) { transition-delay: 0.54s; }
+.morph[data-open] .morphRating li:nth-child(5) { transition-delay: 0.6s; }
+
+/* своя строка подсвечивается, когда список уже на месте */
+.morphRating li[data-rating="tsareva"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: white;
+  opacity: 0.85;
+  transition: opacity 0.6s ease-out;
+}
+
+.morph[data-open] .morphRating li[data-rating="tsareva"]::after {
+  opacity: 0;
+  transition-delay: 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph,
+  .morph *,
+  .morph::after,
+  .morphRating li::after {
+    transition: none !important;
+  }
+}
+
+.rating {
+  padding: 18px;
   font-size: 15px;
   line-height: 18px;
 }
 
-.ratingOverlay h2 {
+.rating h2 {
   margin: 0 0 3px;
   padding: 9px 15px;
   border-radius: 12px;
@@ -1026,9 +1164,9 @@
   font: inherit;
 }
 
-.ratingOverlay h2 span { color: #a3a2a2; }
+.rating h2 span { color: #a3a2a2; }
 
-.ratingOverlay ol {
+.rating ol {
   display: grid;
   gap: 9px;
   padding: 3px 6px;
@@ -1036,7 +1174,7 @@
   background: #f5f5f5;
 }
 
-.ratingOverlay li {
+.rating li {
   position: relative;
   display: grid;
   grid-template-columns: 33px 36px 1fr auto;
@@ -1047,7 +1185,7 @@
   border-radius: 9px;
 }
 
-.ratingOverlay li[data-rating="tsareva"] {
+.rating li[data-rating="tsareva"] {
   background:
     radial-gradient(ellipse 49% 80% at 70% 91%, #a1e45d, transparent),
     radial-gradient(ellipse 52% 85% at 39% 25%, #c4ee96, transparent),
@@ -1055,16 +1193,16 @@
   box-shadow: inset 0 0 0 1px #b7e9859c;
 }
 
-.ratingOverlay li > div { margin-left: 12px; }
+.rating li > div { margin-left: 12px; }
 
-.ratingOverlay small {
+.rating small {
   display: block;
   color: #74a93a;
   font-size: 11.25px;
   line-height: 14px;
 }
 
-.ratingOverlay small span { color: #55792e; }
+.rating small span { color: #55792e; }
 
 .rank {
   display: flex;

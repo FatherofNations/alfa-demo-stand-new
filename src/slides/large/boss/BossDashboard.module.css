@@ -206,7 +206,8 @@
   position: absolute;
   top: 71px;
   left: 300px;
-  width: 1248px;
+  /* резиновая: от меню до правого края с отступом 52, как в кадре 1600 (страница бывает шире) */
+  right: 52px;
   padding-bottom: 40px;
 }
 
@@ -245,7 +246,7 @@
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: 612px 286px 287px;
+  grid-template-columns: 612fr 286fr 287fr;
   column-gap: 16px;
   height: 410px;
   margin-top: 24px;
@@ -405,7 +406,7 @@
 
 .banner {
   position: relative;
-  width: 287px;
+  width: 100%;
   height: 120px;
   overflow: hidden;
   padding: 14px 16px;
@@ -493,7 +494,7 @@
 
 .widgets {
   display: grid;
-  grid-template-columns: 612px 294px 294px;
+  grid-template-columns: 612fr 294fr 294fr;
   gap: 24px;
   margin-top: 24px;
 }

@@ -331,9 +331,10 @@ function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean
   );
 }
 
-function LapasOverlay() {
+/** Содержимое карточки компании LAPA'S (Figma 6853:218694) */
+function LapasContent() {
   return (
-    <aside className={s.lapasOverlay} data-overlay="lapas">
+    <>
       <div className={s.lapasPhoto}>
         <Picture name="home/lapas-photo" className={s.lapasPortrait} alt="Кристина Царёва с собакой" />
         <span className={s.lapasPlay} aria-hidden="true">
@@ -351,10 +352,18 @@ function LapasOverlay() {
       <div className={s.lapasCopy}>
         <h2><Picture name="home/lapas-logo" className={s.lapasLogo} />LAPA’S</h2>
         <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
-        <div className={s.lapasCategory}>
-          <span><Icon name="trophy" size={12} />#1</span>товары для животных
+        <div className={s.lapasCategory} data-lapas="category">
+          <span><Icon name="trophy" size={12} />#2</span>товары для животных
         </div>
       </div>
+    </>
+  );
+}
+
+function LapasOverlay() {
+  return (
+    <aside className={s.lapasOverlay} data-overlay="lapas">
+      <LapasContent />
     </aside>
   );
 }
@@ -364,16 +373,17 @@ const rating = [
   { place: 2, title: "ИП Царева Кристина Дмитриевна", score: "91.7", logo: "lapas-logo" },
   { place: 3, title: "ООО «ТЕМП»", score: "90.8", logo: "rating-temp" },
   { place: 4, title: "ООО «Стрелка»", score: "87.9", logo: "rating-strelka" },
-  ...Array.from({ length: 14 }, () => ({ place: 5, title: "ООО «Гравити Шлейки»", score: "82.7", logo: "rating-gravity" } as const)),
+  { place: 5, title: "ООО «Гравити Шлейки»", score: "82.7", logo: "rating-gravity" },
 ] as const;
 
-function RatingOverlay() {
+/** Лидерборд категории (Figma 6938:115717) */
+function RatingContent() {
   return (
-    <aside className={s.ratingOverlay} data-overlay="rating">
+    <>
       <h2>Москва <span>· Товары для животных</span></h2>
       <ol>
-        {rating.map(({ place, title, score, logo }, index) => (
-          <li key={index} data-rating={place === 2 ? "tsareva" : undefined}>
+        {rating.map(({ place, title, score, logo }) => (
+          <li key={place} data-rating={place === 2 ? "tsareva" : undefined}>
             <span className={s.rank} data-place={place}>
               {place <= 3 && <Icon name="trophy" size={12} />}
               {place}
@@ -387,6 +397,25 @@ function RatingOverlay() {
           </li>
         ))}
       </ol>
+    </>
+  );
+}
+
+/**
+ * Карточка LAPA'S перетекает в лидерборд (кадр 6853:217002): одна плашка меняет место, размер
+ * и скругление, карточка гаснет, рейтинг проявляется, строки — лесенкой. `open` — конечное состояние.
+ */
+function RatingMorph({ open }: { open: boolean }) {
+  return (
+    <aside className={s.morph} data-open={open || undefined}>
+      <div className={s.morphClip}>
+        <div className={s.morphLapas} aria-hidden={open || undefined}>
+          <LapasContent />
+        </div>
+        <div className={`${s.morphRating} ${s.rating}`} aria-hidden={!open || undefined}>
+          <RatingContent />
+        </div>
+      </div>
     </aside>
   );
 }
@@ -403,7 +432,8 @@ export function HomeDashboard({
   /** Сдвиг прокручиваемого контента в пикселях Figma. */
   scrollY?: number;
   feed?: FeedVariant;
-  overlay?: "lapas" | "rating";
+  /** lapas — карточка компании; rating — она же, перетекающая в лидерборд; rated — лидерборд */
+  overlay?: "lapas" | "rating" | "rated";
 }) {
   return (
     <div className={className ? `${s.page} ${className}` : s.page} style={{ "--home-scroll": `${scrollY}rem` } as CSSProperties}>
@@ -419,13 +449,13 @@ export function HomeDashboard({
           <Offers />
           <div className={s.lower}>
             <Onboarding />
-            <Operations feed={feed} markLapas={overlay === "lapas"} />
+            <Operations feed={feed} markLapas={overlay !== undefined} />
           </div>
         </main>
         {overlay === "lapas" && <LapasOverlay />}
+        {(overlay === "rating" || overlay === "rated") && <RatingMorph open={overlay === "rated"} />}
       </div>
       <AssistantBar />
-      {overlay === "rating" && <RatingOverlay />}
     </div>
   );
 }

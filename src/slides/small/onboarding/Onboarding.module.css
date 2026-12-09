@@ -2,6 +2,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background: #fff;
   font-family: var(--font-ui);
   color: rgba(3, 3, 6, 0.88);
 }
@@ -49,7 +50,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.84);
+  background: #fff;
 }
 
 .prompt {
@@ -164,30 +165,115 @@
   white-space: nowrap;
 }
 
-.light {
-  background:
-    radial-gradient(361px 460px at 21.8% 104.4%,
-      #f4c1cf, #f4c1cfe1 16%, #f4c1cf9e 31%, #f4c1cf54 47%, #f4c1cf23 63%, #f4c1cf0b 78%, #f4c1cf00 100%),
-    radial-gradient(441px 720px at 12.6% 98.0%,
-      #ece4fb, #ece4fbe1 16%, #ece4fb9e 31%, #ece4fb54 47%, #ece4fb23 63%, #ece4fb0b 78%, #ece4fb00 100%),
-    radial-gradient(2008px 2461px at -12.5% 37.6%,
-      #f7f5ff, #f7f5ffe1 16%, #f7f5ff9e 31%, #f7f5ff54 47%, #f7f5ff23 63%, #f7f5ff0b 78%, #f7f5ff00 100%),
-    radial-gradient(2789px 1506px at -12.5% 106.0%,
-      #fdc9cc, #fdc9cce1 16%, #fdc9cc9e 31%, #fdc9cc54 47%, #fdc9cc23 63%, #fdc9cc0b 78%, #fdc9cc00 100%),
-    #fffefe;
+/* Фон: картинка 1600×900 растягивается на страницу любой формы (в плеере страница бывает шире или выше) */
+.backdrop {
+  position: absolute;
+  inset: 0;
 }
 
-.setup {
-  background:
-    radial-gradient(479px 468px at 56.8% 44.0%,
-      #e86d85, #e86d85e1 16%, #e86d859e 31%, #e86d8554 47%, #e86d8523 63%, #e86d850b 78%, #e86d8500 100%),
-    radial-gradient(610px 682px at 43.6% 57.1%,
-      #c1acf0, #c1acf0e1 16%, #c1acf09e 31%, #c1acf054 47%, #c1acf023 63%, #c1acf00b 78%, #c1acf000 100%),
-    radial-gradient(1355px 750px at 68.3% 30.9%,
-      #e4a0b6, #e4a0b6e1 16%, #e4a0b69e 31%, #e4a0b654 47%, #e4a0b623 63%, #e4a0b60b 78%, #e4a0b600 100%),
-    radial-gradient(1187px 684px at 74.1% 72.2%,
-      #dfbcd7, #dfbcd7e1 16%, #dfbcd79e 31%, #dfbcd754 47%, #dfbcd723 63%, #dfbcd70b 78%, #dfbcd700 100%),
-    radial-gradient(834px 1404px at 18.5% 54.3%,
-      #d2cef6, #d2cef6e1 16%, #d2cef69e 31%, #d2cef654 47%, #d2cef623 63%, #d2cef60b 78%, #d2cef600 100%),
-    #f9f9fc;
+.backdropImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+/* ── «Появление текста» (6953:177256) ── */
+
+.hello {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* фон проявляется и чуть «оседает» к низу */
+.helloBackdrop {
+  transform-origin: 30% 100%;
+  animation: hello-backdrop 1.8s var(--ease-out) both;
+}
+
+@keyframes hello-backdrop {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+/* Item_Statable: Ø580.5, центр по горизонтали, верх — 665 из 900 (от низа: 900 − 665 = 235 видно) */
+.helloOrb {
+  position: absolute;
+  left: 50%;
+  bottom: -345.5px;
+  width: 580.5px;
+  height: 580.5px;
+  margin-left: -289.75px;
+  filter: drop-shadow(0 75px 140px rgba(0, 0, 0, 0.02));
+  animation: hello-orb 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  will-change: transform, opacity;
+}
+
+@keyframes hello-orb {
+  from {
+    opacity: 0;
+    transform: translateY(300px) scale(0.86);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.helloTitle {
+  position: absolute;
+  top: calc(50% - 46px);
+  left: calc(50% - 381px);
+  display: flex;
+  gap: 54px;
+  margin: 0;
+  color: rgba(13, 8, 22, 0.8);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 92px;
+  white-space: nowrap;
+}
+
+.helloDash,
+.helloText {
+  display: block;
+  animation: hello-text 1s var(--ease-out) both;
+}
+
+.helloDash {
+  animation-delay: 0.75s;
+}
+
+.helloText {
+  animation-delay: 0.9s;
+}
+
+@keyframes hello-text {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(10px);
+  }
+}
+
+.helloSound {
+  animation: hello-fade 0.8s ease-out 1.3s both;
+}
+
+@keyframes hello-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helloBackdrop,
+  .helloOrb,
+  .helloDash,
+  .helloText,
+  .helloSound {
+    animation: none;
+  }
 }

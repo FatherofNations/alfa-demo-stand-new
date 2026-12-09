@@ -7,7 +7,7 @@ const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll([new Request(`${BASE}/`, { cache: "reload" }), new Request(`${BASE}/v2/`, { cache: "reload" })]);
+    await cache.addAll([new Request(`${BASE}/`, { cache: "reload" }), new Request(`${BASE}/v1/`, { cache: "reload" }), new Request(`${BASE}/v2/`, { cache: "reload" })]);
     await self.skipWaiting();
   })());
 });
@@ -31,8 +31,9 @@ async function remember(cache, key, response) {
 
 async function navigate(request) {
   const cache = await caches.open(CACHE);
-  // офлайн-запасная страница: своя для плеера v2
-  const shell = new URL(request.url).pathname.startsWith(`${BASE}/v2`) ? `${BASE}/v2/` : `${BASE}/`;
+  // офлайн-запасная страница: своя для плееров v1 и v2
+  const path = new URL(request.url).pathname;
+  const shell = path.startsWith(`${BASE}/v2`) ? `${BASE}/v2/` : path.startsWith(`${BASE}/v1`) ? `${BASE}/v1/` : `${BASE}/`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   try {

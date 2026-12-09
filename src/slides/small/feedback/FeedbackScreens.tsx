@@ -6,7 +6,7 @@ import { Picture } from "@/components/Picture/Picture";
 import { Grow } from "@/components/motion/Grow";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
 import chat from "@/components/assistant/AssistantChat.module.css";
-import { BenefitsPage } from "@/slides/small/benefits/BenefitsPage";
+import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
 import {
   Answer,
   AnswerFooter,
@@ -22,7 +22,7 @@ import card from "./FeedbackCard.module.css";
 import s from "./FeedbackScreens.module.css";
 
 /**
- * «Оставить отзыв». Одна карточка опроса на странице «Альфа-Выгодно», каждый слайд
+ * «Оставить отзыв». Одна карточка опроса поверх главной (после «На Главную»), каждый слайд
  * начинается с конечного состояния предыдущего и доигрывает своё:
  *  6 — карточка поднимается из-под нижней плашки, звёзды загораются по одной (4 из 5);
  *  7 — звёзды перелетают в «пузырь» ответа, карточка вырастает вверх: второй вопрос и поле ввода;
@@ -59,8 +59,8 @@ function useSteps(active: boolean, times: number[]) {
 function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   return (
     <div className={s.page}>
-      {/* под опросом — «Альфа-Выгодно» в том же виде, что на предыдущем слайде (после «Получить рубли») */}
-      <BenefitsPage />
+      {/* под опросом — главная: на прошлом слайде нажали «На Главную» (Figma 6848:509142) */}
+      <HomeDashboard />
       <div className={s.wash} data-in={stage === 6 || undefined}>
         <Picture name="feedback/wash" className={s.washImg} />
       </div>

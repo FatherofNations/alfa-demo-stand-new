@@ -1,7 +1,7 @@
 import { createElement, type ComponentType } from "react";
 import type { AssetName } from "@/components/Picture/Picture";
 import manifest from "@/lib/assets-manifest.json";
-import { LoginIntro, LoginTouchId } from "@/slides/small/login/LoginScreens";
+import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
 import { MmbHello, MmbPersona, MmbSetup } from "@/slides/small/onboarding/Onboarding";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
 import { FeedLapas, FeedRating, FeedResult, HomeScreen } from "@/slides/small/home/HomeScreens";
@@ -89,7 +89,7 @@ const ACCOUNTANT = assetsIn("accountant");
 const HOME = assetsIn("home");
 const ASSISTANT = assetsIn("assistant");
 const BENEFITS = assetsIn("benefits", "dashboard");
-const FEEDBACK = [...BENEFITS, ...assetsIn("feedback")];
+const FEEDBACK = [...HOME, ...assetsIn("feedback")];
 const KSB_ONBOARDING = assetsIn("onboarding-ksb");
 const BOSS = assetsIn("ksb-boss");
 const EXPERT = assetsIn("ksb-expert");
@@ -115,7 +115,7 @@ type Chapter = [title: string, slides: Live[]];
 /** Общее начало обоих сценариев: Альфа ID → Face ID */
 const START: Live[] = [
   { component: LoginIntro, preload: LOGIN, tap: "[data-login-action]" },
-  { component: LoginTouchId, preload: LOGIN },
+  { component: LoginFaceId, preload: LOGIN },
 ];
 
 /**
@@ -185,7 +185,7 @@ const SMALL: Chapter[] = [
   [
     "Фантех в ленте",
     [
-      { component: FeedLapas, preload: [...HOME, ...ASSISTANT] },
+      { component: FeedLapas, preload: [...HOME, ...ASSISTANT], tap: '[data-lapas="category"]' },
       { component: FeedRating, preload: HOME },
       { component: FeedResult, preload: HOME },
     ],

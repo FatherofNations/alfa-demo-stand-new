@@ -3,10 +3,12 @@
 import type { SlideProps } from "@/scenarios";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
+import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { BOSS_FEED_SCROLL, BossDashboard } from "./BossDashboard";
 
 /** Приближение к кнопке «Альфа-Босс» (кадр «36») */
-const ROLE_FOCUS: [number, number] = [1600, 36];
+/** правый край страницы — страница бывает шире 1600 */
+const ROLE_FOCUS: [string, number] = ["100%", 36];
 const ROLE_ZOOM = 2;
 
 /** Главная «Альфа-Босс» после выбора персоны: блоки подъезжают */
@@ -34,8 +36,10 @@ export function BossZoom({ active }: SlideProps) {
   return (
     <Scroll>
       <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM}>
-        <BossDashboard scrollY={on ? 0 : BOSS_FEED_SCROLL} modePopover />
+        <BossDashboard scrollY={on ? 0 : BOSS_FEED_SCROLL} modePopover bar={false} />
       </Zoom>
+      {/* в кадре «36» строка ассистента не приближается вместе с дашбордом */}
+      <AssistantBar />
     </Scroll>
   );
 }

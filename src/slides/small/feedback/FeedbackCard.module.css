@@ -1,7 +1,8 @@
 .card {
   position: absolute;
   bottom: 6px;
-  left: 260px;
+  /* на широкой странице — сдвиг на половину лишней ширины, как колонка главной под карточкой */
+  left: calc(260px + (var(--page-w, 1600rem) - 1600rem) / 2);
   display: flex;
   flex-direction: column;
   width: 1113px;

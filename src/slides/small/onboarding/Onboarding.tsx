@@ -17,6 +17,24 @@ const personas = [
   },
 ] as const;
 
+function SoundButton() {
+  return (
+    <span className={styles.sound} role="img" aria-label="Звук включён">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={asset("/svg/onboarding/sound.svg")} alt="" width={24} height={24} draggable={false} />
+    </span>
+  );
+}
+
+/** Фон экранов ММБ до главной: размытые пятна (Figma «Background», 40%), запечены — assets-src/onboarding/bg-*.png */
+function Backdrop({ name, className }: { name: "hello" | "persona" | "setup"; className?: string }) {
+  return (
+    <div className={[styles.backdrop, className].filter(Boolean).join(" ")} aria-hidden>
+      <Picture name={`onboarding/bg-${name}`} className={styles.backdropImage} priority />
+    </div>
+  );
+}
+
 function OnboardingChrome() {
   return (
     <>
@@ -27,25 +45,36 @@ function OnboardingChrome() {
         </span>
         <span>Помощь</span>
       </header>
-      <span className={styles.sound} role="img" aria-label="Звук включён">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset("/svg/onboarding/sound.svg")} alt="" width={24} height={24} draggable={false} />
-      </span>
+      <SoundButton />
     </>
   );
 }
 
+/**
+ * Figma 6953:177256 «Появление текста»: после входа по Face ID проявляется фон,
+ * снизу поднимается шарик ассистента, затем — заголовок «— Добро пожаловать».
+ */
 export function MmbHello({ className }: { className?: string }) {
   return (
-    <div className={[styles.screen, styles.light, className].filter(Boolean).join(" ")} data-node-id="6854:629132">
-      <OnboardingChrome />
+    <div className={[styles.screen, styles.hello, className].filter(Boolean).join(" ")} data-node-id="6953:177256">
+      <Backdrop name="hello" className={styles.helloBackdrop} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={styles.helloOrb} src={asset("/svg/onboarding/orb.svg")} alt="" draggable={false} />
+      <h1 className={styles.helloTitle}>
+        <span className={styles.helloDash}>—</span>
+        <span className={styles.helloText}>Добро пожаловать</span>
+      </h1>
+      <div className={styles.helloSound}>
+        <SoundButton />
+      </div>
     </div>
   );
 }
 
 export function MmbPersona({ className }: { className?: string }) {
   return (
-    <div className={[styles.screen, styles.light, className].filter(Boolean).join(" ")} data-node-id="6854:628931">
+    <div className={[styles.screen, className].filter(Boolean).join(" ")} data-node-id="6854:628931">
+      <Backdrop name="persona" />
       <OnboardingChrome />
       <div className={styles.prompt}>
         <h1>— Выберите вид главной</h1>
@@ -74,7 +103,8 @@ export function MmbPersona({ className }: { className?: string }) {
 
 export function MmbSetup({ className }: { className?: string }) {
   return (
-    <div className={[styles.screen, styles.setup, className].filter(Boolean).join(" ")} data-node-id="6854:628922">
+    <div className={[styles.screen, className].filter(Boolean).join(" ")} data-node-id="6854:628922">
+      <Backdrop name="setup" />
       <Picture name="onboarding/assistant-orb" className={styles.setupOrb} />
       <h1 className={styles.setupLabel}>Настраиваю главный экран...</h1>
     </div>

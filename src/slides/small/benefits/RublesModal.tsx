@@ -63,7 +63,7 @@ function RublesDone() {
       </span>
       <h2 className={s.sectionTitle}>Получено 3&#8201;000 ₽</h2>
       <p className={s.doneNote}>Деньги поступят на счёт сразу, редко — в течение дня</p>
-      <span className={s.allOffers} data-rubles="all">Ко всем предложениям</span>
+      <span className={s.allOffers} data-rubles="all" data-node-id="6848:512008">На Главную</span>
     </div>
   );
 }

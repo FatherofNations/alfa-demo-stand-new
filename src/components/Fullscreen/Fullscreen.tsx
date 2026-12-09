@@ -19,7 +19,8 @@ const noopSubscribe = () => () => {};
  * — в углу — маленькая кнопка входа/выхода (на случай, если вышли системным жестом).
  * Если API нет (iPhone) или демо запущено с экрана «Домой» — ничего не показываем.
  */
-export function Fullscreen() {
+/** corner — показывать кнопку в правом верхнем углу (плеер с полоской держит свою кнопку в полоске) */
+export function Fullscreen({ corner = true }: { corner?: boolean }) {
   // на сервере и при гидратации — false, затем реальное значение
   const available = useSyncExternalStore(noopSubscribe, () => fullscreenSupported() && !isStandalone(), () => false);
   const [dismissed, setDismissed] = useState(false);
@@ -45,7 +46,7 @@ export function Fullscreen() {
             Продолжить в окне
           </button>
         </div>
-      ) : (
+      ) : corner ? (
         <button
           type="button"
           className={styles.toggle}
@@ -54,11 +55,11 @@ export function Fullscreen() {
         >
           {fullscreen ? <CollapseIcon /> : <ExpandIcon />}
         </button>
-      )}
+      ) : null}
 
       {fullscreen ? (
         <div className={styles.hint} role="status">
-          Полноэкранный режим. Выйти — кнопка <CollapseIcon className={styles.hintIcon} /> в правом верхнем углу
+          Полноэкранный режим. Выйти — кнопка <CollapseIcon className={styles.hintIcon} /> {corner ? "в правом верхнем углу" : "внизу слева"}
           <span className={styles.keyboard}> или клавиша Esc</span>
         </div>
       ) : null}
@@ -66,7 +67,7 @@ export function Fullscreen() {
   );
 }
 
-function ExpandIcon({ className }: { className?: string }) {
+export function ExpandIcon({ className }: { className?: string }) {
   return (
     <svg className={className ?? styles.icon} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
@@ -80,7 +81,7 @@ function ExpandIcon({ className }: { className?: string }) {
   );
 }
 
-function CollapseIcon({ className }: { className?: string }) {
+export function CollapseIcon({ className }: { className?: string }) {
   return (
     <svg className={className ?? styles.icon} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path

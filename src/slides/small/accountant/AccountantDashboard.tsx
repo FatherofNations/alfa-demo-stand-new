@@ -59,41 +59,49 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 
 const roles = [
   {
-    title: "Бухгалтер",
-    portrait: "onboarding/accountant",
-    description: <>Готовьте платежи и ведомости,<br />проверяйте выписки и сверяйте операции</>,
-    selected: true,
+    title: "Предприниматель",
+    portrait: "accountant/avatar-entrepreneur",
+    description: "Легкий интерфейс для ведения бизнеса",
   },
   {
-    title: "Предприниматель",
-    portrait: "onboarding/entrepreneur",
-    description: <>Следите за деньгами бизнеса,<br />подтверждайте платежи и пишите в банк</>,
+    title: "Бухгалтер",
+    portrait: "accountant/avatar-accountant",
+    description: <>Продвинутый интерфейс для работы<br />с финансами</>,
+    selected: true,
   },
 ] satisfies { title: string; portrait: AssetName; description: ReactNode; selected?: boolean }[];
 
+/**
+ * Dropdown «Вид главной» (Figma 6953:181630 в кадре 6853:213016). Сверстан в размерах компонента
+ * (ширина 468) и увеличен до размера на макете (×1.0825 к дашборду) — см. .roleScale.
+ */
 function RolePopover() {
   return (
-    <aside className={styles.rolePopover} data-popover="role" data-node-id="6896:112701">
-      <div className={styles.roleList}>
-        <h2>Режим главной</h2>
-        {roles.map(({ title, portrait, description, selected }) => (
-          <div className={styles.roleOption} key={title} aria-current={selected || undefined}>
-            <Picture name={portrait} className={styles.rolePortrait} />
-            <div className={styles.roleDescription}>
-              <h3>{title}</h3>
-              <p>{description}</p>
+    <aside className={styles.rolePopover} data-popover="role" data-node-id="6953:181630">
+      <div className={styles.roleScale}>
+        <div className={styles.roleList}>
+          <h2>Вид главной</h2>
+          {roles.map(({ title, portrait, description, selected }) => (
+            <div className={styles.roleOption} key={title} aria-current={selected || undefined}>
+              <span className={styles.rolePortrait}>
+                <Picture name={portrait} />
+              </span>
+              <div className={styles.roleDescription}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+              {selected && (
+                // eslint-disable-next-line @next/next/no-img-element -- локальный SVG для статичного слайда
+                <img className={styles.roleCheck} src={asset("/svg/accountant/checkmark.svg")} alt="" width={24} height={24} draggable={false} />
+              )}
             </div>
-            {selected && (
-              // eslint-disable-next-line @next/next/no-img-element -- локальный SVG для статичного слайда
-              <img className={styles.roleCheck} src={asset("/svg/ksb/check.svg")} alt="" width={17} height={17} draggable={false} />
-            )}
-          </div>
-        ))}
-      </div>
-      <div className={styles.personalized}>
-        <Picture name="ksb-boss/personalized" className={styles.personalizedImage} />
-        <h3>Персонализированный банк <span>БЕТА</span></h3>
-        <p>Мы уже подстроили главную под ваши задачи.<br />Выберите, какие разделы видеть первыми</p>
+          ))}
+        </div>
+        <div className={styles.personalized}>
+          <Picture name="accountant/role-banner" className={styles.personalizedImage} />
+          <h3>Персонализированный банк <span>Бета</span></h3>
+          <p>Мы уже подстроили главную под ваши задачи и дальше шаг за шагом будем делать сервис ещё удобнее именно для вас</p>
+        </div>
       </div>
     </aside>
   );
@@ -313,10 +321,13 @@ export function AccountantDashboard({
   className,
   scrollY = 0,
   rolePopover = false,
+  bar = true,
 }: {
   className?: string;
   scrollY?: number;
   rolePopover?: boolean;
+  /** Строка «Альфа-Интеллект» внизу; при приближении её рисуют вне камеры — она не увеличивается */
+  bar?: boolean;
 }) {
   return (
     <div className={className ? `${styles.page} ${className}` : styles.page}>
@@ -352,7 +363,7 @@ export function AccountantDashboard({
           </div>
         </main>
       </div>
-      <AssistantBar />
+      {bar && <AssistantBar />}
     </div>
   );
 }

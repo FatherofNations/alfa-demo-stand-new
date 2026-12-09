@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Welcome } from "@/components/screens/Welcome/Welcome";
 import { Player } from "@/components/screens/Player/Player";
 import { PlayerV2 } from "@/components/screens/PlayerV2/PlayerV2";
+import { PlayerStrip } from "@/components/screens/PlayerStrip/PlayerStrip";
 import { Final } from "@/components/screens/Final/Final";
 import { Fullscreen } from "@/components/Fullscreen/Fullscreen";
 import { useViewed } from "@/lib/viewed";
@@ -46,9 +47,11 @@ function fromHash(hash: string): Screen {
 /**
  * Оболочка демо: выбор сегмента → плеер → финал.
  * Всё живёт на одной странице, поэтому полноэкранный режим не сбрасывается.
- * `version` 2 (`/v2/`) — плеер без кнопок, интерфейс на весь экран (PlayerV2).
+ * Плееры: 3 (`/`, основной) — интерфейс на всю ширину и полоса с кнопками снизу (PlayerStrip);
+ * 1 (`/v1/`) — ноутбук с кнопками и карточкой персоны (Player);
+ * 2 (`/v2/`) — без кнопок, интерфейс на весь экран, листание касанием (PlayerV2).
  */
-export function App({ version = 1 }: { version?: 1 | 2 }) {
+export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
   const [screen, setScreen] = useState<Screen>({ name: "welcome" });
   const currentScreen = useRef(screen);
   const pending = useRef<symbol | null>(null);
@@ -162,7 +165,15 @@ export function App({ version = 1 }: { version?: 1 | 2 }) {
 
     case "player":
       view =
-        version === 2 ? (
+        version === 3 ? (
+          <PlayerStrip
+            scenario={scenarios[screen.scenario]}
+            index={screen.slide}
+            onNext={next}
+            onPrev={prev}
+            onRestart={restart}
+          />
+        ) : version === 2 ? (
           <PlayerV2 scenario={scenarios[screen.scenario]} index={screen.slide} onNext={next} onPrev={prev} />
         ) : (
           <Player
@@ -192,7 +203,7 @@ export function App({ version = 1 }: { version?: 1 | 2 }) {
       {curtain && screen.name === "player" ? (
         <div className={styles.curtain} aria-hidden onAnimationEnd={() => setCurtain(false)} />
       ) : null}
-      <Fullscreen />
+      <Fullscreen corner={!(version === 3 && screen.name === "player")} />
     </>
   );
 }

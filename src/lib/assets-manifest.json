@@ -14,6 +14,16 @@
     "height": 40,
     "alpha": true
   },
+  "accountant/avatar-accountant": {
+    "width": 96,
+    "height": 96,
+    "alpha": true
+  },
+  "accountant/avatar-entrepreneur": {
+    "width": 96,
+    "height": 96,
+    "alpha": true
+  },
   "accountant/avatar": {
     "width": 24,
     "height": 24,
@@ -72,6 +82,11 @@
   "accountant/prize": {
     "width": 54,
     "height": 54,
+    "alpha": true
+  },
+  "accountant/role-banner": {
+    "width": 728,
+    "height": 212,
     "alpha": true
   },
   "accountant/savings-banner": {
@@ -482,6 +497,21 @@
   "onboarding/assistant-orb": {
     "width": 216,
     "height": 216,
+    "alpha": true
+  },
+  "onboarding/bg-hello": {
+    "width": 800,
+    "height": 450,
+    "alpha": true
+  },
+  "onboarding/bg-persona": {
+    "width": 800,
+    "height": 450,
+    "alpha": true
+  },
+  "onboarding/bg-setup": {
+    "width": 800,
+    "height": 450,
     "alpha": true
   },
   "onboarding/entrepreneur": {

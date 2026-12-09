@@ -1,17 +1,29 @@
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { FaceId } from "./FaceId";
+import { OtherMethods } from "./OtherMethods";
 import styles from "./LoginPage.module.css";
 
+/**
+ * Страница входа Альфа ID (Figma 6854:676389): плитка Face ID, «Войти по биометрии»
+ * и внизу — другие способы входа. `scan` — проиграть анимацию Face ID → галочка.
+ */
 export function LoginPage({
-  buttonLabel,
+  buttonLabel = "Войти по биометрии",
   gradient,
+  scan = false,
+  scanned = false,
+  onScanned,
   children,
 }: {
-  buttonLabel: string;
+  buttonLabel?: string;
   gradient?: ReactNode;
+  scan?: boolean;
+  /** Итоговое состояние: в плитке уже галочка */
+  scanned?: boolean;
+  /** Анимация Face ID закончилась — галочка на месте */
+  onScanned?: () => void;
   children?: ReactNode;
 }) {
-  const gradientId = useId();
-
   return (
     <div className={styles.page}>
       {gradient}
@@ -99,48 +111,14 @@ export function LoginPage({
         </header>
         <div className={styles.column}>
           <div className={styles.tile}>
-            <div className={styles.fingerFrame}>
-              <svg className={styles.finger} width="100%" height="100%" viewBox="0 0 36.9165 40.0526" aria-hidden="true">
-                <path
-                  d="M29.016 22.0662C29.016 25.907 28.7778 28.9257 28.1078 31.7479C27.4343 34.5843 26.3467 37.1305 24.7504 40.0526L21.2406 38.1346C22.7287 35.4107 23.6496 33.2063 24.2152 30.8241C24.7841 28.4279 25.016 25.7554 25.016 22.0662H29.016ZM21.1332 16.0936C21.1332 25.6715 21.2691 32.8338 15.3734 39.9315L12.2953 37.3748C17.1302 31.5542 17.1332 25.9059 17.1332 16.0936H21.1332ZM25.0258 17.8123C25.0256 14.5558 22.3859 11.9158 19.1293 11.9158C15.8834 11.9162 13.2498 14.5391 13.2328 17.7811C13.3649 22.0769 13.269 25.4652 12.5707 28.3553C11.8495 31.3397 10.5092 33.7128 8.32265 36.035L5.40859 33.2928C7.16237 31.4303 8.13825 29.666 8.68202 27.4158C9.24701 25.0774 9.36686 22.1404 9.23476 17.8748L9.2328 17.8436V17.8123C9.23295 12.3468 13.6638 7.91618 19.1293 7.91585C24.595 7.91585 29.0256 12.3466 29.0258 17.8123V18.0623H25.0258V17.8123Z"
-                  fill={`url(#${gradientId}-0)`}
-                />
-                <path
-                  d="M19.0645 0C28.8336 0.000131599 36.7573 7.89882 36.7988 17.6582L36.8789 20.1133C37.0218 25.5862 36.8008 29.4284 35.4512 34.6348L31.5801 33.6309C32.9771 28.2417 33.0598 24.5299 32.8008 17.8125V17.7344C32.8003 10.1491 26.6498 4.00013 19.0645 4C15.9765 4.00007 13.1259 5.0181 10.832 6.73828L7.98438 3.89062C11.0202 1.45766 14.8713 7.67831e-05 19.0645 0ZM8.01367 9.57617C6.32698 11.8572 5.33027 14.6797 5.33008 17.7344C5.38923 20.6841 5.30967 22.7655 5.02148 24.4297C4.71921 26.1745 4.19616 27.4095 3.47266 28.6758L0 26.6914C0.538335 25.7492 0.871371 24.9525 1.08008 23.748C1.30153 22.4695 1.38961 20.6908 1.33008 17.7754V17.7344C1.33028 13.5744 2.7657 9.75118 5.16406 6.72656L8.01367 9.57617Z"
-                  fill={`url(#${gradientId}-1)`}
-                />
-                <defs>
-                  <linearGradient
-                    id={`${gradientId}-0`}
-                    x1="18.4582"
-                    y1="0"
-                    x2="18.4582"
-                    y2="40.0526"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop stopColor="#FF48C9" />
-                    <stop offset="1" stopColor="#FF1418" />
-                  </linearGradient>
-                  <linearGradient
-                    id={`${gradientId}-1`}
-                    x1="18.4582"
-                    y1="0"
-                    x2="18.4582"
-                    y2="40.0526"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop stopColor="#FF48C9" />
-                    <stop offset="1" stopColor="#FF1418" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
+            <FaceId className={styles.faceId} play={scan} done={scanned} onComplete={onScanned} />
           </div>
           <h1 className={styles.heading}>Альфа ID</h1>
           <span className={styles.action} data-login-action>
             {buttonLabel}
           </span>
         </div>
+        <OtherMethods />
       </div>
       {children != null && <div className={styles.overlay}>{children}</div>}
     </div>

@@ -27,8 +27,8 @@ export function Scroll({ children }: { children: ReactNode }) {
 }
 
 /**
- * Приближение к точке страницы: `focus` — точка (x, y) в координатах кадра 1600×900, которая
- * остаётся на месте, `scale` — во сколько раз. Всплывающие окна страницы ([data-popover])
+ * Приближение к точке страницы: `focus` — точка (x, y) в координатах кадра 1600×900 (числа)
+ * или в CSS-единицах от страницы (строки, напр. "100%" — правый край), которая остаётся на месте, `scale` — во сколько раз. Всплывающие окна страницы ([data-popover])
  * проявляются, когда камера почти доехала.
  */
 export function Zoom({
@@ -38,12 +38,12 @@ export function Zoom({
   children,
 }: {
   on: boolean;
-  focus: [number, number];
+  focus: [number | string, number | string];
   scale: number;
   children: ReactNode;
 }) {
   const style = {
-    transformOrigin: `${focus[0]}px ${focus[1]}px`,
+    transformOrigin: focus.map((v) => (typeof v === "number" ? `${v}rem` : v)).join(" "),
     transform: on ? `scale(${scale})` : undefined,
   } as CSSProperties;
   return (

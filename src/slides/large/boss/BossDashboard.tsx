@@ -363,10 +363,13 @@ export function BossDashboard({
   className,
   scrollY = 0,
   modePopover = false,
+  bar = true,
 }: {
   className?: string;
   scrollY?: number;
   modePopover?: boolean;
+  /** Строка «Альфа-Интеллект» внизу; при приближении её рисуют вне камеры — она не увеличивается */
+  bar?: boolean;
 }) {
   return (
     <div className={className ? `${s.page} ${className}` : s.page}>
@@ -383,7 +386,7 @@ export function BossDashboard({
         <Operations />
       </main>
       {modePopover && <ModePopover />}
-      <AssistantBar />
+      {bar && <AssistantBar />}
     </div>
   );
 }

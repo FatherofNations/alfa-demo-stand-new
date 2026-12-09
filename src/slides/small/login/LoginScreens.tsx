@@ -1,48 +1,35 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { LoginPage } from "./LoginPage";
-import { LoginModal } from "./LoginModal";
 import { LoginGradient } from "./LoginGradient";
-import { TouchIdIcon } from "./TouchIdIcon";
-import styles from "./LoginScreens.module.css";
 
-/** Экран 1 (Figma 6610:610835): страница входа, градиент плавно поднимается снизу */
+/** Экран 1 (Figma 6854:676389): страница входа, градиент плавно поднимается снизу */
 export function LoginIntro({ active }: SlideProps) {
-  return <LoginPage buttonLabel="Войти по лицу" gradient={<LoginGradient rise={active} />} />;
+  return <LoginPage gradient={<LoginGradient rise={active} />} />;
 }
+
+/** Сколько галочка держится на экране, прежде чем сценарий пойдёт дальше, мс */
+const HOLD_CHECK_MS = 650;
 
 /**
- * Отпечаток в модалке: серый, поверх — розовая копия, которая «заполняется» снизу вверх
- * (маска с мягким краем), затем короткий отклик — как при успешном Touch ID.
+ * Экран 2: после нажатия «Войти по биометрии» глиф Face ID в плитке проигрывает
+ * анимацию iOS — рамка смыкается в круг, внутри рисуется галочка. Галочка остаётся,
+ * и через мгновение сценарий сам переходит дальше.
+ * Модалка «Вход» (LoginModal, Figma 6620:59399) пока скрыта.
  */
-function TouchId() {
-  const id = `touchid-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  return (
-    <div className={styles.touch}>
-      <TouchIdIcon fill="#E3E5E7" />
-      <div className={styles.touchFill}>
-        <TouchIdIcon
-          fill={`url(#${id})`}
-          defs={
-            <linearGradient id={id} x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FF48C9" />
-              <stop offset="1" stopColor="#FF1418" />
-            </linearGradient>
-          }
-        />
-      </div>
-    </div>
-  );
+export function LoginFaceId({ active, onDone }: SlideProps) {
+  const [scanned, setScanned] = useState(false);
+  useEffect(() => {
+    if (!scanned || !active) return;
+    const id = window.setTimeout(onDone, HOLD_CHECK_MS);
+    return () => window.clearTimeout(id);
+  }, [scanned, active, onDone]);
+  return <LoginPage gradient={<LoginGradient />} scan={active} scanned={scanned} onScanned={() => setScanned(true)} />;
 }
 
-/** Экран 2 (Figma 6620:59399): затемнение и модалка «Вход», отпечаток заливается розовым */
-export function LoginTouchId() {
-  return (
-    <LoginPage buttonLabel="Войти по отпечатку" gradient={<LoginGradient />}>
-      <div className={styles.dim} aria-hidden />
-      <LoginModal className={styles.modal} icon={<TouchId />} />
-    </LoginPage>
-  );
+/** Итог экрана 2 без анимации — неподвижная подложка под интро-видео */
+export function LoginFaceIdDone() {
+  return <LoginPage gradient={<LoginGradient />} scanned />;
 }
