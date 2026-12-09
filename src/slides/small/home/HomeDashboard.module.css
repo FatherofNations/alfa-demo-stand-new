@@ -282,7 +282,7 @@
 .tabs {
   position: absolute;
   z-index: 1;
-  top: calc(24px + var(--home-scroll));
+  top: 24px;
   left: 490.5px;
   display: flex;
   width: max-content;
@@ -756,17 +756,33 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 18px;
+}
+
+/* Форма логотипа — суперэллипс из макета (Figma 6854:650830), тот же, что у красной обводки LAPA'S */
+.operationLogo::before,
+.operationLogo picture img {
+  -webkit-mask: url("../../../../public/svg/home/squircle-52.svg") center / 100% 100% no-repeat;
+  mask: url("../../../../public/svg/home/squircle-52.svg") center / 100% 100% no-repeat;
+}
+
+.operationLogo::before {
+  position: absolute;
+  inset: 0;
+  content: "";
   background: #212124;
 }
 
-.operationLogo picture img {
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
+.operationLogo picture {
+  position: relative;
 }
 
-.operationLogo > img { width: 26px; height: 26px; }
+.operationLogo picture img {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+
+.operationLogo > img { position: relative; width: 26px; height: 26px; }
 .page .kostinRing { position: absolute; left: -11px; top: -11px; width: 74px; height: 74px; }
 
 .page .lapasRing {
@@ -917,14 +933,45 @@
   align-items: flex-end;
   justify-content: center;
   gap: 5px;
-  height: 96.75px;
+  height: 104px;
   padding-bottom: 13.5px;
-  border-radius: 18px;
-  background: linear-gradient(transparent 8.654%, rgb(0 0 0 / 50%));
-  backdrop-filter: blur(6.75px);
   color: rgb(255 255 255 / 88%);
   text-align: center;
   font: 500 14.625px / 18.25px var(--font-ui);
+}
+
+/*
+ * Подложка под «Победитель»: блюр и затемнение без видимой верхней границы —
+ * сила плавно растёт к низу карточки (маска на backdrop-filter), сверху сходит на нет.
+ */
+.lapasAward::before,
+.lapasAward::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.lapasAward::before {
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 25%) 35%, rgb(0 0 0 / 75%) 65%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 25%) 35%, rgb(0 0 0 / 75%) 65%, #000 100%);
+}
+
+.lapasAward::after {
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0%) 0%,
+    rgb(0 0 0 / 6%) 30%,
+    rgb(0 0 0 / 22%) 60%,
+    rgb(0 0 0 / 45%) 100%
+  );
+}
+
+.lapasAward > * {
+  position: relative;
+  z-index: 1;
 }
 
 .lapasAward small {
