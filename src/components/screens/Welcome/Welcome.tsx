@@ -27,7 +27,7 @@ type CardSpec = {
   desktop: { person: AssetName; glow: DodgePairSpec };
 };
 
-/** Figma 6592:560611 и 6779:198579 */
+/** Figma 6592:560611 и 6779:198579 (заголовок десктопа — 6853:227327) */
 const roleCards: readonly CardSpec[] = [
   {
     id: "small",
@@ -156,8 +156,9 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
     >
       <h1 className={`${styles.title} ${styles.tablet}`}>Выберите сегмент бизнеса</h1>
       <h1 className={`${styles.title} ${styles.desktop}`}>
-        Выберите свою роль
-        <br />в мире финансов
+        Выберите
+        <br />
+        сегмент бизнеса
       </h1>
 
       <div className={styles.cards}>

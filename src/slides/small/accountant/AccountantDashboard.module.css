@@ -534,11 +534,57 @@
 }
 
 .today {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   padding: 20px 20px 14px;
   background: var(--surface);
+}
+
+/*
+ * Обводка Альфа-Интеллекта (Figma «Воркшоп Спотлайт», AI Summary 844:53931): 2 px внутрь,
+ * градиент прозрачный → #F3BDCE → #FF6379 → #FFA2D3. Здесь он конический и бесконечно бежит
+ * по кругу; рамку из заливки вырезает маска (content-box исключён из border-box).
+ */
+@property --today-ring-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--today-ring-angle),
+    rgb(221 201 214 / 0%) 0%,
+    #f3bdce 25%,
+    #ff6379 58%,
+    #ffa2d3 88%,
+    rgb(221 201 214 / 0%) 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0) border-box;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: today-ring 4s linear infinite;
+}
+
+@keyframes today-ring {
+  to {
+    --today-ring-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today::after {
+    animation: none;
+  }
 }
 
 .today > img {

@@ -162,22 +162,54 @@ export type CursorPose = { down: boolean; mirror: boolean };
  * сторону не влезает — разворачиваем её обратно.
  */
 export function poseAt(W: number, H: number, x: number, y: number): CursorPose {
-  let down = y > H / 2;
+  return fitPose(W, H, x, y, { down: y > H / 2, mirror: x < W / 2 });
+}
+
+/** Пилюля не влезает в выбранную сторону у края страницы — разворачиваем её обратно */
+function fitPose(W: number, H: number, x: number, y: number, { down, mirror }: CursorPose): CursorPose {
   if (down && y - PILL.dy - PILL.h < EDGE) down = false;
   if (!down && y + PILL.dy + PILL.h > H - EDGE) down = true;
-  let mirror = x < W / 2;
   if (mirror && x + PILL.dx + PILL.w > W - EDGE) mirror = false;
   if (!mirror && x - PILL.dx - PILL.w < EDGE) mirror = true;
   return { down, mirror };
 }
 
-const arrowTransform = ({ down, mirror }: CursorPose) =>
-  `${mirror ? "scaleX(-1) " : ""}rotate(${down ? DART_ANGLE : -DART_ANGLE}deg)`;
-const labelTransform = ({ down }: CursorPose) => `translateY(${down ? -(PILL.dy + PILL.h) : PILL.dy}rem)`;
+/**
+ * Поза для переезда из `from` в (x, y), всё в rem страницы: стрелка смотрит туда, куда курсор едет
+ * (снизу вправо-вверх — остриё вправо-вверх, пилюля тянется следом слева-снизу). Почти
+ * горизонтальный или вертикальный переезд не трогает соответствующую ось — она остаётся прежней,
+ * чтобы курсор не вертелся зря. Без `from` — по положению цели (poseAt).
+ */
+export function poseToward(W: number, H: number, from: (Point & { pose: CursorPose }) | null, x: number, y: number) {
+  if (!from) return poseAt(W, H, x, y);
+  const dx = x - from.x;
+  const dy = y - from.y;
+  const dist = Math.hypot(dx, dy);
+  const clear = (d: number) => Math.abs(d) > Math.max(CURSOR.pose.dead, dist * 0.2);
+  return fitPose(W, H, x, y, {
+    down: clear(dy) ? dy > 0 : from.pose.down,
+    mirror: clear(dx) ? dx < 0 : from.pose.mirror,
+  });
+}
 
 /**
- * Перевернуть курсор вверх-вниз (сторона та же): стрелка поворачивается вокруг острия,
- * пилюля переезжает через него. До delay держится прежняя поза.
+ * Угол стрелки, град. Отражённая стрелка — тот же дротик, повёрнутый на 180° − угол (он почти
+ * симметричен), поэтому любую смену позы можно показать поворотом вокруг острия, без отражения.
+ */
+const angleOf = ({ down, mirror }: CursorPose) => {
+  const a = down ? DART_ANGLE : -DART_ANGLE;
+  return mirror ? 180 - a : a;
+};
+const arrowTransform = (pose: CursorPose, angle = angleOf(pose)) => `rotate(${angle}deg)`;
+/** Пилюля — по ту сторону острия, куда смотрит стрелка: слева или справа, над ним или под ним */
+const labelTransform = ({ down, mirror }: CursorPose) =>
+  `translate(${mirror ? `${PILL.dx}rem` : `calc(-100% - ${PILL.dx}rem)`}, ${down ? -(PILL.dy + PILL.h) : PILL.dy}rem)`;
+
+const samePose = (a: CursorPose, b: CursorPose) => a.down === b.down && a.mirror === b.mirror;
+
+/**
+ * Сменить позу на ходу: стрелка поворачивается вокруг острия кратчайшим путём, пилюля
+ * переезжает на другую сторону. До delay держится прежняя поза.
  */
 export function morphPose(
   parts: { arrow: HTMLElement; label: HTMLElement },
@@ -186,8 +218,11 @@ export function morphPose(
   delay: number,
   duration: number,
 ) {
-  const timing: KeyframeAnimationOptions = { delay, duration, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "both" };
-  parts.arrow.animate([{ transform: arrowTransform(from) }, { transform: arrowTransform(to) }], timing);
+  if (samePose(from, to)) return;
+  const timing: KeyframeAnimationOptions = { delay, duration, easing: CURSOR.pose.ease, fill: "both" };
+  const a = angleOf(from);
+  const turn = ((((angleOf(to) - a) % 360) + 540) % 360) - 180;
+  parts.arrow.animate([{ transform: arrowTransform(from) }, { transform: arrowTransform(to, a + turn) }], timing);
   parts.label.animate([{ transform: labelTransform(from) }, { transform: labelTransform(to) }], timing);
 }
 
@@ -253,8 +288,8 @@ export function cursorElement({ down, mirror }: CursorPose) {
   Object.assign(label.style, {
     position: "absolute",
     top: "0",
+    left: "0",
     transform: labelTransform({ down, mirror }),
-    ...(mirror ? { left: `${PILL.dx}rem` } : { right: `${PILL.dx}rem` }),
     display: "flex",
     alignItems: "center",
     gap: "8rem",
@@ -316,17 +351,6 @@ export function dropKeptCursor() {
   kept = null;
 }
 
-/** Оставленный курсор гаснет на месте — следующий подлетит с другой стороны */
-function fadeKeptCursor() {
-  if (!kept) return;
-  const { root, timer } = kept;
-  clearTimeout(timer);
-  kept = null;
-  void root
-    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: CURSOR.pose.sideFade, easing: "ease-in", fill: "forwards" })
-    .finished.then(() => root.remove(), () => root.remove());
-}
-
 /** Курсор из страницы — в фиксированный слой поверх плеера, в той же точке экрана */
 function liftCursor(root: HTMLElement, page: HTMLElement) {
   const k = scaleOf(page);
@@ -373,22 +397,26 @@ export function playTap(targets: HTMLElement[], { keep = false }: { keep?: boole
   });
 
   // Продолжаем тот же курсор: от оставленного на экране — без проявления, иначе от последней
-  // точки. Если цель на другой стороне экрана — прежний гаснет, новый подлетает сбоку.
+  // точки. Поза — по направлению переезда, разворачивается на ходу.
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
-  const pose = poseAt(page.offsetWidth / rem, page.offsetHeight / rem, start.x / rem, start.y / rem);
   const previous = kept?.spot ?? lastSpot;
-  const swap = !!previous && previous.pose.mirror !== pose.mirror;
+  const pose = poseToward(
+    page.offsetWidth / rem,
+    page.offsetHeight / rem,
+    previous && { x: previous.x / rem, y: previous.y / rem, pose: previous.pose },
+    start.x / rem,
+    start.y / rem,
+  );
   // ещё не начавший гаснуть курсор продолжает путь сам, без второго проявления
-  const continued = !!kept && !swap && performance.now() < kept.until;
-  if (swap) fadeKeptCursor();
-  else if (continued) dropKeptCursor();
+  const continued = !!kept && performance.now() < kept.until;
+  if (continued) dropKeptCursor();
   else if (kept) {
     // уже гаснет — пусть догаснет сам, новый курсор проявится из той же точки
     kept = null;
   }
   const visual =
     TAP_STYLE === "cursor"
-      ? cursorVisual(page, start.x, start.y, { from: swap ? undefined : previous ?? undefined, visible: continued, keep, pose })
+      ? cursorVisual(page, start.x, start.y, { from: previous ?? undefined, visible: continued, keep, pose })
       : ringVisual(page);
   rememberCursor({ x: start.x, y: start.y, pose });
   let raf = 0;
@@ -506,7 +534,7 @@ export function cursorVisual(
     visible?: boolean;
     /** Не гаснуть после клика — следующий клик продолжит этот курсор */
     keep?: boolean;
-    /** Поза у цели; по умолчанию — по положению точки (poseAt) */
+    /** Поза у цели; по умолчанию — по направлению от from (poseToward) */
     pose?: CursorPose;
   } = {},
 ): TapVisual {
@@ -516,7 +544,7 @@ export function cursorVisual(
   y /= rem;
   const W = page.offsetWidth / rem;
   const H = page.offsetHeight / rem;
-  const pose = given ?? poseAt(W, H, x, y);
+  const pose = given ?? poseToward(W, H, from ? { x: from.x / rem, y: from.y / rem, pose: from.pose } : null, x, y);
   const { root, travel, body, ripple, arrow, label, blinkEyes } = cursorElement(pose);
 
   const flightStart = visible ? 0 : C_FLIGHT_START;
@@ -533,16 +561,8 @@ export function cursorVisual(
     const fx = from.x / rem - x;
     const fy = from.y / rem - y;
     travel.animate(arcFrames(fx, fy, { x: W / 2 - x, y: H / 2 - y }, "rem"), flight);
-    // была пилюля над остриём, а надо под ним (или наоборот) — переворачиваем на лету
-    if (from.pose.down !== pose.down) {
-      morphPose(
-        { arrow, label },
-        { ...from.pose, mirror: pose.mirror },
-        pose,
-        flightStart + C_MOVE * CURSOR.pose.from,
-        C_MOVE * (CURSOR.pose.to - CURSOR.pose.from),
-      );
-    }
+    // стрелка сразу на старте разворачивается в сторону цели и едет уже так
+    morphPose({ arrow, label }, from.pose, pose, flightStart, C_MOVE * CURSOR.pose.turn);
   } else {
     const fx = pose.mirror ? C_TRAVEL_X : -C_TRAVEL_X;
     const fy = pose.down ? -C_TRAVEL_Y : C_TRAVEL_Y;

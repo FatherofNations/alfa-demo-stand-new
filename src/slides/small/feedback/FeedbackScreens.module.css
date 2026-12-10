@@ -17,14 +17,17 @@
   overflow: hidden;
 }
 
-/* ── Подсветка (запечена: scripts/figma/bake-feedback-wash.mjs, видимая часть x 0…712, y 332…900) ── */
+/*
+ * ── Фон за шариком (Figma 6848:509142: светлое пятно «blur» + красный вектор 20%), запечён:
+ *    scripts/figma/bake-feedback-wash.mjs, видимая часть x 0…760, y 280…900 ──
+ */
 .wash {
   position: absolute;
   left: 0;
   bottom: 0;
   z-index: 1;
-  width: 712px;
-  height: 568px;
+  width: 760px;
+  height: 620px;
   pointer-events: none;
 }
 

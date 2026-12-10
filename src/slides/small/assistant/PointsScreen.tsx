@@ -61,6 +61,7 @@ export const POINTS_STEPS: ChatStep[] = [
   { kind: "assistant", actions: true, thinking: "Считаю баллы...", typingMs: 1700, content: POINTS_ANSWER },
   {
     kind: "suggestions",
+    withAnswer: true,
     items: ["Как обменять баллы на предложения партнёров?", "Сколько баллов я могу обменять?", "Когда рубли поступят на счёт?"],
   },
 ];

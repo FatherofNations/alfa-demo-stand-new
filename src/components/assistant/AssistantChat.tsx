@@ -52,7 +52,12 @@ export type ChatStep =
   /** Готовый блок (график и т. п.) — проявляется как текст ответа */
   | (Id & { kind: "widget"; content: ReactNode })
   | (Id & { kind: "actions" })
-  | (Id & { kind: "suggestions"; items: string[] })
+  | (Id & {
+      kind: "suggestions";
+      items: string[];
+      /** Появиться вместе с текстом предыдущего ответа, а не после паузы за ним */
+      withAnswer?: boolean;
+    })
   | (Id & { kind: "spacer"; height: number })
   | { kind: "remove"; id: string };
 
@@ -77,6 +82,8 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
   const events: Event[] = [];
   let t = 0;
   let i = offset;
+  /** Когда начал проявляться текст последнего ответа ассистента */
+  let answerAt = 0;
   steps.forEach((step) => {
     if (step.kind === "remove") {
       events.push({ at: t, remove: step.id });
@@ -101,6 +108,7 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
         t += GAP_AFTER_TEXT;
         break;
       case "suggestions":
+        if (step.withAnswer) t = answerAt;
         events.push({ at: t, step: n });
         t += step.items.length * SUGGESTION_STAGGER + GAP_AFTER_BLOCK;
         break;
@@ -113,6 +121,7 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
         const typing = step.typingMs ?? (step.kind === "assistant" ? TYPING_MS : 0);
         events.push({ at: t, step: n, phase: typing > 0 ? "typing" : "text" });
         if (typing > 0) events.push({ at: t + typing, step: n, phase: "text" });
+        answerAt = t + typing;
         t += typing + TEXT_REVEAL_MS * 0.6;
         if (step.kind === "assistant" && step.actions) {
           events.push({ at: t, step: n, phase: "done" });
@@ -122,7 +131,8 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
       }
     }
   });
-  return events;
+  // события читаются префиксом (fired), а `withAnswer` ставит подсказки раньше пред. событий
+  return events.sort((x, y) => x.at - y.at);
 }
 
 export function AssistantChat({

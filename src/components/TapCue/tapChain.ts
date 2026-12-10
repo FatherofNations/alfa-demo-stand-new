@@ -9,7 +9,7 @@ import {
   cursorMemory,
   dropKeptCursor,
   morphPose,
-  poseAt,
+  poseToward,
   rememberCursor,
   visible,
   type CursorPose,
@@ -71,16 +71,16 @@ export function playTapChain(
     return { x: (a.left + a.width / 2 - p.left) / k, y: (a.top + a.height / 2 - p.top) / k };
   };
 
-  // Поза — по каждой цели, как у одиночного клика (см. poseAt): вверх-вниз курсор переворачивается
-  // на лету, а на другую сторону экрана — гаснет и подлетает заново
+  // Поза — по направлению каждого переезда (poseToward): стрелка смотрит на следующую цель
+  // и разворачивается на ходу, курсор не гаснет
   const W = page.offsetWidth / rem;
   const H = page.offsetHeight / rem;
-  const poseOf = (p: { x: number; y: number }) => poseAt(W, H, p.x / rem, p.y / rem);
+  const poseOf = (p: { x: number; y: number }, from: { x: number; y: number; pose: CursorPose } | null) =>
+    poseToward(W, H, from && { x: from.x / rem, y: from.y / rem, pose: from.pose }, p.x / rem, p.y / rem);
   const start = anchor(first);
-  let pose: CursorPose = poseOf(start);
-  // первый подлёт — от места, где курсор был в прошлый раз (если он был на той же стороне)
+  // первый подлёт — от места, где курсор был в прошлый раз
   const memory = cursorMemory();
-  if (memory && memory.pose.down !== pose.down && memory.pose.mirror === pose.mirror) pose = memory.pose;
+  let pose: CursorPose = memory?.pose ?? poseOf(start, null);
   let parts = cursorElement(pose);
   const { root } = parts;
   root.dataset.cueBusy = "";
@@ -136,29 +136,15 @@ export function playTapChain(
       if (!found || signal?.aborted) return;
       const { targets, p } = found;
       // якорь переносим в новую цель, путь рисуем сдвигом от прежней точки к нулю
-      const target = poseOf(p);
-      let origin: { x: number; y: number; pose: CursorPose } | null = i === 0 ? memory : { ...at, pose };
-      let delay = i === 0 ? CURSOR.appearDelay : 0;
-      let appear = i === 0;
-      if (origin && origin.pose.mirror !== target.mirror) {
-        // цель на другой стороне: гаснем на месте и подлетаем к ней сбоку
-        if (i > 0) {
-          await parts.body
-            .animate([{ opacity: 1 }, { opacity: 0 }], { duration: CURSOR.pose.sideFade, easing: "ease-in", fill: "forwards" })
-            .finished.catch(() => undefined);
-          if (signal?.aborted) return;
-          appear = true;
-          delay = 0;
-        }
-        origin = null;
-      }
-      if (target.down !== pose.down || target.mirror !== pose.mirror) {
-        if (!origin) {
-          // новая сторона — новый курсор в нужной позе
-          const next = cursorElement(target);
-          root.replaceChildren(...next.root.childNodes);
-          parts = { ...next, root };
-        }
+      const origin: { x: number; y: number; pose: CursorPose } | null = i === 0 ? memory : { ...at, pose };
+      const target = poseOf(p, origin);
+      const delay = i === 0 ? CURSOR.appearDelay : 0;
+      const appear = i === 0;
+      if (!origin && (target.down !== pose.down || target.mirror !== pose.mirror)) {
+        // подлёт сбоку — сразу курсор в нужной позе
+        const next = cursorElement(target);
+        root.replaceChildren(...next.root.childNodes);
+        parts = { ...next, root };
       }
       const flight = i === 0 ? CURSOR.flight : CURSOR.chain.flight;
       const timing: KeyframeAnimationOptions = { duration: flight, delay, fill: "both" };
@@ -174,9 +160,8 @@ export function playTapChain(
             ],
             { ...timing, easing: FLIGHT_EASE },
           );
-      if (origin && origin.pose.down !== target.down) {
-        morphPose(parts, origin.pose, target, delay + flight * CURSOR.pose.from, flight * (CURSOR.pose.to - CURSOR.pose.from));
-      }
+      // стрелка разворачивается к цели с самого начала переезда
+      if (origin) morphPose(parts, origin.pose, target, delay, flight * CURSOR.pose.turn);
       pose = target;
       place(p);
       at = p;
