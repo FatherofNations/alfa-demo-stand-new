@@ -8,8 +8,9 @@
   font-family: var(--font-ui);
   font-weight: 700;
   font-size: 70px;
+  /* Figma 6779:199738: 70 / 95%, трекинг −1 */
   line-height: 0.95;
-  letter-spacing: -2px;
+  letter-spacing: -1px;
   text-align: center;
 }
 
@@ -47,8 +48,7 @@
   .title {
     top: 344px;
     left: 50%;
-    width: 870px;
-    letter-spacing: -5px;
+    width: 1000px;
   }
 
   .home {

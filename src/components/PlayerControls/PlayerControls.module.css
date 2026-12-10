@@ -19,7 +19,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.2s ease;
   touch-action: manipulation;
 }
 
@@ -39,7 +39,12 @@
   height: 70px;
 }
 
-.next:active {
+.next:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.next:active:not(:disabled) {
   background-color: rgba(0, 0, 0, 0.08);
 }
 

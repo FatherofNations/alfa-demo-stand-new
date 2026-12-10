@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
@@ -129,17 +129,6 @@ function NoticeDashboard({ notice, show }: { notice: HomeNotice; show: boolean }
       <HomeDashboard notice={notice} />
     </div>
   );
-}
-
-/* 11: главная, приходит уведомление о зарплате */
-export function SalaryNotice({ active }: SlideProps) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!active) return;
-    const id = setTimeout(() => setShow(true), 650);
-    return () => clearTimeout(id);
-  }, [active]);
-  return <NoticeDashboard notice={HOME_SALARY} show={show} />;
 }
 
 /* 12: открывается ассистент, разбор нехватки на зарплату */

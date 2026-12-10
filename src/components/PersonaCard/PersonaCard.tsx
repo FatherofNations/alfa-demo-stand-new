@@ -1,5 +1,6 @@
 "use client";
 
+import { demoUser } from "@/lib/demoUser";
 import { useEffect, useState } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import styles from "./PersonaCard.module.css";
@@ -42,7 +43,7 @@ export function PersonaCard({ title, lines, photo }: PersonaCardProps) {
   return (
     <aside className={styles.card} aria-live="polite">
       <div className={styles.photo}>
-        <Picture name={`player/persona-${photo}`} className={styles.portrait} />
+        <Picture name={`player/persona-${photo}`} className={styles.portrait} alt={demoUser.firstName} />
       </div>
       <div className={styles.role}>
         {layers.map((l) => (

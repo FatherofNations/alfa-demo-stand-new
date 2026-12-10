@@ -1,3 +1,4 @@
+import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
@@ -45,7 +46,7 @@ function Topbar() {
           <Picture name="ksb-boss/companies" className={s.companyLogos} style={companyLogosStyle} />
           <div>
             <p>Мои компании</p>
-            <p>Набоков И.Д.</p>
+            <p>{demoUser.surnameWithInitials}</p>
           </div>
         </div>
         <span className={s.headerDivider} />
@@ -223,7 +224,7 @@ function Overview() {
   return (
     <section className={s.overview} data-node-id="6853:207368">
       <div className={s.tabs}>
-        <div className={s.tabLabels}><strong>Сводка</strong><span>Остатки по компаниям</span><span>Мультибанк</span></div>
+        <div className={s.tabLabels}><strong>Сводка</strong><span>Остатки по компаниям</span></div>
         <span className={s.visibility}>
           <span><Icon name="eye" /></span>
           <span><Icon name="eye-off" /></span>
@@ -376,7 +377,7 @@ export function BossDashboard({
       <Topbar />
       <Sidebar />
       <main className={s.content} data-part="content" style={{ transform: `translateY(${-scrollY}rem)` }}>
-        <h1>Добрый день, Анна Дмитриевна!</h1>
+        <h1>Добрый день, {demoUser.firstNameAndPatronymic}!</h1>
         <div className={s.quickActions}>
           {actions.map(([icon, label]) => <span key={icon}><Icon name={icon} />{label}</span>)}
           <span>Ещё</span>

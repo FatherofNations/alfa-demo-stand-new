@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
 import { IDLE_TO_LOGO, LOGO_TO_IDLE, durationOf, eyesElement } from "./lottieEyes";
+import { CURSOR, FLIGHT_EASE } from "./cursorConfig";
+import { arcFrames } from "./cursorMotion";
 
 /**
  * Имитация клика перед сменой слайда: к элементу подлетает курсор «Альфа-Интеллекта»
@@ -89,7 +91,7 @@ const union = (boxes: Box[]) => {
  * у нескольких целей (строка уведомления: текст + действие) — их общая рамка.
  * Круг встаёт в её центр. У строки подсказки во всю ширину чата это иконка + текст.
  */
-function contentRect(targets: HTMLElement[]) {
+export function contentRect(targets: HTMLElement[]) {
   return union(
     targets.flatMap((el) => {
       const kids = [...el.children]
@@ -102,7 +104,7 @@ function contentRect(targets: HTMLElement[]) {
 }
 
 /** Цель уже видна (уведомление на главной проявляется не сразу) */
-const visible = (el: HTMLElement) => {
+export const visible = (el: HTMLElement) => {
   const r = el.getBoundingClientRect();
   return (
     r.width > 0 && r.height > 0 && Number(getComputedStyle(el).opacity) > 0.5
@@ -131,47 +133,70 @@ const CURSOR_DART = `<svg width="38" height="39" viewBox="-2 -2 38 39" fill="non
 /** Наклон дротика к горизонтали, как в макете */
 const DART_ANGLE = 30.85;
 /** Пилюля относительно острия (макет): правый край на 37 левее, низ на 9 выше */
-const PILL = { w: 224, h: 58, dx: 37, dy: 9 };
+export const PILL = { w: 224, h: 58, dx: 37, dy: 9 };
 /** Глаза раскрываются из искры чуть быстрее исходника (1 с → 0,8 с), чтобы успеть до прилёта */
-const EYES_OPEN_SPEED = 1.25;
+export const EYES_OPEN_SPEED = 1.25;
 /** Кадр idle-to-logo, на котором глаза сливаются в искру, — совмещаем его с нажатием */
-const EYES_MERGE = 31;
+export const EYES_MERGE = 31;
 /** Поле от края страницы, rem */
-const EDGE = 12;
+export const EDGE = 12;
 
-/**
- * Тайминги курсора, мс: проявляется и подлетает сбоку → замирает над целью → нажимает → держит →
- * отпускает → задерживается → гаснет. Листаем в самой нажатой точке.
- */
-const C_MOVE = 1150;
-/** над целью курсор задерживается на 0,35 с дольше, после клика — на 0,15 с: всего +0,5 с, чтобы были видны глаза */
-const C_SETTLE = 530;
-const C_PRESS = 120;
-const C_HOLD = 80;
-const C_RELEASE = 320;
-const C_LINGER = 410;
-const C_FADE = 280;
-const C_NAVIGATE = C_MOVE + C_SETTLE + C_PRESS;
-/** Подлёт сбоку: в основном по горизонтали, с лёгким наклоном по ходу стрелки, rem */
-const C_TRAVEL_X = 340;
-const C_TRAVEL_Y = 60;
-/**
- * Подлёт в духе iOS: трогается бодро и долго, плавно дотормаживает — затухающая
- * экспонента (как decelerationRate у UIScrollView), без перелёта.
- */
-const EASE_GLIDE = `linear(${Array.from({ length: 41 }, (_, i) => {
-  const t = i / 40;
-  return ((1 - Math.exp(-4.6 * t)) / (1 - Math.exp(-4.6))).toFixed(4);
-}).join(", ")})`;
+/** Тайминги курсора — в cursorConfig.ts (CURSOR); здесь только производные */
+const C_FLIGHT_START = CURSOR.appearDelay;
+const C_MOVE = CURSOR.flight;
+const C_PRESS = CURSOR.press;
+const C_HOLD = CURSOR.hold;
+const C_RELEASE = CURSOR.release;
+const C_LINGER = CURSOR.linger;
+const C_FADE = CURSOR.fade;
+export const C_TRAVEL_X = CURSOR.travelX;
+export const C_TRAVEL_Y = CURSOR.travelY;
+const EASE_GLIDE = FLIGHT_EASE;
 
 /**
  * Как стоит курсор: down — пилюля сверху-слева, остриё вниз-вправо (основной вид);
  * иначе пилюля снизу-слева, остриё вверх-вправо. mirror — у самого левого края пилюля справа.
  */
-type CursorPose = { down: boolean; mirror: boolean };
+export type CursorPose = { down: boolean; mirror: boolean };
+
+/**
+ * Поза для точки (rem страницы). Четыре положения (Figma 7081:188986): курсор на той же стороне,
+ * что и элемент. Элемент в левой половине — стрелка слева от пилюли (mirror), в правой — справа;
+ * в нижней половине — пилюля над остриём (down), в верхней — под ним. Если пилюля в выбранную
+ * сторону не влезает — разворачиваем её обратно.
+ */
+export function poseAt(W: number, H: number, x: number, y: number): CursorPose {
+  let down = y > H / 2;
+  if (down && y - PILL.dy - PILL.h < EDGE) down = false;
+  if (!down && y + PILL.dy + PILL.h > H - EDGE) down = true;
+  let mirror = x < W / 2;
+  if (mirror && x + PILL.dx + PILL.w > W - EDGE) mirror = false;
+  if (!mirror && x - PILL.dx - PILL.w < EDGE) mirror = true;
+  return { down, mirror };
+}
+
+const arrowTransform = ({ down, mirror }: CursorPose) =>
+  `${mirror ? "scaleX(-1) " : ""}rotate(${down ? DART_ANGLE : -DART_ANGLE}deg)`;
+const labelTransform = ({ down }: CursorPose) => `translateY(${down ? -(PILL.dy + PILL.h) : PILL.dy}rem)`;
+
+/**
+ * Перевернуть курсор вверх-вниз (сторона та же): стрелка поворачивается вокруг острия,
+ * пилюля переезжает через него. До delay держится прежняя поза.
+ */
+export function morphPose(
+  parts: { arrow: HTMLElement; label: HTMLElement },
+  from: CursorPose,
+  to: CursorPose,
+  delay: number,
+  duration: number,
+) {
+  const timing: KeyframeAnimationOptions = { delay, duration, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "both" };
+  parts.arrow.animate([{ transform: arrowTransform(from) }, { transform: arrowTransform(to) }], timing);
+  parts.label.animate([{ transform: labelTransform(from) }, { transform: labelTransform(to) }], timing);
+}
 
 /** Узел курсора: внешний — в точке касания (следит за элементом), внутренний — анимируется */
-function cursorElement({ down, mirror }: CursorPose) {
+export function cursorElement({ down, mirror }: CursorPose) {
   const root = document.createElement("div");
   root.setAttribute("aria-hidden", "true");
   Object.assign(root.style, {
@@ -212,7 +237,6 @@ function cursorElement({ down, mirror }: CursorPose) {
   // дротик: остриё в (0, 0), повёрнут вокруг острия; зеркальный — отражён по горизонтали
   const arrow = document.createElement("div");
   arrow.innerHTML = CURSOR_DART;
-  const angle = down ? DART_ANGLE : -DART_ANGLE;
   Object.assign(arrow.style, {
     position: "absolute",
     left: `${-DART_TIP.x}rem`,
@@ -220,7 +244,7 @@ function cursorElement({ down, mirror }: CursorPose) {
     width: "38rem",
     height: "39rem",
     transformOrigin: `${DART_TIP.x}rem ${DART_TIP.y}rem`,
-    transform: mirror ? `scaleX(-1) rotate(${angle}deg)` : `rotate(${angle}deg)`,
+    transform: arrowTransform({ down, mirror }),
   } satisfies Partial<CSSStyleDeclaration>);
   const svg = arrow.firstElementChild as SVGElement;
   svg.style.width = svg.style.height = "100%";
@@ -232,7 +256,8 @@ function cursorElement({ down, mirror }: CursorPose) {
   label.append(eyes.svg, document.createTextNode(CURSOR_NAME));
   Object.assign(label.style, {
     position: "absolute",
-    ...(down ? { bottom: `${PILL.dy}rem` } : { top: `${PILL.dy}rem` }),
+    top: "0",
+    transform: labelTransform({ down, mirror }),
     ...(mirror ? { left: `${PILL.dx}rem` } : { right: `${PILL.dx}rem` }),
     display: "flex",
     alignItems: "center",
@@ -251,12 +276,79 @@ function cursorElement({ down, mirror }: CursorPose) {
   Object.assign(eyes.svg.style, { width: "28rem", height: "22rem", flex: "none", display: "block" });
 
   body.append(label, arrow);
-  root.append(ripple, body);
-  return { root, body, ripple, drawEyes: eyes.draw };
+  // travel рисует путь от прошлой точки (сдвиг к нулю), body — проявление и нажатие
+  const travel = document.createElement("div");
+  Object.assign(travel.style, { position: "absolute", left: "0", top: "0", willChange: "transform" });
+  travel.append(ripple, body);
+  root.append(travel);
+  return { root, travel, body, ripple, arrow, label, drawEyes: eyes.draw };
+}
+
+type Point = { x: number; y: number };
+/** Точка курсора (локальные px страницы 1600×900, одинаковые у всех слайдов) и его поза */
+export type CursorSpot = Point & { pose: CursorPose };
+
+/**
+ * Где курсор в последний раз нажал: следующий клик начинается отсюда, а не «с нуля» сбоку —
+ * курсор как будто тот же.
+ */
+let lastSpot: CursorSpot | null = null;
+export const cursorMemory = () => lastSpot;
+export const rememberCursor = (spot: CursorSpot) => {
+  lastSpot = spot;
+};
+
+/**
+ * Курсор, оставленный на экране до следующего клика (`keep`): не гаснет, а ждёт. В момент
+ * перелистывания он поднимается из страницы в слой поверх всего (иначе гас бы вместе со старым
+ * слайдом и моргал); следующий клик подхватывает его и едет от этой точки.
+ */
+let kept: {
+  root: HTMLElement;
+  spot: CursorSpot;
+  timer: number;
+  /** До какого момента курсор ещё полностью виден (после — гаснет); keep — бесконечно */
+  until: number;
+} | null = null;
+/** Сколько оставленный курсор ждёт следующего клика, потом гаснет сам */
+const KEPT_TIMEOUT = 12000;
+
+export function dropKeptCursor() {
+  if (!kept) return;
+  clearTimeout(kept.timer);
+  kept.root.remove();
+  kept = null;
+}
+
+/** Оставленный курсор гаснет на месте — следующий подлетит с другой стороны */
+function fadeKeptCursor() {
+  if (!kept) return;
+  const { root, timer } = kept;
+  clearTimeout(timer);
+  kept = null;
+  void root
+    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: CURSOR.pose.sideFade, easing: "ease-in", fill: "forwards" })
+    .finished.then(() => root.remove(), () => root.remove());
+}
+
+/** Курсор из страницы — в фиксированный слой поверх плеера, в той же точке экрана */
+function liftCursor(root: HTMLElement, page: HTMLElement) {
+  const k = scaleOf(page);
+  const p = page.getBoundingClientRect();
+  const x = p.left + parseFloat(root.style.left) * k;
+  const y = p.top + parseFloat(root.style.top) * k;
+  Object.assign(root.style, {
+    position: "fixed",
+    left: `${x}px`,
+    top: `${y}px`,
+    transform: `scale(${k})`,
+    transformOrigin: "0 0",
+  } satisfies Partial<CSSStyleDeclaration>);
+  document.body.append(root);
 }
 
 /** Проиграть касание по элементам; промис — когда пора листать */
-export function playTap(targets: HTMLElement[]): Promise<void> {
+export function playTap(targets: HTMLElement[], { keep = false }: { keep?: boolean } = {}): Promise<void> {
   const page = targets[0]?.closest<HTMLElement>("[data-page-frame]");
   if (!page) return Promise.resolve();
   // Точка касания — центр видимой части элемента в локальных CSS px страницы (до её scale).
@@ -284,7 +376,25 @@ export function playTap(targets: HTMLElement[]): Promise<void> {
     return `${((cx - own.left) / own.width) * 100}% ${((cy - own.top) / own.height) * 100}%`;
   });
 
-  const visual = TAP_STYLE === "cursor" ? cursorVisual(page, start.x, start.y) : ringVisual(page);
+  // Продолжаем тот же курсор: от оставленного на экране — без проявления, иначе от последней
+  // точки. Если цель на другой стороне экрана — прежний гаснет, новый подлетает сбоку.
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+  const pose = poseAt(page.offsetWidth / rem, page.offsetHeight / rem, start.x / rem, start.y / rem);
+  const previous = kept?.spot ?? lastSpot;
+  const swap = !!previous && previous.pose.mirror !== pose.mirror;
+  // ещё не начавший гаснуть курсор продолжает путь сам, без второго проявления
+  const continued = !!kept && !swap && performance.now() < kept.until;
+  if (swap) fadeKeptCursor();
+  else if (continued) dropKeptCursor();
+  else if (kept) {
+    // уже гаснет — пусть догаснет сам, новый курсор проявится из той же точки
+    kept = null;
+  }
+  const visual =
+    TAP_STYLE === "cursor"
+      ? cursorVisual(page, start.x, start.y, { from: swap ? undefined : previous ?? undefined, visible: continued, keep, pose })
+      : ringVisual(page);
+  rememberCursor({ x: start.x, y: start.y, pose });
   let raf = 0;
   const t0 = performance.now();
   const place = () => {
@@ -337,7 +447,36 @@ export function playTap(targets: HTMLElement[]): Promise<void> {
     cancelAnimationFrame(raf);
     for (const el of visual.nodes) el.remove();
   };
-  void wait(visual.total + 600).then(cleanup);
+  if (TAP_STYLE === "cursor") {
+    // Перед перелистыванием курсор поднимается над слайдами — не гаснет вместе со старым:
+    // либо дожидается следующего клика (keep), либо спокойно гаснет на месте.
+    void wait(visual.navigate).then(() => {
+      cancelAnimationFrame(raf);
+      const root = visual.nodes[0];
+      if (!root.isConnected) return;
+      const spot = { x: parseFloat(root.style.left), y: parseFloat(root.style.top), pose };
+      rememberCursor(spot);
+      liftCursor(root, page);
+      const until = performance.now() + (visual.total - visual.navigate);
+      const eyes = () => {
+        const now = performance.now();
+        visual.tick?.(now - t0);
+        if (now < until && root.isConnected) requestAnimationFrame(eyes);
+      };
+      requestAnimationFrame(eyes);
+      // после клика курсор ждёт следующего: keep — до KEPT_TIMEOUT, иначе пока не погас сам
+      const gone = keep ? KEPT_TIMEOUT : visual.total - visual.navigate + 100;
+      const fadeAt = keep ? Infinity : performance.now() + visual.total - visual.navigate - C_FADE;
+      const timer = window.setTimeout(() => {
+        if (kept?.root === root) dropKeptCursor();
+        else root.remove();
+      }, gone);
+      dropKeptCursor();
+      kept = { root, spot, timer, until: fadeAt };
+    });
+  } else {
+    void wait(visual.total + 600).then(cleanup);
+  }
   return wait(visual.navigate);
 }
 
@@ -354,46 +493,86 @@ type TapVisual = {
   tick?: (ms: number) => void;
 };
 
-/** Курсор «Альфа-Интеллекта»: подлетает сбоку к элементу, кликает и пропадает */
-export function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual {
+/** Курсор «Альфа-Интеллекта»: подлетает к элементу (по дуге от прошлой точки или сбоку), кликает и пропадает */
+export function cursorVisual(
+  page: HTMLElement,
+  x: number,
+  y: number,
+  {
+    from,
+    visible = false,
+    keep = false,
+    pose: given,
+  }: {
+    /** Откуда ехать (локальные px страницы) и в какой позе курсор был; нет — подлёт сбоку */
+    from?: CursorSpot;
+    /** Курсор уже на экране: без паузы и проявления */
+    visible?: boolean;
+    /** Не гаснуть после клика — следующий клик продолжит этот курсор */
+    keep?: boolean;
+    /** Поза у цели; по умолчанию — по положению точки (poseAt) */
+    pose?: CursorPose;
+  } = {},
+): TapVisual {
   // точка касания — в CSS px страницы, а размеры курсора — в rem (дизайн-px макета)
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
   x /= rem;
   y /= rem;
-  // Четыре положения (Figma 7081:188986): курсор на той же стороне, что и элемент.
-  // Элемент в левой половине страницы — стрелка слева от пилюли (mirror), в правой — справа;
-  // в нижней половине — стрелка под пилюлей (down), в верхней — над ней.
-  // Если пилюля в выбранную сторону не влезает — разворачиваем её обратно.
   const W = page.offsetWidth / rem;
   const H = page.offsetHeight / rem;
-  let down = y > H / 2;
-  if (down && y - PILL.dy - PILL.h < EDGE) down = false;
-  if (!down && y + PILL.dy + PILL.h > H - EDGE) down = true;
-  let mirror = x < W / 2;
-  if (mirror && x + PILL.dx + PILL.w > W - EDGE) mirror = false;
-  if (!mirror && x - PILL.dx - PILL.w < EDGE) mirror = true;
-  const { root, body, ripple, drawEyes } = cursorElement({ down, mirror });
-  // Подлетаем сбоку — со стороны пилюли (она едет следом), с лёгким наклоном по ходу стрелки
-  const fromX = mirror ? C_TRAVEL_X : -C_TRAVEL_X;
-  const fromY = down ? -C_TRAVEL_Y : C_TRAVEL_Y;
+  const pose = given ?? poseAt(W, H, x, y);
+  const { root, travel, body, ripple, arrow, label, drawEyes } = cursorElement(pose);
 
-  const pressAt = C_MOVE + C_SETTLE;
+  const flightStart = visible ? 0 : C_FLIGHT_START;
+  const pressAt = flightStart + C_MOVE + CURSOR.settle;
   const released = pressAt + C_PRESS + C_HOLD + C_RELEASE;
-  const total = released + C_LINGER + C_FADE;
+  const total = keep ? released : released + C_LINGER + C_FADE;
+  const shown = visible ? 1 : 0;
   const at = (ms: number) => ms / total;
-  const pos = (px: number, py: number, s = 1) => `translate(${px}rem, ${py}rem) scale(${s})`;
 
+  // Путь: от прошлой точки — по дуге, выгнутой к центру страницы; иначе подлёт сбоку,
+  // со стороны пилюли (она едет следом)
+  const flight: KeyframeAnimationOptions = { delay: flightStart, duration: C_MOVE, fill: "both" };
+  if (from) {
+    const fx = from.x / rem - x;
+    const fy = from.y / rem - y;
+    travel.animate(arcFrames(fx, fy, { x: W / 2 - x, y: H / 2 - y }, "rem"), flight);
+    // была пилюля над остриём, а надо под ним (или наоборот) — переворачиваем на лету
+    if (from.pose.down !== pose.down) {
+      morphPose(
+        { arrow, label },
+        { ...from.pose, mirror: pose.mirror },
+        pose,
+        flightStart + C_MOVE * CURSOR.pose.from,
+        C_MOVE * (CURSOR.pose.to - CURSOR.pose.from),
+      );
+    }
+  } else {
+    const fx = pose.mirror ? C_TRAVEL_X : -C_TRAVEL_X;
+    const fy = pose.down ? -C_TRAVEL_Y : C_TRAVEL_Y;
+    travel.animate(
+      [{ transform: `translate(${fx}rem, ${fy}rem)` }, { transform: "translate(0, 0)" }],
+      { ...flight, easing: EASE_GLIDE },
+    );
+  }
+
+  const scale = (s: number) => `scale(${s})`;
   body.animate(
     [
-      { offset: 0, opacity: 0, transform: pos(fromX, fromY), easing: EASE_GLIDE },
-      { offset: at(C_MOVE * 0.16), opacity: 1 },
-      { offset: at(C_MOVE), opacity: 1, transform: pos(0, 0) },
-      { offset: at(pressAt), opacity: 1, transform: pos(0, 0), easing: EASE_PRESS },
-      { offset: at(pressAt + C_PRESS), opacity: 1, transform: pos(0, 0, 0.9) },
-      { offset: at(pressAt + C_PRESS + C_HOLD), opacity: 1, transform: pos(0, 0, 0.9), easing: SPRING },
-      { offset: at(released), opacity: 1, transform: pos(0, 0) },
-      { offset: at(released + C_LINGER), opacity: 1, transform: pos(0, 0), easing: "ease-in" },
-      { offset: 1, opacity: 0, transform: pos(fromX * 0.15, fromY * 0.15) },
+      { offset: 0, opacity: shown, transform: scale(1) },
+      { offset: at(flightStart), opacity: shown },
+      { offset: at(flightStart + C_MOVE * CURSOR.fadeInPart), opacity: 1 },
+      { offset: at(pressAt), opacity: 1, transform: scale(1), easing: EASE_PRESS },
+      { offset: at(pressAt + C_PRESS), opacity: 1, transform: scale(CURSOR.pressScale) },
+      { offset: at(pressAt + C_PRESS + C_HOLD), opacity: 1, transform: scale(CURSOR.pressScale), easing: SPRING },
+      { offset: at(released), opacity: 1, transform: scale(1) },
+      ...(keep
+        ? []
+        : [
+            { offset: at(released + C_LINGER), opacity: 1, transform: scale(1), easing: "ease-in" },
+            // гаснет на месте: при памяти позиции следующий клик начнётся отсюда же
+            { offset: 1, opacity: 0, transform: scale(1) },
+          ]),
     ],
     { duration: total, fill: "forwards" },
   );
@@ -412,7 +591,10 @@ export function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual
   const toLogoAt = pressAt - (EYES_MERGE / IDLE_TO_LOGO.fr) * 1000;
   const fps = (ms: number, fr: number) => (ms / 1000) * fr;
   const tick = (ms: number) => {
-    if (ms < toLogoAt) drawEyes(LOGO_TO_IDLE, fps(Math.min(ms, toIdle) * EYES_OPEN_SPEED, LOGO_TO_IDLE.fr));
+    if (ms < toLogoAt) {
+      const opening = Math.max(0, Math.min(ms - flightStart, toIdle));
+      drawEyes(LOGO_TO_IDLE, fps(opening * EYES_OPEN_SPEED, LOGO_TO_IDLE.fr));
+    }
     else drawEyes(IDLE_TO_LOGO, fps(ms - toLogoAt, IDLE_TO_LOGO.fr));
   };
   tick(0);
@@ -424,7 +606,7 @@ export function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual
     press: C_PRESS,
     hold: C_HOLD,
     release: C_RELEASE,
-    navigate: C_NAVIGATE,
+    navigate: pressAt + C_PRESS,
     total,
   };
 }
@@ -476,15 +658,48 @@ function ringVisual(page: HTMLElement): TapVisual {
 }
 
 let busy = false;
+/** Активный слайд ещё проигрывает вход (см. SlideViewport) */
+let animating = false;
+const lockListeners = new Set<() => void>();
+const emitLock = () => lockListeners.forEach((listener) => listener());
+const subscribeLock = (listener: () => void) => {
+  lockListeners.add(listener);
+  return () => void lockListeners.delete(listener);
+};
+
+function setBusy(value: boolean) {
+  busy = value;
+  emitLock();
+}
+
+/** SlideViewport сообщает, идут ли ещё анимации входа активного слайда */
+export function setSlideAnimating(value: boolean) {
+  if (animating === value) return;
+  animating = value;
+  emitLock();
+}
+
+/** «Далее» недоступно: идёт имитация клика или слайд ещё не доиграл анимацию */
+export const isNavLocked = () => busy || animating;
+
+/** То же для кнопки: перерисовка, когда блокировка снимается */
+export function useNavLocked() {
+  return useSyncExternalStore(subscribeLock, isNavLocked, () => false);
+}
 
 /**
  * Обёртка «Далее» для ведущего (кнопка, клавиши, свайп): если у слайда задан `tap` и элемент
- * на экране, сначала касание, потом `onNext`. Пока касание идёт, повторные нажатия
- * (и «Назад» — через `isTapping`) игнорируются.
+ * на экране, сначала касание, потом `onNext`. Пока касание идёт или слайд доигрывает
+ * анимацию, «Далее» игнорируется; «Назад» — только во время касания (`isTapping`).
  */
-export function useTapNext(onNext: () => void, selector?: string) {
+export function useTapNext(
+  onNext: () => void,
+  selector?: string,
+  /** Не прятать курсор после клика: следующий слайд сам продолжит кликать (auto + tap) */
+  keep = false,
+) {
   return useCallback(() => {
-    if (busy) return;
+    if (isNavLocked()) return;
     const slide = document.querySelector(
       '[aria-roledescription="слайд"][data-active]',
     );
@@ -497,12 +712,12 @@ export function useTapNext(onNext: () => void, selector?: string) {
       onNext();
       return;
     }
-    busy = true;
-    void playTap(targets).then(() => {
-      busy = false;
+    setBusy(true);
+    void playTap(targets, { keep }).then(() => {
+      setBusy(false);
       onNext();
     });
-  }, [onNext, selector]);
+  }, [onNext, selector, keep]);
 }
 
 export const isTapping = () => busy;

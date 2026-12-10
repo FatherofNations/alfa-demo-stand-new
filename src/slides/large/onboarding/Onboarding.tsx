@@ -1,3 +1,4 @@
+import { demoUser } from "@/lib/demoUser";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import styles from "./Onboarding.module.css";
@@ -29,7 +30,7 @@ export function KsbWelcome({ className }: { className?: string }) {
   return (
     <div className={[styles.screen, styles.welcome, className].filter(Boolean).join(" ")} data-node-id="6853:227584">
       <Picture name="onboarding-ksb/planet" className={styles.planet} />
-      <h1 className={styles.welcomeTitle}>—<span>Добро пожаловать, Анна</span></h1>
+      <h1 className={styles.welcomeTitle}>—<span>Добро пожаловать, {demoUser.firstName}</span></h1>
     </div>
   );
 }

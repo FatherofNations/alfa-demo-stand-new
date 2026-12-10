@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
-import { isTapping, useTapNext } from "@/components/TapCue/tapCue";
+import { isTapping, useNavLocked, useTapNext } from "@/components/TapCue/tapCue";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
+import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { CollapseIcon, ExpandIcon } from "@/components/Fullscreen/Fullscreen";
 import {
   enterFullscreen, exitFullscreen, fullscreenSupported, isStandalone, useIsFullscreen,
 } from "@/lib/fullscreen";
 import { asset } from "@/lib/basePath";
 import { usePageFit } from "@/lib/usePageFit";
-import type { Scenario } from "@/scenarios";
+import { keepsCursor, type Scenario } from "@/scenarios";
 import styles from "./PlayerStrip.module.css";
 
 type PlayerStripProps = {
@@ -35,7 +36,8 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
   const screen = useRef<HTMLDivElement>(null);
   usePageFit(screen);
 
-  const next = useTapNext(onNext, scenario.slides[index]?.tap);
+  const next = useTapNext(onNext, scenario.slides[index]?.tap, keepsCursor(scenario.slides, index));
+  const locked = useNavLocked();
   const prev = useCallback(() => {
     if (!isTapping()) onPrev();
   }, [onPrev]);
@@ -76,6 +78,8 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
       </div>
 
       <div className={styles.bar}>
+        {/* статус функционала текущего подсценария — по центру полосы */}
+        <StatusBadge status={scenario.slides[index]?.status ?? "done"} className={styles.status} />
         <div className={styles.group}>
           <button
             type="button"
@@ -110,6 +114,7 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
             type="button"
             className={`${styles.button} ${styles.solid}`}
             onClick={next}
+            disabled={locked}
             aria-label={isLast ? "Завершить" : "Следующий экран"}
           >
             <ArrowRightIcon color="#000" className={styles.arrow} />

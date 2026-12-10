@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useTapNext } from "@/components/TapCue/tapCue";
-import type { Scenario } from "@/scenarios";
+import { keepsCursor, type Scenario } from "@/scenarios";
 import { usePageFit } from "@/lib/usePageFit";
 import { Onboarding } from "./Onboarding";
 import styles from "./PlayerV2.module.css";
@@ -29,7 +29,7 @@ export function PlayerV2({ scenario, index, onNext, onPrev }: PlayerV2Props) {
   // Страница под экран: переменные читает PageFrame
   usePageFit(root);
 
-  const next = useTapNext(onNext, scenario.slides[index]?.tap);
+  const next = useTapNext(onNext, scenario.slides[index]?.tap, keepsCursor(scenario.slides, index));
   const prev = useCallback(() => {
     if (!isTapping()) onPrev();
   }, [onPrev]);

@@ -104,6 +104,36 @@
     "height": 104,
     "alpha": true
   },
+  "accountant/start/deposit": {
+    "width": 69,
+    "height": 69,
+    "alpha": true
+  },
+  "accountant/start/overview": {
+    "width": 93,
+    "height": 88,
+    "alpha": true
+  },
+  "accountant/start/protect": {
+    "width": 65,
+    "height": 65,
+    "alpha": true
+  },
+  "accountant/start/tariff": {
+    "width": 57,
+    "height": 56,
+    "alpha": true
+  },
+  "accountant/start/tax": {
+    "width": 65,
+    "height": 65,
+    "alpha": true
+  },
+  "accountant/start/transfer": {
+    "width": 65,
+    "height": 65,
+    "alpha": true
+  },
   "accountant/tariff-task": {
     "width": 50,
     "height": 50,

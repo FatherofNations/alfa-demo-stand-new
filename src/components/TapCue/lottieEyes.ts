@@ -83,7 +83,7 @@ function pathData({ v, i, o, c }: Path) {
 }
 
 /** Обе фигуры анимации в кадре `f`: контур и трансформ группы */
-function frame(anim: Anim, f: number) {
+export function eyeAnimationFrame(anim: Anim, f: number) {
   return anim.layers[0].shapes
     .filter((g) => g.ty === "gr")
     .map((g) => {
@@ -117,7 +117,7 @@ export function eyesElement() {
   const paths = [document.createElementNS(ns, "path"), document.createElementNS(ns, "path")];
   svg.append(...paths);
   const draw = (anim: Anim, f: number) => {
-    const shapes = frame(anim, Math.max(0, Math.min(f, anim.op - 1)));
+    const shapes = eyeAnimationFrame(anim, Math.max(0, Math.min(f, anim.op - 1)));
     shapes.forEach((s, n) => {
       paths[n].setAttribute("d", s.d);
       paths[n].setAttribute("transform", s.transform);

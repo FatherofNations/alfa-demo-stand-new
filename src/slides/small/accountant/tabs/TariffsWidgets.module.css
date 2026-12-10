@@ -1,0 +1,285 @@
+.row {
+  --text: rgb(3 3 6 / 88%);
+  --muted: rgb(4 4 19 / 55%);
+  --line: rgb(15 25 55 / 10%);
+  --neutral: #f2f3f5;
+  --transfers: #7b64d3;
+  --services: #4ac5c7;
+
+  display: grid;
+  grid-template-columns: minmax(0, 612fr) repeat(2, minmax(0, 294fr));
+  gap: 24px;
+  width: 100%;
+  height: 392px;
+  color: var(--text);
+  font: 400 14px / 20px var(--font-ui);
+  letter-spacing: -0.08px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.heading {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-inline: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.43px;
+}
+
+.heading::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: url("../../../../../public/svg/accountant/tabs/tariff-chevron.svg") center / contain no-repeat;
+}
+
+.plan {
+  display: flex;
+  flex: 0 0 96px;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-inline: 16px;
+  padding-top: 4px;
+  color: var(--muted);
+}
+
+.planPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.amount {
+  color: var(--text);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.subscriptions {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  text-align: right;
+}
+
+.subscriptionIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background: var(--neutral) url("../../../../../public/svg/accountant/tabs/subscription-plus.svg") center / 16px no-repeat;
+}
+
+.conditions,
+.limitList {
+  list-style: none;
+}
+
+.conditions {
+  position: relative;
+}
+
+.conditions::before {
+  content: "";
+  position: absolute;
+  inset: -13px 16px auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.condition {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 16px;
+  height: 72px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 12px;
+}
+
+.conditionIcon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: var(--neutral);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 24px;
+}
+
+.conditionIcon[data-icon="company"] {
+  background-image: url("../../../../../public/svg/accountant/tabs/company-transfer.svg");
+}
+
+.conditionIcon[data-icon="company"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: url("../../../../../public/svg/accountant/tabs/company-transfer-progress.svg") center / contain no-repeat;
+}
+
+.conditionIcon[data-icon="personal"],
+.conditionIcon[data-icon="cash"] {
+  mask: url("../../../../../public/svg/accountant/curBalSquircle48.svg") center / contain no-repeat;
+}
+
+.conditionIcon[data-icon="personal"] {
+  background-image: url("../../../../../public/svg/accountant/tabs/personal-transfer.svg");
+}
+
+.conditionIcon[data-icon="cash"] {
+  background-image: url("../../../../../public/svg/accountant/tabs/cash-withdrawal.svg");
+}
+
+.conditionCopy {
+  display: grid;
+  gap: 2px;
+}
+
+.conditionCopy p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fee {
+  align-self: start;
+  margin-top: 3px;
+  font-weight: 500;
+  letter-spacing: 0.07px;
+  white-space: nowrap;
+}
+
+.muted,
+.legend dt {
+  color: var(--muted);
+}
+
+.commissions,
+.limits {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 4px 16px 12px;
+}
+
+.commissions {
+  padding-bottom: 16px;
+}
+
+.commissions .amount {
+  margin-top: 4px;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8px;
+  gap: 2px;
+  height: 32px;
+  margin-top: 16px;
+}
+
+.chart::before,
+.chart::after {
+  content: "";
+  border-radius: 4px;
+  background: var(--transfers);
+}
+
+.chart::after {
+  background: var(--services);
+}
+
+.legend {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  line-height: 18px;
+}
+
+.legend div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.legend dt {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend dt::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--transfers);
+}
+
+.legend div + div dt::before {
+  background: var(--services);
+}
+
+.legend dd,
+.limitAmount {
+  font-weight: 500;
+  letter-spacing: 0.07px;
+}
+
+.legend dd {
+  white-space: nowrap;
+}
+
+.limits {
+  justify-content: space-between;
+}
+
+.limitList {
+  display: grid;
+  gap: 24px;
+}
+
+.limitAmount {
+  margin-top: 4px;
+}
+
+.limitBar {
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.limitBar::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #0cc44d;
+}
+
+.limitBar[data-partial="true"]::before {
+  width: 52.1%;
+}

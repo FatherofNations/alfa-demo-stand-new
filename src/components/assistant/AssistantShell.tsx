@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Local SVG exports use native images. */
+import { demoUser } from "@/lib/demoUser";
 import type { ReactNode } from "react";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
 import styles from "./AssistantShell.module.css";
@@ -10,7 +11,7 @@ type AccountProps = { account?: Account; companyLogo?: AssetName };
 
 const defaultAccount: Account = {
   company: "ООО «Город Нагатино»",
-  name: "Набоков И.Д.",
+  name: demoUser.surnameWithInitials,
   role: "Предприниматель",
 };
 
@@ -76,7 +77,7 @@ export function AssistantHeader({ account = defaultAccount, companyLogo }: Accou
         />
         <div className={styles.role} data-flip="role">
           <span className={styles.roleAvatar}>
-            <Picture name="accountant/avatar-entrepreneur" className={styles.roleImage} />
+            <Picture name="accountant/avatar-entrepreneur" className={styles.roleImage} alt={demoUser.firstName} />
           </span>
           <span className={styles.roleLabel}>{account.role}</span>
         </div>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent, type RefObject } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { PageFrame } from "@/components/PageFrame/PageFrame";
 import { SkeletonCurtain } from "@/components/Skeleton/SkeletonCurtain";
+import { setSlideAnimating } from "@/components/TapCue/tapCue";
 import type { Slide } from "@/scenarios";
 import styles from "./SlideViewport.module.css";
 
@@ -36,6 +37,80 @@ type Shown = { index: number; gen: number; skeleton?: boolean };
 const seenSkeleton = new Set<string>();
 
 const noop = () => {};
+
+/** Сколько (мс) слайд должен простоять без анимаций, чтобы «Далее» разблокировалось */
+const QUIET = 400;
+/** Первые мс после входа слайд считается занятым: он запускает анимации в эффектах и таймерах */
+const WARMUP = 150;
+
+/** Конечные анимации внутри слайда, которые ещё идут; бесконечные лупы не в счёт */
+function playing(slide: HTMLElement) {
+  return slide.getAnimations({ subtree: true }).some((animation) => {
+    if (animation.playState !== "running") return false;
+    const timing = animation.effect?.getComputedTiming();
+    return timing ? Number.isFinite(Number(timing.endTime)) : false;
+  });
+}
+
+/** Идёт ли на слайде что-то: конечные анимации или ролик (не зацикленный) */
+function busy(slide: HTMLElement) {
+  if (playing(slide)) return true;
+  // курсор цепочки кликов (tapChain) движется по кадрам, без WAAPI
+  if (slide.querySelector("[data-cue-busy]")) return true;
+  for (const video of slide.querySelectorAll("video")) {
+    if (!video.paused && !video.ended && !video.loop) return true;
+  }
+  return false;
+}
+
+/**
+ * Пока на активном слайде идёт анимация (вход, скелет, сцена первого входа, ролик), «Далее»
+ * заблокировано; разблокируется, когда слайд простоит QUIET мс спокойно — так пауза между
+ * шагами на таймерах не открывает кнопку раньше времени.
+ * `auto` — слайд проигрывается сам: после всех анимаций и паузы `auto` мс плеер сам жмёт
+ * «Далее» (с имитацией клика, если у слайда есть `tap`); до этого кнопка заблокирована.
+ */
+function useSlideLock(root: RefObject<HTMLDivElement | null>, gen: number, auto: number | undefined, advance: () => void) {
+  const advanceRef = useRef(advance);
+  useEffect(() => {
+    advanceRef.current = advance;
+  });
+  useEffect(() => {
+    const slide = root.current?.querySelector<HTMLElement>('[aria-roledescription="слайд"][data-active]');
+    if (!slide) return;
+    const start = performance.now();
+    let quietSince = -1;
+    let fired = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setSlideAnimating(true);
+    const check = () => {
+      if (fired) return;
+      const now = performance.now();
+      if (now - start < WARMUP || busy(slide)) {
+        quietSince = -1;
+        setSlideAnimating(true);
+        return;
+      }
+      if (quietSince < 0) quietSince = now;
+      if (now - quietSince < QUIET) return;
+      if (auto === undefined) {
+        setSlideAnimating(false);
+        return;
+      }
+      fired = true;
+      timer = setTimeout(() => {
+        setSlideAnimating(false);
+        advanceRef.current();
+      }, auto);
+    };
+    const id = setInterval(check, 50);
+    return () => {
+      clearInterval(id);
+      clearTimeout(timer);
+      setSlideAnimating(false);
+    };
+  }, [root, gen, auto]);
+}
 
 /**
  * Экран ноутбука со слайдами. Смена — растворением: новый слайд проявляется поверх
@@ -125,10 +200,14 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
     else onPrev();
   };
 
+  const root = useRef<HTMLDivElement>(null);
+  useSlideLock(root, current.gen, currentSlide?.auto, onNext);
+
   const layers = view.leaving ? [view.leaving, view.current] : [view.current];
 
   return (
     <div
+      ref={root}
       className={[styles.viewport, className].filter(Boolean).join(" ")}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

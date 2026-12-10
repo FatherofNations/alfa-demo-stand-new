@@ -23,8 +23,7 @@
 
 .mesh,
 .chatBackdrop,
-.setupBackdrop,
-.flash {
+.setupBackdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -59,8 +58,7 @@
 }
 
 .chatBackdrop,
-.setupBackdrop,
-.flash {
+.setupBackdrop {
   opacity: 0;
 }
 
@@ -100,11 +98,6 @@
     radial-gradient(ellipse 53% 78% at 23% 60%, rgb(165 162 232 / 56%), transparent 100%);
 }
 
-.flash {
-  z-index: 3;
-  background: linear-gradient(#edf0f2, #fff);
-}
-
 .header {
   position: absolute;
   inset: 0 0 auto;
@@ -140,29 +133,17 @@
   width: 224px;
   height: 224px;
   translate: -50% -50%;
-  border-radius: 50%;
-  overflow: hidden;
   opacity: 0;
   will-change: transform, opacity;
 }
 
-.orbSurface,
 .orbGlass {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-}
-
-.orbSurface {
-  background:
-    radial-gradient(circle closest-side, transparent 79%, rgb(255 206 205 / 25%) 99%),
-    linear-gradient(180deg, #f32135 0%, #e70822 23%, #d71829 51%, #b75284 78%, #c1b4fa 100%);
-}
-
-.orbGlass {
   opacity: 0;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 48% 49%, #f1707d, transparent 62%);
+  mask-size: 100% 100%;
+  transform: rotate(-90deg);
+  background: radial-gradient(ellipse at 49% 52%, #f1707d, transparent 62%);
 }
 
 .glassImage {
@@ -170,11 +151,10 @@
   height: 100%;
   object-fit: cover;
   filter: blur(17px) saturate(0.98);
+  transform: rotate(90deg);
 }
 
-.orbLogo,
-.orbEyes,
-.orbUnderline {
+.orbLogo {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -186,56 +166,7 @@
   height: 82px;
 }
 
-.orbEyes {
-  width: 143px;
-  height: 113px;
-  transform-origin: center;
-}
-
-.eyeShapes,
-.eyeShapes svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.roundEyes {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.roundEyes::before,
-.roundEyes::after {
-  position: absolute;
-  top: 50%;
-  width: 50px;
-  height: 54px;
-  border-radius: 43% 46% 41% 48%;
-  background: white;
-  content: "";
-}
-
-.roundEyes::before {
-  left: 4px;
-  transform: translateY(-50%) rotate(31deg);
-}
-
-.roundEyes::after {
-  right: 8px;
-  transform: translateY(-56%) rotate(-24deg) scale(0.83);
-}
-
-.orbUnderline {
-  top: 65%;
-  width: 50px;
-  height: 9px;
-  background: white;
-  opacity: 0;
-}
-
 .welcome,
-.identity,
 .setupTitle {
   position: absolute;
   width: max-content;
@@ -252,18 +183,12 @@
   font-size: 68px;
 }
 
-.identity {
-  top: 52.75%;
-  font-size: 97px;
-}
-
 .setupTitle {
   top: 67.55%;
   font-size: 46px;
 }
 
 .welcome span,
-.identity span,
 .setupTitle span {
   display: inline-block;
 }
@@ -340,17 +265,45 @@
   gap: 12px;
 }
 
-.messages h1 {
-  position: relative;
-  margin: 0 0 7px;
+/* место под общий заголовок шагов: сообщения встают под ним */
+.titleSpace {
+  flex: none;
+  height: 47px;
+  margin-bottom: 7px;
+}
+
+/* Общий заголовок шагов: один на все шаги, по вертикали едет трек step-title */
+.stepTitle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--column);
+  height: 47px;
+  translate: -50% 0;
   font-size: 38px;
   font-weight: 700;
   letter-spacing: -0.55px;
   line-height: 47px;
+  will-change: transform;
 }
 
-.messages h1 span {
+.stepTitleText {
   position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre;
+}
+
+.stepTitleText span {
+  display: inline-block;
+}
+
+.stepDash {
+  position: absolute;
+  top: 0;
   left: -46px;
 }
 
@@ -432,37 +385,18 @@
 .digit {
   display: grid;
   height: 111px;
-  place-items: center;
   border-radius: 12px;
   background: var(--field);
-  font-size: 36px;
-  font-weight: 700;
 }
 
-.code[data-pending="true"] .digit {
-  color: #777681;
-}
-
-.code[data-valid="true"] .digit {
+.digitValue {
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
   color: var(--green);
   background: var(--mint);
-}
-
-.caret {
-  display: inline-block;
-  vertical-align: middle;
-  width: 1px;
-  height: 16px;
-  background: currentColor;
-}
-
-.digit .caret {
-  height: 46px;
-}
-
-.stage [hidden],
-.stage [data-hidden="true"] {
-  display: none;
+  font-size: 36px;
+  font-weight: 700;
 }
 
 .smsFooter {
@@ -498,34 +432,15 @@
 .fieldLabel {
   color: #65636b;
   line-height: 21px;
-  transform: translateY(8.5px);
+  transform: scale(0.8667);
   transform-origin: left center;
 }
 
 .fieldValue {
-  opacity: 0;
   min-height: 17px;
   font-size: 14px;
   line-height: 17px;
   letter-spacing: 0.4px;
-}
-
-.field[data-floated="true"] .fieldLabel {
-  transform: translateY(0) scale(0.8667);
-}
-
-.field[data-floated="true"] .fieldValue {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .fieldLabel {
-    transition: transform 160ms ease-in-out;
-  }
-
-  .fieldValue {
-    transition: opacity 160ms ease-in-out;
-  }
 }
 
 .eyeIcon {
@@ -536,14 +451,6 @@
   right: 11px;
   translate: 0 -50%;
   opacity: 0.57;
-}
-
-.panel[data-pending="true"] .field {
-  color: #7d7a85;
-}
-
-.panel[data-pending="true"] .eyeIcon {
-  opacity: 0.18;
 }
 
 .actions {
@@ -565,6 +472,7 @@
 .requirements li {
   padding: 4px 11px;
   border-radius: 9px;
+  color: var(--muted);
   background: rgb(255 255 255 / 73%);
   font-size: 13px;
   line-height: 24px;
@@ -575,30 +483,15 @@
   margin-right: 50%;
 }
 
-.requirements li[data-valid="true"] {
-  color: var(--green);
-  background: var(--mint);
-}
-
 .check {
-  display: none;
+  color: var(--green);
   margin-right: 8px;
   font-weight: 700;
 }
 
-[data-valid="true"] > .check {
-  display: inline;
-}
-
-.submit,
-.choose {
-  border: none;
+.submit {
   background: #1d1d1f;
   color: #fff;
-  font: 400 14px/24px var(--font-ui);
-}
-
-.submit {
   flex: 0 0 60px;
   height: 64px;
   display: grid;
@@ -607,7 +500,8 @@
   border-radius: 14px;
 }
 
-.submitArrow {
+.submitIcon {
+  grid-area: 1 / 1;
   width: 24px;
   height: 24px;
   fill: none;
@@ -615,14 +509,6 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgb(255 255 255 / 22%);
-  border-top-color: rgb(255 255 255 / 88%);
-  border-radius: 50%;
 }
 
 .cards {
@@ -668,25 +554,12 @@
   width: 162px;
 }
 
-.choice,
 .selected {
   position: absolute;
   left: 19px;
   bottom: 20px;
-}
-
-.choose,
-.selected {
   height: 40px;
   border-radius: 9px;
-}
-
-.choose {
-  min-width: 93px;
-  padding: 0 13px;
-}
-
-.selected {
   display: grid;
   place-items: center;
   width: 38px;
@@ -698,8 +571,8 @@
 
 .cursorAnchor {
   position: absolute;
-  left: 65px;
-  bottom: 40px;
+  right: calc((100% - 7px) / 4);
+  top: 50%;
 }
 
 .confetti {

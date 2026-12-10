@@ -48,6 +48,15 @@
   animation: bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
+/* Badge в макете — по центру кадра, по вертикали вровень с кнопками */
+.status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 @keyframes bar-in {
   from {
     opacity: 0;
@@ -70,12 +79,19 @@
   border-radius: 50%;
   transition:
     background-color 150ms ease,
-    transform 150ms ease;
+    transform 150ms ease,
+    opacity 200ms ease;
   touch-action: manipulation;
 }
 
-.button:active {
+.button:active:not(:disabled) {
   transform: scale(0.94);
+}
+
+/* «Далее» ждёт, пока доиграет клик или вход слайда */
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .button:focus-visible {

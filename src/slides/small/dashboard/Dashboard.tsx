@@ -1,5 +1,6 @@
 "use client";
 
+import { demoUser } from "@/lib/demoUser";
 import { EntrepreneurSidebar } from "../home/HomeDashboard";
 import { useEffect, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
@@ -204,12 +205,12 @@ function AccountBar() {
         <Picture name="dashboard/company" className={styles.companyMark} />
         <div>
           <strong>ООО «Город Нагатино»</strong>
-          <small>Набоков И.Д.</small>
+          <small>{demoUser.surnameWithInitials}</small>
         </div>
       </div>
       <span className={styles.accountDivider} data-flip="divider-role" />
       <span className={styles.role} data-flip="role">
-        <Picture name="accountant/avatar-entrepreneur" className={styles.roleAvatar} />
+        <Picture name="accountant/avatar-entrepreneur" className={styles.roleAvatar} alt={demoUser.firstName} />
         Предприниматель
       </span>
       <span className={styles.accountDivider} data-flip="divider-exit" />

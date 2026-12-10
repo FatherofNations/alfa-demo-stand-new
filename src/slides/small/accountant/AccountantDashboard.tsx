@@ -1,10 +1,19 @@
+import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import type { ReactNode } from "react";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
+import { TabPanels } from "./TabPanels";
+import { StartWidgets } from "./tabs/StartWidgets";
+import { TariffsWidgets } from "./tabs/TariffsWidgets";
 import styles from "./AccountantDashboard.module.css";
 
-export const ACCOUNTANT_SCROLL = 230;
+/**
+ * Экран 7 (Figma 84): вкладки «Сводка / С чего начать / Тарифы и подписки» поднимаются к верху
+ * экрана (текст вкладок на y≈167 кадра, как в Figma 84). Отсчёт от верха — на высоком экране снизу больше видно
+ * ленты операций.
+ */
+export const ACCOUNTANT_SCROLL = 386;
 
 const services = [
   ["nav-all", "Все сервисы"],
@@ -34,7 +43,8 @@ const promos = [
   { title: "Кредитная карта", description: "Льготный период 60 дней", art: "accountant/credit-card-banner", tone: styles.creditCard },
 ] satisfies { title: string; description: ReactNode; art: AssetName; tone: string }[];
 
-const tabs = ["Сводка", "С чего начать", "Мультибанк", "Тарифы и подписки"];
+/** «Мультибанк» убран из прототипа */
+export const ACCOUNTANT_TABS = ["Сводка", "С чего начать", "Тарифы и подписки"] as const;
 const riskCriteria = ["Контрагенты", "Налоговые платежи", "Хозяйственные платежи"];
 
 const counterparties = [
@@ -122,13 +132,13 @@ function Topbar({ rolePopover }: { rolePopover: boolean }) {
           <Picture name="accountant/company" className={styles.companyImage} />
           <div>
             <strong>ООО «Умные и свободные»</strong>
-            <span>Высоцкая А.И.</span>
+            <span>{demoUser.surnameWithInitials}</span>
           </div>
         </div>
         <span className={styles.topDivider} />
         <div className={styles.roleSlot}>
           <span className={styles.role} data-role-button="">
-            <Picture name="accountant/avatar-accountant" className={styles.avatar} />
+            <Picture name="accountant/avatar-accountant" className={styles.avatar} alt={demoUser.firstName} />
             Бухгалтер
           </span>
           {rolePopover && <RolePopover />}
@@ -210,11 +220,13 @@ function Today() {
   );
 }
 
-function SummaryTabs() {
+function SummaryTabs({ active }: { active: number }) {
   return (
     <div className={styles.tabsRow}>
       <ul className={styles.tabs}>
-        {tabs.map((tab) => <li key={tab}>{tab}</li>)}
+        {ACCOUNTANT_TABS.map((tab, i) => (
+          <li key={tab} data-tab={tab} aria-current={i === active || undefined}>{tab}</li>
+        ))}
       </ul>
       <div className={styles.tabOptions}>
         <span className={styles.visibility}>
@@ -415,9 +427,12 @@ export function AccountantDashboard({
   scrollY = 0,
   rolePopover = false,
   bar = true,
+  tab = 0,
 }: {
   className?: string;
   scrollY?: number;
+  /** Открытая вкладка: 0 — «Сводка», 1 — «С чего начать», 2 — «Тарифы и подписки» */
+  tab?: number;
   rolePopover?: boolean;
   /** Строка «Альфа-Интеллект» внизу; при приближении её рисуют вне камеры — она не увеличивается */
   bar?: boolean;
@@ -447,13 +462,17 @@ export function AccountantDashboard({
               ))}
             </div>
           </div>
-          <SummaryTabs />
-          <div className={styles.widgets}>
-            <RiskWidget />
-            <TurnoverWidget />
-            <CounterpartiesWidget />
-            <LoansWidget />
-          </div>
+          <SummaryTabs active={tab} />
+          <TabPanels active={tab} className={styles.tabPanels}>
+            <div className={styles.widgets}>
+              <RiskWidget />
+              <TurnoverWidget />
+              <CounterpartiesWidget />
+              <LoansWidget />
+            </div>
+            <StartWidgets />
+            <TariffsWidgets />
+          </TabPanels>
           <OperationsFeed />
         </main>
       </div>

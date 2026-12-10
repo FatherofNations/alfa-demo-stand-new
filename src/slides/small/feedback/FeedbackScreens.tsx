@@ -6,7 +6,7 @@ import type { SlideProps } from "@/scenarios";
 import { Picture } from "@/components/Picture/Picture";
 import { Entrance } from "@/components/motion/Entrance";
 import { reducedMotion } from "@/components/motion/reducedMotion";
-import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
+import { HOME_SALARY, HomeDashboard } from "@/slides/small/home/HomeDashboard";
 import { asset } from "@/lib/basePath";
 import s from "./FeedbackScreens.module.css";
 
@@ -47,13 +47,14 @@ function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   const first = stage === "rate";
   return (
     <div className={s.page} data-stage={stage}>
-      {/* под опросом — главная (после «На Главную»); на первом экране блоки мягко подъезжают */}
+      {/* под опросом — главная (после «На Главную») уже с уведомлением о зарплате: следующий
+          шаг — нажать его прямо отсюда; на первом экране блоки мягко подъезжают */}
       {first ? (
         <Entrance>
-          <HomeDashboard />
+          <HomeDashboard notice={HOME_SALARY} />
         </Entrance>
       ) : (
-        <HomeDashboard />
+        <HomeDashboard notice={HOME_SALARY} />
       )}
       <div className={s.wash} data-in={first || undefined}>
         <Picture name="feedback/wash" className={s.washImg} />
@@ -132,16 +133,12 @@ function StarsStage({ active }: { active: boolean }) {
 
 /**
  * 18: карточка оценки морфится в подсказку «Благодарим за честность» (Figma «Onboarding Tooltip», 374×226).
- * Одна и та же форма у шарика: размер 393×256 → 374×226, стекло → белый фон с тенью;
- * оценка со звёздами растворяется, ответ проявляется на её месте.
+ * Стеклянная карточка меняет размер с 393×256 на 374×226.
+ * Оценка со звёздами растворяется, ответ проявляется на её месте.
  */
 function MorphThanks() {
   return (
     <section className={s.morph} aria-label="Ответ Альфа-Интеллекта">
-      <div className={s.morphGlass} />
-      <div className={s.morphWhite}>
-        <img className={s.thanksGlow} src={asset("/svg/feedback/tooltip-glow.svg")} alt="" draggable={false} />
-      </div>
       <div className={s.morphFrom} aria-hidden>
         <RateContent filled={RATING} />
       </div>

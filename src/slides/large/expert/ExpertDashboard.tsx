@@ -1,3 +1,4 @@
+import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { Fragment } from "react";
 import { Picture } from "@/components/Picture/Picture";
@@ -135,12 +136,12 @@ function Topbar() {
           <div className={styles.companyMarks}><Picture name="ksb-expert/company-marks" className={styles.marksImage} /></div>
           <div>
             Филиалы северо-запад
-            <div className={styles.companyPerson}>Высоцкий В.В.</div>
+            <div className={styles.companyPerson}>{demoUser.surnameWithInitials}</div>
           </div>
         </div>
         <span className={styles.headerDivider} />
         <span className={styles.expert}>
-          <Picture name="ksb-expert/expert-avatar" className={styles.avatar} />
+          <Picture name="ksb-expert/expert-avatar" className={styles.avatar} alt={demoUser.firstName} />
           Финансовый эксперт
         </span>
         <span className={styles.headerDivider} />

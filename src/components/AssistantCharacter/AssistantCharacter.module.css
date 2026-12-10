@@ -1,0 +1,27 @@
+.surface,
+.face,
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.surface {
+  transform: rotate(-90deg);
+}
+
+.face {
+  opacity: 0;
+  isolation: isolate;
+}
+
+.layer {
+  overflow: visible;
+}
+
+/* Preserve the white fill where the two contours overlap during a handoff. */
+.layer[data-logo-morph] {
+  mix-blend-mode: plus-lighter;
+}

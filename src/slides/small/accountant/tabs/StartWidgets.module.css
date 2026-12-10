@@ -1,0 +1,156 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  height: 135px;
+  color: rgb(3 3 6 / 88%);
+  font-family: "SF Pro Text", system-ui, var(--font-ui);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.overview {
+  padding: 10px 14px 12px;
+  border: 2px solid #fff;
+  background: url("../../../../../public/svg/accountant/tabs/start-glow.svg") -193.989px -97.246px / 601.032px 459.645px no-repeat #fff;
+}
+
+.overviewTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.overviewTitle::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("../../../../../public/svg/accountant/tabs/start-chevron.svg") center / contain no-repeat;
+}
+
+.completion {
+  display: grid;
+  gap: 12px;
+  color: rgb(4 4 19 / 55%);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.progress {
+  width: 94px;
+  max-width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(15 25 55 / 10%);
+}
+
+.progress::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 100%;
+  border-radius: inherit;
+  background: #897eff;
+}
+
+.taskTitle {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: pre-line;
+}
+
+.taskMeta,
+.points {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.taskMeta {
+  position: relative;
+  z-index: 1;
+  gap: 12px;
+  color: rgb(4 4 19 / 55%);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.points {
+  gap: 2px;
+  color: rgb(3 3 6 / 88%);
+  font-weight: 700;
+}
+
+.bonus {
+  width: 20px;
+  height: 20px;
+  background: url("../../../../../public/svg/accountant/tabs/task-bonus.svg") center / 16px no-repeat;
+}
+
+.taskArt,
+.overviewArt {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.taskArt {
+  right: -10px;
+  bottom: -10px;
+  width: 65px;
+  height: 65px;
+}
+
+.taskImage {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.taskArt[data-fit="deposit"] .taskImage {
+  left: 3.54%;
+  top: -3.1%;
+  width: 106.19%;
+  height: 106.19%;
+}
+
+.taskArt[data-fit="tariff"] .taskImage {
+  left: 7.24%;
+  top: 6.51%;
+  width: 86.62%;
+  height: 86.14%;
+}
+
+.overviewArt {
+  right: 0;
+  bottom: 0;
+  width: 52px;
+  height: 57px;
+  border-radius: 8.582px;
+}
+
+.overviewImage {
+  position: absolute;
+  left: -5px;
+  top: -13px;
+  width: 92.923px;
+  height: 88px;
+}

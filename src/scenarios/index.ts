@@ -10,7 +10,7 @@ import { FeedLapas, FeedRating } from "@/slides/small/home/HomeScreens";
 import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
-import { SalaryChat, SalaryNotice } from "@/slides/small/assistant/BusinessScreens";
+import { SalaryChat } from "@/slides/small/assistant/BusinessScreens";
 import { FeedbackRate, FeedbackStars, FeedbackThanks } from "@/slides/small/feedback/FeedbackScreens";
 import { KsbOrb, KsbPersona, KsbWelcome } from "@/slides/large/onboarding/Onboarding";
 import { BossScreen, BossScroll, BossZoom } from "@/slides/large/boss/BossScreens";
@@ -54,12 +54,30 @@ export type Slide = {
   enter?: "cut";
   /** Первый показ страницы — со скелетной загрузкой (components/Skeleton) */
   skeleton?: true;
+  /**
+   * Слайд проигрывается сам: когда все его анимации закончились, через `auto` мс плеер сам
+   * жмёт «Далее» (с касанием по `tap`, если он задан). Ведущий до этого «Далее» нажать не может.
+   */
+  auto?: number;
+  /** Плашка под плеером: функционал уже в проде («Сделано») или запланирован («В 2027 году») */
+  status?: SlideStatus;
 };
+
+export type SlideStatus = "done" | "2027";
 
 export type Persona = {
   title: string;
   lines: string[];
   photo: "mmb" | "ksb";
+};
+
+/**
+ * Следующий слайд сам продолжит кликать (auto + tap) — курсор после клика не прячем,
+ * он остаётся на экране и едет к следующей цели.
+ */
+export const keepsCursor = (slides: Slide[], index: number) => {
+  const next = slides[index + 1];
+  return next?.auto !== undefined && !!next.tap;
 };
 
 /** Что подгрузить заранее для слайда */
@@ -90,7 +108,7 @@ const KSB_ONBOARDING = assetsIn("onboarding-ksb");
 const BOSS = assetsIn("ksb-boss");
 const EXPERT = assetsIn("ksb-expert");
 
-type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton">;
+type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton" | "status" | "auto">;
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
@@ -134,8 +152,8 @@ const SMALL: Chapter[] = [
       },
       { component: AccountantScreen, preload: ACCOUNTANT, skeleton: true },
       { component: AccountantScroll, preload: ACCOUNTANT },
-      // розовый круг выбирает «Предприниматель» в «Вид главной» — дальше дашборд предпринимателя
-      { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME], tap: '[data-role="Предприниматель"]' },
+      // курсор жмёт «Бухгалтер», затем «Предприниматель» в «Вид главной» — слайд сам уходит в смену персоны
+      { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME] },
       // смена персоны: аватарка «Предприниматель» раскрывается в ролик, ролик сворачивается в аватар дашборда
       { component: PersonaSwitchVideo, preload: [...HOME, "persona/switch-first"], enter: "cut" },
     ],
@@ -151,23 +169,25 @@ const SMALL: Chapter[] = [
         preload: [...ASSISTANT, ...BENEFITS],
         tap: '[data-benefits="get-rubles"]',
       },
-      { component: RublesForm, preload: BENEFITS, tap: '[data-rubles="submit"]' },
-      { component: RublesDone, preload: BENEFITS, tap: '[data-rubles="all"]' },
+      // после «Получить рубли» обмен проигрывается сам: курсор жмёт «Получить», затем «На Главную»
+      { component: RublesForm, preload: BENEFITS, tap: '[data-rubles="submit"]', auto: 700 },
+      { component: RublesDone, preload: BENEFITS, tap: '[data-rubles="all"]', auto: 1200 },
     ],
   ],
   [
     "Оставить отзыв",
     [
       { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]' },
-      { component: FeedbackStars, preload: FEEDBACK },
+      // звёзды загорелись — примерно через секунду (400 мс тишины + 600) карточка сама морфится в ответ
+      { component: FeedbackStars, preload: FEEDBACK, auto: 600 },
       // карточка сама морфится в ответ — без растворения слайда поверх старой карточки
-      { component: FeedbackThanks, preload: FEEDBACK, enter: "cut" },
+      // под карточкой уже уведомление о зарплате — курсор жмёт его, и сразу открывается разбор ЗП
+      { component: FeedbackThanks, preload: [...FEEDBACK, ...ASSISTANT], enter: "cut", tap: "[data-notice-action]" },
     ],
   ],
   [
     "Предложение о ЗП",
     [
-      { component: SalaryNotice, preload: HOME, tap: "[data-notice-action]" },
       { component: SalaryChat, preload: [...HOME, ...ASSISTANT] },
     ],
   ],
@@ -211,6 +231,20 @@ const LARGE: Chapter[] = [
   ],
 ];
 
+/**
+ * Плашка «Сделано» / «В 2027 году» по подсценариям (Figma 6953:179626, Badge).
+ * ПОКА РАССТАВЛЕНО НАУГАД — точный список даст заказчик. Слайд может переопределить через `status`.
+ */
+const CHAPTER_STATUS: Record<string, SlideStatus> = {
+  "Вход": "done",
+  "Как менять баллы на рубли": "done",
+  "Оставить отзыв": "2027",
+  "Предложение о ЗП": "2027",
+  "Фантех в ленте": "done",
+  "Узнать сколько денег на счетах": "2027",
+  "Увидеть риск по зарплатному счёту": "done",
+};
+
 const build = (prefix: ScenarioId, chapters: Chapter[]): Slide[] => {
   let persona: Persona | undefined;
   return chapters
@@ -221,6 +255,7 @@ const build = (prefix: ScenarioId, chapters: Chapter[]): Slide[] => {
         id: `${prefix}-${String(i + 1).padStart(2, "0")}`,
         chapter,
         alt: `${chapter}, экран ${i + 1}`,
+        status: CHAPTER_STATUS[chapter] ?? "done",
         ...live,
         persona,
       };

@@ -1,3 +1,4 @@
+import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { type CSSProperties } from "react";
 import { Picture } from "@/components/Picture/Picture";
@@ -120,7 +121,7 @@ function Topbar() {
     <header className={s.topbar} data-part="topbar" aria-label="Профиль и сообщения">
       <div className={s.profile}>
         <Picture name="home/company" className={s.company} alt="Компания" />
-        <Picture name="home/profile-avatar" className={s.profileAvatar} />
+        <Picture name="home/profile-avatar" className={s.profileAvatar} alt={demoUser.firstName} />
       </div>
       <div className={s.topbarDivider} />
       <div className={s.inbox}>
@@ -134,7 +135,7 @@ function Topbar() {
 function Greeting({ notice }: { notice: HomeNotice }) {
   return (
     <section className={s.greeting}>
-      <h1><span>—</span>Виктор, дела идут хорошо</h1>
+      <h1><span>—</span>{demoUser.firstName}, дела идут хорошо</h1>
       <div className={s.notice} data-notice="">
         <p>{notice.text}</p>
         <span className={s.noticeAction} data-notice-action="">
@@ -365,7 +366,8 @@ function LapasContent() {
         <h2><Picture name="home/lapas-logo" className={s.lapasLogo} />LAPA’S</h2>
         <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
         <div className={s.lapasCategory} data-lapas="category">
-          <span><Icon name="trophy" size={12} />#2</span>товары для животных
+          <span className={s.lapasCategoryBadge}><Icon name="trophy" size={12} />#2</span>
+          <span>товары для животных</span>
         </div>
       </div>
     </>
@@ -403,7 +405,7 @@ function RatingContent() {
             <Picture name={`home/${logo}`} className={s.ratingLogo} />
             <div>
               <p>{title}</p>
-              {place === 2 && <small>Вы в <span>топ-14%</span> магазинов для животных в Москве</small>}
+              {place === 2 && <small>В <span>топ-14%</span> магазинов для животных в Москве</small>}
             </div>
             <span className={s.score}>{score}</span>
           </li>

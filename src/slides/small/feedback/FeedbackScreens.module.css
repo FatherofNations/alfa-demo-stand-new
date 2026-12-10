@@ -89,14 +89,13 @@
   }
 }
 
-/* ── Карточка оценки (Figma «Уведомление»: 393×256, x 112, y 571) ── */
-.card {
+/* Стекло карточки оценки сохраняется на всём протяжении морфа. */
+.card,
+.morph {
   position: absolute;
   left: 112px;
   bottom: 73px;
   z-index: 2;
-  width: 393px;
-  height: 256px;
   border: 2px solid white;
   border-radius: 24px;
   /* стекло: радиальный градиент белого и размытие подложки */
@@ -108,6 +107,11 @@
   box-shadow: inset 0 4px 64px rgba(255, 255, 255, 0.25);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
+}
+
+.card {
+  width: 393px;
+  height: 256px;
   /* растём из шарика: точка — над ним, у левого нижнего угла */
   transform-origin: 0% 100%;
 }
@@ -259,26 +263,12 @@
   }
 }
 
-/* ── 18: морф «Оценка» → «Благодарим за честность» (Figma «Onboarding Tooltip»: 374×226, x 112, y 601) ──
-   Форма одна: левый нижний угол у шарика на месте, размер и фон плавно перетекают,
-   содержимое растворяется с лёгким размытием и подменяется. */
+/* Морф к ответу: размер меняется вокруг левого нижнего угла. */
 .morph {
   --morph-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  position: absolute;
-  left: 112px;
-  bottom: 73px;
-  z-index: 2;
   width: 374px;
   height: 226px;
   overflow: hidden;
-  border-radius: 24px;
-  box-shadow:
-    0 20px 24px rgba(0, 0, 0, 0.08),
-    0 12px 16px rgba(0, 0, 0, 0.04),
-    0 4px 8px rgba(0, 0, 0, 0.04),
-    0 0 1px rgba(0, 0, 0, 0.04);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   animation: morph-size 0.95s var(--morph-ease) 0.15s both;
 }
 
@@ -286,36 +276,7 @@
   from {
     width: 393px;
     height: 256px;
-    box-shadow:
-      0 20px 24px rgba(0, 0, 0, 0),
-      0 12px 16px rgba(0, 0, 0, 0),
-      0 4px 8px rgba(0, 0, 0, 0),
-      0 0 1px rgba(0, 0, 0, 0);
   }
-}
-
-/* фон карточки оценки — стекло с белой обводкой; уходит, открывая белый */
-.morphGlass,
-.morphWhite {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.morphGlass {
-  z-index: 1;
-  border: 2px solid white;
-  background: radial-gradient(
-    ellipse 460.9px 246.8px at 89.9px 135px,
-    white,
-    rgba(255, 255, 255, 0.4)
-  );
-  box-shadow: inset 0 4px 64px rgba(255, 255, 255, 0.25);
-  animation: fade-out 0.7s ease-in-out 0.15s both;
-}
-
-.morphWhite {
-  background: white;
 }
 
 /* содержимое прибито к левому нижнему углу — пока форма меняется, оно не «едет» */
@@ -365,24 +326,6 @@
   }
 }
 
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-/* сиреневое свечение в правом верхнем углу: круг 410 в слое 610 (поля размытия 100) */
-.thanksGlow {
-  position: absolute;
-  left: 120px;
-  top: -378px;
-  width: 610px;
-  height: 610px;
-  max-width: none;
-  pointer-events: none;
-  animation: fade 1s ease-out 0.4s both;
-}
-
 .thanksTitle {
   position: relative;
   font: 700 22px / 26px var(--font-ui);
@@ -412,8 +355,7 @@
     transition: none !important;
   }
 
-  .morphFrom,
-  .morphGlass {
+  .morphFrom {
     opacity: 0;
   }
 }

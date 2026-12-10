@@ -1,3 +1,4 @@
+import { demoUser } from "@/lib/demoUser";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import styles from "./Onboarding.module.css";
@@ -52,7 +53,7 @@ function OnboardingChrome() {
 
 /**
  * Figma 6953:177256 «Появление текста»: после входа по Face ID проявляется фон,
- * снизу поднимается шарик ассистента, затем — заголовок «— Добро пожаловать, Виктор».
+ * снизу поднимается шарик ассистента, затем — заголовок «— Добро пожаловать, Анна».
  */
 export function MmbHello({ className }: { className?: string }) {
   return (
@@ -62,7 +63,7 @@ export function MmbHello({ className }: { className?: string }) {
       <img className={styles.helloOrb} src={asset("/svg/onboarding/orb.svg")} alt="" draggable={false} />
       <h1 className={styles.helloTitle}>
         <span className={styles.helloDash}>—</span>
-        <span className={styles.helloText}>Добро пожаловать, Виктор</span>
+        <span className={styles.helloText}>Добро пожаловать, {demoUser.firstName}</span>
       </h1>
       <div className={styles.helloSound}>
         <SoundButton />

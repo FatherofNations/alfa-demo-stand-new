@@ -1,0 +1,48 @@
+/*
+ * Размеры в --u плеера (1 px макета 1728×1084), PX заглавными — мимо postcss-pxtorem.
+ * Badge: высота 58, поля 16, радиус 35, текст 15/20 Medium.
+ */
+.root {
+  display: grid;
+  place-items: center;
+}
+
+.badge {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(58 * var(--u, 1PX));
+  padding-inline: calc(16 * var(--u, 1PX));
+  border-radius: calc(35 * var(--u, 1PX));
+  font: 500 calc(15 * var(--u, 1PX)) / calc(20 * var(--u, 1PX)) var(--font-ui);
+  letter-spacing: calc(0.24 * var(--u, 1PX));
+  white-space: nowrap;
+  animation: badge-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.badge[data-status="done"] {
+  background: rgb(13 147 54 / 35%);
+  color: rgb(237 255 242 / 94%);
+  text-shadow: 0 0 calc(9 * var(--u, 1PX)) rgb(0 255 76 / 20%);
+}
+
+.badge[data-status="2027"] {
+  background: rgb(234 131 19 / 35%);
+  color: #fff0e0;
+  text-shadow: 0 0 calc(7 * var(--u, 1PX)) rgb(255 217 0 / 70%);
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    filter: blur(4PX);
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+  }
+}

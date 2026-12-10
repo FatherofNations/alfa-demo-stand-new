@@ -1,5 +1,6 @@
 "use client";
 
+import { demoUser } from "@/lib/demoUser";
 import { useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
@@ -22,7 +23,7 @@ import { ExpertDashboard } from "./ExpertDashboard";
 
 const EXPERT_ACCOUNT = {
   company: "Филиалы северо-запад",
-  name: "Высоцкий В.В.",
+  name: demoUser.surnameWithInitials,
   role: "Финансовый эксперт",
 };
 

@@ -661,7 +661,11 @@
   letter-spacing: 0.2px;
 }
 
-.tabs li:first-child {
+.tabs li {
+  transition: color 0.35s ease;
+}
+
+.tabs li[aria-current] {
   color: var(--ink);
 }
 
@@ -717,6 +721,10 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 24px;
+}
+
+/* ряд виджетов открытой вкладки (TabPanels) — под строкой вкладок */
+.tabPanels {
   margin-top: 24px;
 }
 
