@@ -492,8 +492,7 @@
 }
 
 .level,
-.guarantee,
-.shortcut {
+.guarantee {
   border-radius: 16px;
   background: var(--neutral-100);
 }
@@ -627,41 +626,6 @@
 .peach {
   width: 24px;
   height: 24px;
-}
-
-.shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, 159px);
-  gap: 16px;
-  margin-top: 105px;
-}
-
-.shortcut {
-  position: relative;
-  overflow: hidden;
-  height: 80px;
-  padding: 20px 24px;
-  line-height: 20px;
-  font-weight: 500;
-}
-
-.friend,
-.games {
-  position: absolute;
-  right: -8px;
-  width: 40px;
-  height: 40px;
-  transform-origin: top left;
-}
-
-.friend {
-  top: 12px;
-  transform: translate(-10px, -11.5px) scale(1.61);
-}
-
-.games {
-  top: 16px;
-  transform: translate(-16px, -16px) scale(1.81);
 }
 
 .page {

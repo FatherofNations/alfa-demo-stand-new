@@ -209,16 +209,6 @@ function BenefitsAside() {
         <p>С банковской гарантией можно участвовать в госзакупках</p>
         <Icon name="chevron-right-m" width={24} height={44} />
       </div>
-      <div className={s.shortcuts}>
-        <div className={s.shortcut}>
-          Баллы<br />за друга
-          <Picture name="benefits/friend" className={s.friend} />
-        </div>
-        <div className={s.shortcut}>
-          Игры<br />с призами
-          <Picture name="benefits/games" className={s.games} />
-        </div>
-      </div>
     </aside>
   );
 }
