@@ -28,25 +28,24 @@ export const HOME_FEED_SCROLL = 730;
 
 type FeedVariant = "lapas" | "rating";
 
+/** Меню предпринимателя — единое для всех его экранов (макет 6832:182014) */
 const menu = [
   ["Все сервисы", "services"],
-  ["Альфа-Выгодно", "loyalty"],
-  ["Лента операций", "operations"],
+  ["Альфа-Выгодно", "bonuses"],
   ["Новый платёж", "payment"],
-  ["Накопления", "safe"],
-  ["Ещё", "dots"],
+  ["Лента операций", "feed"],
+  ["Платежи в работе", "progress"],
+  ["Ещё", "chevron"],
 ] as const;
 
-const accountActions = [
-  ["Пополнить", "top-up"],
-  ["Выписка", "file"],
-  ["Все", "arrow-right"],
+const extras = [
+  ["Госзакупки", "procurement"],
+  ["Депозиты", "safebox"],
 ] as const;
 
 const balances = [
-  { icon: "ruble", value: "570 880,95 ₽", description: "2 счёта" },
-  { icon: "percent", value: "5 000 000 ₽", description: "Кредит наличными" },
-  { icon: "points", value: "100 баллов", description: "1 балл = 1 рубль" },
+  { icon: "ruble", value: "570 880,95 ₽", description: "1 счёт" },
+  { icon: "percent", value: "5 000 000 ₽", description: "Бесплатно на тарифе" },
 ] as const;
 
 const tabs = ["Ваш бизнес", "Сводка", "Мои продукты", "Тарифы", "Моя отрасль"];
@@ -69,9 +68,10 @@ function Icon({ name, size = 20, className }: { name: string; size?: number; cla
   return <img src={asset(`/svg/home/${name}.svg`)} alt="" width={size} height={size} draggable={false} className={className} />;
 }
 
-function Sidebar() {
+/** Меню предпринимателя — одно на все его экраны (главная, «Альфа-Выгодно» и т. д.) */
+export function EntrepreneurSidebar({ className }: { className?: string }) {
   return (
-    <aside className={s.sidebar} data-part="sidebar">
+    <aside className={className ? `${s.sidebar} ${className}` : s.sidebar} data-part="sidebar">
       <div className={s.brand} data-flip="brand" role="img" aria-label="Альфа-Бизнес">
         <span className={s.bankMark}><Icon name="bank-mark" size={24} /></span>
         {/* eslint-disable-next-line @next/next/no-img-element -- локальный векторный ассет */}
@@ -80,28 +80,32 @@ function Sidebar() {
       <dl className={s.balances}>
         {balances.map(({ icon, value, description }) => (
           <div className={s.balance} key={icon} data-balance={icon}>
-            <span className={s.sidebarTile}><Icon name={icon} size={icon === "points" ? 24 : 20} /></span>
+            <span className={s.sidebarTile}><Icon name={icon} /></span>
             <div>
               <dt>{value}</dt>
               <dd>{description}</dd>
             </div>
-            {icon === "ruble" && <Picture name="home/bank-cards" className={s.bankCards} />}
-            {icon === "percent" && <span className={s.closeBalance}><Icon name="close" size={12} /></span>}
+            {icon === "ruble" && <Picture name="home/card-stack" className={s.cardStack} />}
+            {icon === "percent" && <span className={s.closeBalance}><Icon name="menu-cross" /></span>}
           </div>
         ))}
       </dl>
-      <ul className={s.accountActions}>
-        {accountActions.map(([label, icon]) => (
-          <li key={icon}><span><Icon name={icon} /></span>{label}</li>
-        ))}
-      </ul>
       <nav className={s.sidebarMenu} aria-label="Разделы банка">
         <ul>
           {menu.map(([label, icon]) => (
-            <li key={icon}>
-              <span className={s.sidebarTile} data-menu-icon={icon}>
-                {icon === "loyalty" ? <Picture name="home/loyalty-heart" /> : <Icon name={icon} />}
-              </span>
+            <li key={icon} data-menu-icon={icon}>
+              <Icon name={`menu-${icon}`} />
+              {label}
+              {icon === "bonuses" && (
+                <span className={s.loyalty}>100<Icon name="menu-bonuses" /></span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <ul className={s.extras}>
+          {extras.map(([label, icon]) => (
+            <li key={icon} data-menu-icon={icon}>
+              <span className={s.dashed}><Icon name={`menu-${icon}`} /></span>
               {label}
             </li>
           ))}
@@ -446,7 +450,7 @@ export function HomeDashboard({
     <div className={className ? `${s.page} ${className}` : s.page} style={{ "--home-scroll": `${scrollY}rem` } as CSSProperties}>
       <div className={s.viewport}>
         <div className={s.glow} aria-hidden="true" />
-        <Sidebar />
+        <EntrepreneurSidebar />
         <Topbar />
         <main className={s.content} data-part="content">
           <nav className={s.tabs} aria-label="Ваш бизнес">

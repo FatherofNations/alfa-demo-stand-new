@@ -1,0 +1,13 @@
+/* фон — первый кадр ролика (градиент), чтобы до старта не мелькал чёрный */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fbe3e6 0%, #f3c7d6 45%, #f59a9a 100%);
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

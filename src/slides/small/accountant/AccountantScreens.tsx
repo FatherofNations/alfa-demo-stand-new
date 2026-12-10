@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import type { SlideProps } from "@/scenarios";
+import { personaVideo } from "@/lib/personaVideo";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
 import { useTapThen } from "@/components/TapCue/tapCue";
@@ -36,11 +38,13 @@ export function AccountantScroll({ active }: SlideProps) {
  * это одновременно, карточки едут под шапкой, которая лишь масштабируется, — вёрстка «плывёт».
  */
 export function AccountantZoom({ active }: SlideProps) {
+  // ролик смены персоны грузим заранее — к нажатию на «Предприниматель» первый кадр уже готов
+  useEffect(() => void personaVideo(), []);
   const top = useLater(active, 150);
   // прокрутка (1.4 с, ease-in-out) к этому моменту почти закончилась
   const on = useLater(active, 1350);
   // камера почти доехала — розовый круг нажимает кнопку роли, и только тогда открывается окно
-  const pressed = useTapThen(useLater(active, 2650), "[data-role-button]");
+  const pressed = useTapThen(useLater(active, 2250), "[data-role-button]");
   return (
     <Scroll>
       <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM} popover={pressed}>

@@ -835,3 +835,9 @@
   color: #fffffff0;
   font-weight: 500;
 }
+
+/* общее меню предпринимателя на страницах-каркасах — на месте прежнего сайдбара */
+.page > .chromeSidebar {
+  inset: 12px auto 12px 12px;
+  height: auto;
+}

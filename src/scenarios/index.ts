@@ -2,8 +2,7 @@ import { createElement, type ComponentType } from "react";
 import type { AssetName } from "@/components/Picture/Picture";
 import manifest from "@/lib/assets-manifest.json";
 import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
-import { MmbHello, MmbPersona } from "@/slides/small/onboarding/Onboarding";
-import { MmbSetupScreen } from "@/slides/small/onboarding/MmbSetupScreen";
+import { IntroVideo } from "@/slides/small/onboarding/IntroVideo";
 import { PersonaSwitchVideo } from "@/slides/small/persona/PersonaSwitchVideo";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
 import { FeedLapas, FeedRating } from "@/slides/small/home/HomeScreens";
@@ -78,7 +77,6 @@ const assetsIn = (...folders: string[]): AssetName[] =>
   );
 
 const LOGIN = assetsIn("login");
-const ONBOARDING = assetsIn("onboarding");
 const ACCOUNTANT = assetsIn("accountant");
 const HOME = assetsIn("home");
 // в шапке ассистента — портрет «Предпринимателя» из папки бухгалтера
@@ -123,9 +121,8 @@ const SMALL: Chapter[] = [
     [
       { ...START[0], persona: PERSONAS.entrepreneur },
       START[1],
-      { component: still(MmbHello), preload: ONBOARDING },
-      { component: still(MmbPersona), preload: ONBOARDING, tap: '[data-persona="accountant"]' },
-      { component: MmbSetupScreen, preload: [...ONBOARDING, ...ACCOUNTANT], persona: PERSONAS.accountant },
+      // временно вместо экранов 3–5 (MmbHello, MmbPersona, MmbSetupScreen): ролик входа
+      { component: IntroVideo, preload: ACCOUNTANT, persona: PERSONAS.accountant },
       { component: AccountantScreen, preload: ACCOUNTANT },
       { component: AccountantScroll, preload: ACCOUNTANT },
       // розовый круг выбирает «Предприниматель» в «Вид главной» — дальше дашборд предпринимателя

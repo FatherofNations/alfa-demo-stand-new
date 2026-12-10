@@ -29,6 +29,7 @@ async function* walk(dir, segments = []) {
 }
 
 function group(url) {
+  if (url.startsWith("/video/onboarding.")) return "intro";
   if (url.startsWith("/video/")) return "video";
   if (/^\/(assets|svg)\/(onboarding-ksb|ksb[-/])/.test(url)) return "large";
   if (/^\/assets\/(welcome|player|final)\//.test(url)) return "shell";
@@ -53,7 +54,7 @@ for await (const entry of walk(out)) {
 files.sort((a, b) => compare(a.url, b.url));
 
 const hash = createHash("sha1");
-const groups = { shell: [], small: [], large: [], video: [] };
+const groups = { shell: [], intro: [], small: [], large: [], video: [] };
 const avif = [];
 const webp = [];
 const bytes = {};

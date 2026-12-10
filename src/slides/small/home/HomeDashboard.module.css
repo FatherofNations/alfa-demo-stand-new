@@ -67,14 +67,15 @@
   width: 308px;
   height: 802px;
   border: 1px solid white;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 52%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 42%);
+  box-shadow: 0 4px 5px rgb(0 0 0 / 2%);
 }
 
 .brand {
   position: absolute;
   top: 19px;
-  left: 23px;
+  left: 19px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -88,7 +89,8 @@
   height: 40px;
   flex: none;
   border-radius: 12px;
-  background: var(--subtle);
+  /* без var(--subtle): меню живёт и вне .page (страницы-каркасы) */
+  background: #2637580f;
 }
 
 .bankMark {
@@ -102,38 +104,43 @@
   height: 16px;
 }
 
+/* Суммы: 570 880,95 ₽ и кредит — как в макете меню предпринимателя */
 .balances {
   position: absolute;
-  top: 83px;
-  left: 23px;
-  right: 23px;
+  top: 87px;
+  left: 19px;
+  right: 19px;
   display: grid;
   gap: 20px;
+  padding-bottom: 4px;
 }
 
 .balance {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   height: 46px;
 }
 
+.balance[data-balance="percent"] {
+  align-items: flex-start;
+}
+
 .balance dt {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 24px;
-  letter-spacing: -0.17px;
+  letter-spacing: -0.13px;
+  color: #030306e0;
 }
 
 .balance dd {
-  margin-top: 2px;
-  color: var(--muted);
-}
-
-.balance[data-balance="points"] dt {
-  color: #8062ff;
-  font-size: 16px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+  color: #0404138c;
 }
 
 .balance > picture,
@@ -142,69 +149,114 @@
   right: 0;
 }
 
-.bankCards {
-  width: 56px;
-  height: 26px;
+/* пачка карт 28×20 по центру аддона 32×32 */
+.balance > .cardStack {
+  right: 2px;
+  width: 28px;
+  height: 20px;
 }
 
 .closeBalance {
+  top: 0;
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 32px;
+  height: 32px;
 }
-
-.page .accountActions {
-  position: absolute;
-  top: 299px;
-  left: 27px;
-  display: grid;
-  grid-template-columns: repeat(3, 84px);
-  text-align: center;
-  font-weight: 500;
-}
-
-.accountActions li {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-.accountActions li span {
-  display: grid;
-  width: 64px;
-  height: 48px;
-  place-items: center;
-  border-radius: 40px;
-  background: #212124;
-}
-
-.accountActions li:nth-child(2) img { filter: brightness(0) invert(1); }
-.accountActions li:last-child span { background: var(--subtle); }
 
 .sidebarMenu {
   position: absolute;
-  inset: 406px 23px auto;
-  padding-top: 32px;
-  border-top: 1px solid #1e2b4414;
+  top: 211px;
+  left: 0;
+  right: 0;
+  padding: 29px 8px 0;
 }
 
-.sidebarMenu ul {
-  display: grid;
-  gap: 21px;
+/* разделитель над меню: 24px от краёв */
+.sidebarMenu::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 23px;
+  right: 23px;
+  height: 1px;
+  background: #1e2b4414;
 }
 
 .sidebarMenu li {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 16px;
+  gap: 22px;
+  height: 48px;
+  padding: 0 16px 0 22px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
+  letter-spacing: 0.07px;
+  color: #030306e0;
+  white-space: nowrap;
 }
 
-.sidebarTile[data-menu-icon="services"] { background: #3193fc1f; }
-.sidebarTile[data-menu-icon="loyalty"] { background: #ef31241f; }
-.sidebarTile picture img { width: 20px; height: 20px; }
+.sidebarMenu li > img,
+.dashed img {
+  flex: none;
+}
+
+.sidebarMenu li:is([data-menu-icon="payment"], [data-menu-icon="feed"], [data-menu-icon="progress"], [data-menu-icon="chevron"]) > img,
+.dashed img {
+  opacity: 0.6;
+}
+
+.loyalty {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 99px;
+  background: #eeedff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.54px;
+}
+
+.sidebarMenu .extras {
+  position: relative;
+  margin-top: 25px;
+}
+
+/* второй разделитель — между «Ещё» и «Госзакупками» */
+.extras::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: #1e2b4414;
+}
+
+.sidebarMenu .extras li {
+  padding: 0 22px;
+}
+
+.dashed {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  position: relative;
+}
+
+.dashed::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background: url("../../../../public/svg/home/menu-dashed.svg") center / 32px 32px no-repeat;
+}
 
 .topbar {
   position: absolute;
@@ -1219,24 +1271,29 @@
   border-radius: 9px;
 }
 
+/* своя строка — белое стекло с голубым свечением снизу справа (Figma 6938:115759) */
 .rating li[data-rating="tsareva"] {
+  overflow: hidden;
   background:
-    radial-gradient(ellipse 49% 80% at 70% 91%, #a1e45d, transparent),
-    radial-gradient(ellipse 52% 85% at 39% 25%, #c4ee96, transparent),
-    #f7faf1;
-  box-shadow: inset 0 0 0 1px #b7e9859c;
+    radial-gradient(ellipse 62% 95% at 74% 118%, rgb(90 149 232 / 0.42), rgb(90 149 232 / 0.12) 55%, transparent 80%),
+    radial-gradient(ellipse 55% 130% at 18% -40%, rgb(90 149 232 / 0.14), transparent 75%),
+    rgb(255 255 255 / 0.6);
+  box-shadow:
+    inset 0 -0.4px 0.75px rgb(0 0 0 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(3px);
 }
 
 .rating li > div { margin-left: 12px; }
 
 .rating small {
   display: block;
-  color: #74a93a;
+  color: rgb(0 0 0 / 0.45);
   font-size: 11.25px;
   line-height: 14px;
 }
 
-.rating small span { color: #55792e; }
+.rating small span { color: inherit; }
 
 .rank {
   display: flex;

@@ -35,7 +35,7 @@ export function BossScroll({ active }: SlideProps) {
 export function BossZoom({ active }: SlideProps) {
   const on = useLater(active, 250);
   // камера почти доехала — розовый круг нажимает кнопку роли, и только тогда открывается окно
-  const pressed = useTapThen(useLater(active, 1550), "[data-role-button]");
+  const pressed = useTapThen(useLater(active, 1150), "[data-role-button]");
   return (
     <Scroll>
       <Zoom on={on} focus={ROLE_FOCUS} scale={ROLE_ZOOM} popover={pressed}>

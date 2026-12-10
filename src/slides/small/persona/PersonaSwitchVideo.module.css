@@ -23,12 +23,18 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0b2a33;
+  /* без своего фона: под раскрытием — дашборд, никакой чёрной заливки */
+  background: transparent;
+  /* ободок аватара профиля (2px #f9f9fa) — растёт у самой цели */
+  box-sizing: border-box;
+  border: 0 solid #f9f9fa;
   will-change: left, top, width, height, border-radius;
 }
 
+.frame,
 .poster,
 .poster img,
+.host,
 .video,
 .avatar {
   position: absolute;
@@ -43,4 +49,9 @@
 .poster img,
 .video {
   object-position: 50% 30%;
+}
+
+/* до первого кадра у <video> прозрачно — под ним постер с тем же кадром */
+.video {
+  background: transparent;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { EntrepreneurSidebar } from "../home/HomeDashboard";
 import { useEffect, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import styles from "./Dashboard.module.css";
@@ -429,7 +430,7 @@ function Operations() {
 export function DashboardChrome({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div className={className ? `${styles.page} ${className}` : styles.page}>
-      <Sidebar />
+      <EntrepreneurSidebar className={styles.chromeSidebar} />
       <AccountBar />
       {children}
     </div>

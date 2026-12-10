@@ -114,40 +114,61 @@ const visible = (el: HTMLElement) => {
  */
 const TAP_STYLE: "cursor" | "ring" = "cursor";
 
-/** Курсор: стрелка + плашка с именем, остриё стрелки — в точке касания */
+/**
+ * Курсор «Альфа-Интеллекта» (Figma 7081:128955): пилюля с искрой и именем + стрелка-«дротик».
+ * Стрелка всегда под углом к пилюле: справа снизу от неё (остриё вниз-вправо, как в макете)
+ * или справа сверху (у верхнего края — остриё вверх-вправо). Остриё — в точке касания.
+ */
 const CURSOR_NAME = "Альфа-Интеллект";
-const CURSOR_GRADIENT = "linear-gradient(135deg, #FF2D5B 0%, #FF26F1 55%, #FF203A 100%)";
-const CURSOR_SVG = `<svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M2.2 1.6 19.4 9.4c.9.4.8 1.7-.2 2l-6.9 2.1c-.4.1-.7.4-.8.8L9.6 21.1c-.3 1-1.6 1.1-2 .2L.6 3.6C.2 2.7 1.3 1.2 2.2 1.6Z" fill="url(#tap-cursor-g)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
-<defs><linearGradient id="tap-cursor-g" x1="1" y1="1" x2="18" y2="20" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FF2D5B"/><stop offset="0.55" stop-color="#FF26F1"/><stop offset="1" stop-color="#FF203A"/>
-</linearGradient></defs></svg>`;
+const CURSOR_GRADIENT = "linear-gradient(90deg, #F03637 0%, #E850A9 100%)";
+const CURSOR_SPARK = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.57 12.59C17.26 12.6 16.26 13.05 15.96 13.17C13.16 14.22 11.57 16.67 10.37 19.3C9.99 20.14 9.64 21.04 9.21 21.85C9.08 22.08 8.46 22.05 8.33 21.73C8.17 21.34 8.22 20.82 8.21 20.38C8.12 18.22 8.08 15.38 6.25 13.91L6.22 13.89C4.8 12.54 2.01 12.17 0.24 11.5C-0.05 11.38 -0.07 10.8 0.15 10.6C0.39 10.38 1.04 10.34 1.36 10.22C4.74 9.39 8.03 8.66 10.07 5.48C10.35 5.04 10.92 4.17 11.09 3.7C11.66 2.85 12.06 1.5 12.53 0.58C12.64 0.37 12.76 0.04 13.04 0.01C13.87 -0.08 13.76 0.71 13.78 1.28C13.79 1.83 13.79 2.42 13.85 2.95C13.79 3.82 14.19 5.59 14.5 6.37C15.43 8.76 18.23 9.46 20.42 10.07C20.94 10.22 22.33 10.39 21.93 11.22C21.89 11.31 21.81 11.42 21.73 11.45C20.4 11.92 18.9 12.09 17.57 12.59Z" fill="#fff"/>
+</svg>`;
+/** Дротик со скруглёнными углами, как в макете: остриё (TIP) смотрит вправо, в SVG с полем 2 под обводку */
+const DART_TIP = { x: 35.63, y: 20.24 };
+const CURSOR_DART = `<svg width="38" height="39" viewBox="-2 -2 38 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5.71 3.10 L27.92 15.14 Q33.63 18.24 27.76 21.03 L5.87 31.41 Q0.00 34.20 1.87 27.97 L4.56 19.02 Q5.13 17.10 4.56 15.18 L1.87 6.23 Q0.00 0.00 5.71 3.10Z" fill="url(#tap-dart-g)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+<defs><linearGradient id="tap-dart-g" x1="0" y1="0" x2="0" y2="34" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F0567F"/><stop offset="1" stop-color="#E8406A"/></linearGradient></defs></svg>`;
+/** Наклон дротика к горизонтали, как в макете */
+const DART_ANGLE = 30.85;
+/** Пилюля относительно острия (макет): правый край на 37 левее, низ на 9 выше */
+const PILL = { w: 224, h: 58, dx: 37, dy: 9 };
+/** Поле от края страницы, rem */
+const EDGE = 12;
 
 /**
- * Тайминги курсора, мс: сразу проявляется и подлетает → замирает над целью → нажимает → держит → отпускает →
- * задерживается → гаснет. Листаем в самой нажатой точке, как и с кругом.
+ * Тайминги курсора, мс: проявляется и подлетает сбоку → замирает над целью → нажимает → держит →
+ * отпускает → задерживается → гаснет. Листаем в самой нажатой точке.
  */
-const C_MOVE = 720;
-const C_SETTLE = 160;
+const C_MOVE = 1150;
+const C_SETTLE = 180;
 const C_PRESS = 120;
 const C_HOLD = 80;
 const C_RELEASE = 320;
 const C_LINGER = 260;
-const C_FADE = 260;
+const C_FADE = 280;
 const C_NAVIGATE = C_MOVE + C_SETTLE + C_PRESS;
-/** откуда подлетает курсор — смещение от точки касания, px страницы */
-const C_TRAVEL = 120;
-/** подлёт: быстро трогается и заметно тормозит к концу, как живая рука */
-const EASE_GLIDE = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** Подлёт сбоку: в основном по горизонтали, с лёгким наклоном по ходу стрелки, rem */
+const C_TRAVEL_X = 340;
+const C_TRAVEL_Y = 60;
+/**
+ * Подлёт в духе iOS: трогается бодро и долго, плавно дотормаживает — затухающая
+ * экспонента (как decelerationRate у UIScrollView), без перелёта.
+ */
+const EASE_GLIDE = `linear(${Array.from({ length: 41 }, (_, i) => {
+  const t = i / 40;
+  return ((1 - Math.exp(-4.6 * t)) / (1 - Math.exp(-4.6))).toFixed(4);
+}).join(", ")})`;
 
 /**
- * Где стоит плашка с именем относительно острия, rem: угол плашки, ближний к острию,
- * в точке (x, y); left/up — плашка растёт влево/вверх от этой точки
+ * Как стоит курсор: down — пилюля сверху-слева, остриё вниз-вправо (основной вид);
+ * иначе пилюля снизу-слева, остриё вверх-вправо. mirror — у самого левого края пилюля справа.
  */
-type LabelPlace = { x: number; y: number; left: boolean; up: boolean };
+type CursorPose = { down: boolean; mirror: boolean };
 
 /** Узел курсора: внешний — в точке касания (следит за элементом), внутренний — анимируется */
-function cursorElement(place: LabelPlace) {
+function cursorElement({ down, mirror }: CursorPose) {
   const root = document.createElement("div");
   root.setAttribute("aria-hidden", "true");
   Object.assign(root.style, {
@@ -160,7 +181,7 @@ function cursorElement(place: LabelPlace) {
     pointerEvents: "none",
   } satisfies Partial<CSSStyleDeclaration>);
 
-  // всплеск от клика — под стрелкой, по центру острия
+  // всплеск от клика — под остриём
   const ripple = document.createElement("div");
   Object.assign(ripple.style, {
     position: "absolute",
@@ -182,44 +203,53 @@ function cursorElement(place: LabelPlace) {
     transformOrigin: "0 0",
     willChange: "transform, opacity",
     opacity: "0",
-    filter: "drop-shadow(0 2rem 6rem rgba(0, 0, 0, 0.22))",
+    filter: "drop-shadow(0 6rem 14rem rgba(232, 64, 106, 0.28)) drop-shadow(0 2rem 4rem rgba(0, 0, 0, 0.12))",
   } satisfies Partial<CSSStyleDeclaration>);
 
+  // дротик: остриё в (0, 0), повёрнут вокруг острия; зеркальный — отражён по горизонтали
   const arrow = document.createElement("div");
-  arrow.innerHTML = CURSOR_SVG;
+  arrow.innerHTML = CURSOR_DART;
+  const angle = down ? DART_ANGLE : -DART_ANGLE;
   Object.assign(arrow.style, {
     position: "absolute",
-    // остриё стрелки в SVG — примерно (1, 1)
-    left: "-1.5rem",
-    top: "-1.5rem",
-    width: "22rem",
-    height: "24rem",
-    // поворачиваем вокруг острия
-    transformOrigin: "1.5rem 1.5rem",
+    left: `${-DART_TIP.x}rem`,
+    top: `${-DART_TIP.y}rem`,
+    width: "38rem",
+    height: "39rem",
+    transformOrigin: `${DART_TIP.x}rem ${DART_TIP.y}rem`,
+    transform: mirror ? `scaleX(-1) rotate(${angle}deg)` : `rotate(${angle}deg)`,
   } satisfies Partial<CSSStyleDeclaration>);
   const svg = arrow.firstElementChild as SVGElement;
   svg.style.width = svg.style.height = "100%";
   svg.style.display = "block";
 
   const label = document.createElement("div");
-  label.textContent = CURSOR_NAME;
+  label.innerHTML = CURSOR_SPARK;
+  label.append(document.createTextNode(CURSOR_NAME));
   Object.assign(label.style, {
     position: "absolute",
-    ...(place.up ? { bottom: `${-place.y}rem` } : { top: `${place.y}rem` }),
-    ...(place.left ? { right: `${-place.x}rem` } : { left: `${place.x}rem` }),
-    padding: "5rem 12rem 6rem",
-    borderRadius: "999rem",
+    ...(down ? { bottom: `${PILL.dy}rem` } : { top: `${PILL.dy}rem` }),
+    ...(mirror ? { left: `${PILL.dx}rem` } : { right: `${PILL.dx}rem` }),
+    display: "flex",
+    alignItems: "center",
+    gap: "10rem",
+    boxSizing: "border-box",
+    height: `${PILL.h}rem`,
+    padding: "0 27rem",
+    borderRadius: "70rem",
     background: CURSOR_GRADIENT,
-    border: "1.5rem solid #fff",
+    boxShadow: "inset 0 4rem 10rem rgba(255, 255, 255, 0.65), inset 0 -5rem 4rem rgba(223, 254, 85, 0.25)",
     color: "#fff",
-    font: "500 14rem/18rem var(--font-ui)",
-    letterSpacing: "0.1rem",
+    font: "500 16rem/24rem var(--font-ui)",
+    letterSpacing: "-0.24rem",
     whiteSpace: "nowrap",
   } satisfies Partial<CSSStyleDeclaration>);
+  const spark = label.firstElementChild as SVGElement;
+  Object.assign(spark.style, { width: "22rem", height: "22rem", flex: "none", display: "block" });
 
-  body.append(arrow, label);
+  body.append(label, arrow);
   root.append(ripple, body);
-  return { root, body, ripple, arrow };
+  return { root, body, ripple };
 }
 
 /** Проиграть касание по элементам; промис — когда пора листать */
@@ -317,35 +347,20 @@ type TapVisual = {
   total: number;
 };
 
-/** Курсор «Альфа-Интеллекта»: подлетает к элементу, кликает и пропадает */
+/** Курсор «Альфа-Интеллекта»: подлетает сбоку к элементу, кликает и пропадает */
 function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual {
   // точка касания — в CSS px страницы, а размеры курсора — в rem (дизайн-px макета)
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
   x /= rem;
   y /= rem;
-  const w = page.offsetWidth / rem || 1600;
-  const h = page.offsetHeight / rem || 900;
-  // подлетаем со стороны центра страницы — курсор не выезжает из-за края
-  const vx = w / 2 - x;
-  const vy = h / 2 - y;
-  const len = Math.hypot(vx, vy);
-  const [dx, dy] = len < 40 ? [0.6, 0.8] : [vx / len, vy / len];
-  const fromX = dx * C_TRAVEL;
-  const fromY = dy * C_TRAVEL;
-  // Когда тянемся вниз (кнопка у нижнего края — подлёт сверху), стрелка разворачивается
-  // остриём по ходу движения; в покое остриё смотрит вверх-влево (−135°), и при подлёте
-  // снизу курсор остаётся привычным, как в Figma.
-  const turned = fromY < 0;
-  const tip = turned ? Math.atan2(-fromY, -fromX) : (-3 * Math.PI) / 4;
-  // Плашка всегда у основания стрелки — с противоположной от острия стороны.
-  const bx = -Math.cos(tip);
-  const by = -Math.sin(tip);
-  const place: LabelPlace = { x: bx * 20, y: by * 28, left: bx < 0, up: by < 0 };
-  // Неповёрнутый курсор у правого края / у нижнего (панель ассистента) — плашку внутрь страницы
-  if (!turned && x > w - 220) place.left = true;
-  if (!turned && y > h - 90) Object.assign(place, { up: true, y: -8 });
-  const { root, body, ripple, arrow } = cursorElement(place);
-  if (turned) arrow.style.transform = `rotate(${(tip * 180) / Math.PI + 135}deg)`;
+  // Пилюля всегда по диагонали от острия: сверху-слева, у верхнего края — снизу-слева;
+  // если слева не помещается (цель у самого края) — зеркально, справа.
+  const down = y - PILL.dy - PILL.h >= EDGE;
+  const mirror = x - PILL.dx - PILL.w < EDGE;
+  const { root, body, ripple } = cursorElement({ down, mirror });
+  // Подлетаем сбоку — со стороны пилюли (она едет следом), с лёгким наклоном по ходу стрелки
+  const fromX = mirror ? C_TRAVEL_X : -C_TRAVEL_X;
+  const fromY = down ? -C_TRAVEL_Y : C_TRAVEL_Y;
 
   const pressAt = C_MOVE + C_SETTLE;
   const released = pressAt + C_PRESS + C_HOLD + C_RELEASE;
@@ -356,14 +371,14 @@ function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual {
   body.animate(
     [
       { offset: 0, opacity: 0, transform: pos(fromX, fromY), easing: EASE_GLIDE },
-      { offset: at(C_MOVE * 0.18), opacity: 1 },
+      { offset: at(C_MOVE * 0.16), opacity: 1 },
       { offset: at(C_MOVE), opacity: 1, transform: pos(0, 0) },
       { offset: at(pressAt), opacity: 1, transform: pos(0, 0), easing: EASE_PRESS },
-      { offset: at(pressAt + C_PRESS), opacity: 1, transform: pos(0, 0, 0.86) },
-      { offset: at(pressAt + C_PRESS + C_HOLD), opacity: 1, transform: pos(0, 0, 0.86), easing: SPRING },
+      { offset: at(pressAt + C_PRESS), opacity: 1, transform: pos(0, 0, 0.9) },
+      { offset: at(pressAt + C_PRESS + C_HOLD), opacity: 1, transform: pos(0, 0, 0.9), easing: SPRING },
       { offset: at(released), opacity: 1, transform: pos(0, 0) },
       { offset: at(released + C_LINGER), opacity: 1, transform: pos(0, 0), easing: "ease-in" },
-      { offset: 1, opacity: 0, transform: pos(fromX * 0.25, fromY * 0.25) },
+      { offset: 1, opacity: 0, transform: pos(fromX * 0.15, fromY * 0.15) },
     ],
     { duration: total, fill: "forwards" },
   );

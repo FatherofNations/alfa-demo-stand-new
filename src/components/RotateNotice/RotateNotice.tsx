@@ -15,8 +15,11 @@ export function RotateNotice() {
           <rect x="24" y="10" width="16" height="4" rx="2" fill="currentColor" />
         </svg>
         <svg className={s.arrow} viewBox="0 0 48 48" fill="none">
-          <path d="M8 22a16 16 0 0 1 28-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <path d="M37 3v10H27" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          {/* отражена по горизонтали: телефон поворачивается против часовой (rotate -90°) */}
+          <g transform="matrix(-1 0 0 1 48 0)">
+            <path d="M8 22a16 16 0 0 1 28-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            <path d="M37 3v10H27" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
         </svg>
       </div>
       <p className={s.title}>Поверните устройство</p>

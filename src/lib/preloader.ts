@@ -2,10 +2,14 @@ import manifest from "./assets-manifest.json";
 import { assetUrl, getAssetFormat, type AssetFormat, type AssetName } from "./assetFormat";
 import { scenarios, slideAssets } from "@/scenarios";
 import { asset, BASE_PATH } from "@/lib/basePath";
+import { INTRO_MP4, INTRO_WEBM, introVideoPath } from "@/lib/introVideo";
 
-/** Группы precache-манифеста по порядку загрузки; video — ролик LAPA'S в ленте ММБ (~0,7 МБ) */
-type Group = "shell" | "small" | "video" | "large";
-const PRELOAD_GROUPS: Group[] = ["shell", "small", "video", "large"];
+/**
+ * Группы precache-манифеста по порядку загрузки: intro — ролик входа ММБ (нужен сразу после Face ID,
+ * поэтому первым после оболочки), video — остальные ролики.
+ */
+type Group = "shell" | "intro" | "small" | "video" | "large";
+const PRELOAD_GROUPS: Group[] = ["shell", "intro", "small", "video", "large"];
 const RETRY_MS = [500, 1500, 4000];
 const CONCURRENCY = 4;
 
@@ -34,6 +38,7 @@ function fallbackUrls(format: AssetFormat) {
   const selected = (names: AssetName[]) => names.map((name) => assetUrl(name, format));
   return [
     ...selected(shell),
+    asset(introVideoPath()),
     ...selected(scenarios.small.slides.flatMap(slideAssets)),
     ...selected(scenarios.large.slides.flatMap(slideAssets)),
   ];
@@ -55,7 +60,9 @@ function loadManifest() {
         avif: prefix(raw.avif),
         webp: prefix(raw.webp),
       };
-      const urls = PRELOAD_GROUPS.flatMap((group) => data.groups[group]);
+      // из двух вариантов ролика входа качаем только тот, что будет играть
+      const skipIntro = asset(introVideoPath() === INTRO_WEBM ? INTRO_MP4 : INTRO_WEBM);
+      const urls = PRELOAD_GROUPS.flatMap((group) => data.groups[group] ?? []).filter((url) => url !== skipIntro);
       svgUrls = urls.filter((url) => url.startsWith(asset("/svg/")));
       const excluded = new Set((await getAssetFormat()) === "avif" ? data.webp : data.avif);
       return urls.filter((url) => !excluded.has(url));

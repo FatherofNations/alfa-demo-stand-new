@@ -79,7 +79,18 @@ function CardFace({ card, viewed }: { card: CardSpec; viewed: boolean }) {
         <Picture name={card.desktop.person} className={styles.person} priority />
       </div>
       <span className={styles.label}>{card.title}</span>
-      {viewed ? <span className={styles.badge}>Просмотрено</span> : null}
+      {viewed ? (
+        // сценарий уже досмотрен — стеклянная кнопка с галочкой в правом верхнем углу (Figma 7081:128971)
+        <span className={styles.badge} role="img" aria-label="Просмотрено">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+            <path
+              d="M20.71 7.21 10 17.92 3.79 11.71l1.42-1.42L10 15.09l9.29-9.29 1.42 1.41Z"
+              fill="#fff"
+              fillOpacity="0.94"
+            />
+          </svg>
+        </span>
+      ) : null}
     </>
   );
 }

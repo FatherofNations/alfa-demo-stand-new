@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SlideProps } from "@/scenarios";
-import { asset } from "@/lib/basePath";
+import { personaVideo } from "@/lib/personaVideo";
 import { Picture } from "@/components/Picture/Picture";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
@@ -10,18 +10,43 @@ import styles from "./PersonaSwitchVideo.module.css";
 
 /** Раскрытие из аватарки и сворачивание в аватар, мс */
 const EXPAND_MS = 950;
-const COLLAPSE_MS = 900;
+/** Сворачивание: сжатие в кружок по центру + полёт в аватар */
+const COLLAPSE_MS = 950;
+/** Доля сворачивания: к этому моменту ролик сжат в кружок */
+const SHRINK_END = 0.42;
+/** Доля сворачивания, с которой центр уже едет к аватару (сжатие ещё идёт) */
+const FLY_START = 0.14;
+/** Кружок по центру экрана, дизайн-px */
+const ORB = 200;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Сжатие в кружок: мягко трогается и быстро доходит (ease-in-out) */
+const shrinkAt = (t: number) => {
+  const x = clamp01(t / SHRINK_END);
+  return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+};
+/** Полёт в духе iOS: быстро срывается и долго дотормаживает у цели, без перелёта */
+const landAt = (t: number) => {
+  const x = clamp01(t);
+  return (1 - Math.exp(-5 * x)) / (1 - Math.exp(-5));
+};
 /** Пауза на дашборде после сворачивания — и плеер идёт дальше */
 const AFTER_MS = 350;
 /** Запас сверх длины ролика: если видео не стартовало или застряло — всё равно сворачиваемся */
 const SAFETY_MS = 13000;
 /** Пружина iOS без перелёта */
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+/**
+ * Кадр в аватаре — лицо крупно, как в макете (кроп 0.351/0.052, сторона 0.281 кадра 16:9).
+ * В квадрате с object-fit: cover и object-position 50% 30% виден кусок x 420…1500, y 0…1080
+ * (кадр 1920×1080) — лицо в нём в точке (48.5%, 30.2%), нужный кроп вдвое меньше.
+ */
+const FACE = { origin: "48.5% 30.2%" }; // + translate(1.5%, 19.8%) scale(2) в конце сжатия
 
 /** Откуда раскрываемся: аватарка «Предприниматель» в «Вид главной» на уходящем слайде */
 const FROM = '[data-role="Предприниматель"] [class*="rolePortrait"]';
 /** Куда сворачиваемся: аватар профиля в правом верхнем углу дашборда */
-const TO = '[data-part="topbar"] picture:last-child';
+const TO = '[data-part="topbar"] picture:last-child img';
 
 type Box = { left: number; top: number; width: number; height: number; borderRadius: string };
 
@@ -51,7 +76,8 @@ const px = (b: Box) => ({
 export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const avatar = useRef<HTMLDivElement>(null);
   /** Дашборд под роликом показываем, когда ролик закрыл весь экран */
   const [home, setHome] = useState(false);
@@ -60,16 +86,29 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
     done.current = onDone;
   });
 
-  useEffect(() => {
+  // до первой отрисовки: иначе на кадр мелькнул бы раскрытый на весь экран ролик
+  useLayoutEffect(() => {
     const el = root.current;
     const b = box.current;
-    const v = video.current;
+    const v = personaVideo();
     const face = avatar.current;
-    if (!active || !el || !b || !v || !face) return;
+    const slot = host.current;
+    if (!active || !el || !b || !v || !face || !slot) return;
+    // тот же <video>, что грузился на экране бухгалтера: первый кадр уже декодирован
+    v.className = styles.video;
+    slot.append(v);
     const page = el.closest<HTMLElement>("[data-page-frame]");
     if (!page) return;
     const quick = reducedMotion();
-    const full: Box = { left: 0, top: 0, width: page.offsetWidth, height: page.offsetHeight, borderRadius: "0px" };
+    // с запасом в 2px за края: при дробном масштабе страницы иначе остаётся светлая полоска
+    const BLEED = 2;
+    const full: Box = {
+      left: -BLEED,
+      top: -BLEED,
+      width: page.offsetWidth + BLEED * 2,
+      height: page.offsetHeight + BLEED * 2,
+      borderRadius: "0px",
+    };
     const timers: number[] = [];
     const anims: Animation[] = [];
     let stopped = false;
@@ -84,8 +123,9 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
       start.borderRadius = `${start.width * 0.3}px`; // ≈ суперэллипс аватарки
       anims.push(b.animate([px(start), px(full)], { duration: EXPAND_MS, easing: EASE, fill: "both" }));
       anims.push(b.animate([{ borderRadius: start.borderRadius }, { borderRadius: "56px", offset: 0.65 }, { borderRadius: "0px" }], { duration: EXPAND_MS, easing: EASE, fill: "both" }));
-      // портрет предпринимателя растворяется в первом кадре ролика
-      anims.push(face.animate([{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: EXPAND_MS * 0.7, easing: "ease-out", fill: "both" }));
+      // в прямоугольничке выбранной персоны сразу кадр ролика: портрет уходит за долю секунды,
+      // а ролик уже играет, пока экран раскрывается
+      anims.push(face.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "both" }));
     } else {
       Object.assign(b.style, px(full));
       face.style.opacity = "0";
@@ -104,11 +144,40 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
       }
       const end = boxOf(to, page, "0px");
       end.borderRadius = `${end.width / 2}px`;
-      anims.push(b.animate([px(full), px(end)], { duration: COLLAPSE_MS, easing: EASE, fill: "both" }));
-      // скругление растёт сразу, а не к самому концу: карточка, а не эллипс
-      anims.push(b.animate([{ borderRadius: "0px" }, { borderRadius: "56px", offset: 0.35 }, { borderRadius: end.borderRadius }], { duration: COLLAPSE_MS, easing: EASE, fill: "both" }));
-      // в самом конце кадр растворяется в настоящем аватаре
-      anims.push(b.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: COLLAPSE_MS, fill: "both" }));
+      // Ролик сжимается в кружок к центру экрана и, не дожидаясь конца сжатия, уже летит
+      // в аватар профиля: размер и положение центра идут по своим кривым, кадры считаем сами.
+      const N = 48;
+      const cx0 = full.left + full.width / 2;
+      const cy0 = full.top + full.height / 2;
+      const cx1 = end.left + end.width / 2;
+      const cy1 = end.top + end.height / 2;
+      const keys: Keyframe[] = [];
+      const zoomKeys: Keyframe[] = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        // размер: до кружка — за SHRINK, дальше — к аватару с дотормаживанием
+        const sh = shrinkAt(t);
+        const fl = landAt((t - SHRINK_END) / (1 - SHRINK_END));
+        const w = lerp(lerp(full.width, ORB, sh), end.width, fl);
+        const h = lerp(lerp(full.height, ORB, sh), end.height, fl);
+        const r = lerp(lerp(0, ORB / 2, sh), end.width / 2, fl);
+        // центр: трогается чуть позже начала сжатия и плавно садится в аватар
+        const mv = landAt((t - FLY_START) / (1 - FLY_START));
+        const cx = lerp(cx0, cx1, mv);
+        const cy = lerp(cy0, cy1, mv);
+        keys.push({ ...px({ left: cx - w / 2, top: cy - h / 2, width: w, height: h, borderRadius: `${r}px` }), offset: t });
+        zoomKeys.push({ transform: `translate(${1.5 * sh}%, ${19.8 * sh}%) scale(${1 + sh})`, offset: t });
+      }
+      anims.push(b.animate(keys, { duration: COLLAPSE_MS, fill: "both" }));
+      // пока сжимается, кадр наезжает на лицо — в кружке тот же кроп, что и у картинки профиля
+      const f = frame.current;
+      if (f) {
+        f.style.transformOrigin = FACE.origin;
+        anims.push(f.animate(zoomKeys, { duration: COLLAPSE_MS, fill: "both" }));
+      }
+      // у самой цели появляется светлый ободок, как у аватара профиля; последний кадр остаётся —
+      // аватар профиля нарезан из него же, поэтому подмены картинки нет
+      anims.push(b.animate([{ borderWidth: "0px" }, { borderWidth: "0px", offset: 0.8 }, { borderWidth: "2px" }], { duration: COLLAPSE_MS, easing: "ease-out", fill: "both" }));
       timers.push(window.setTimeout(() => done.current(), COLLAPSE_MS + AFTER_MS));
     };
     v.addEventListener("ended", collapse);
@@ -118,6 +187,7 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
       stopped = true;
       v.removeEventListener("ended", collapse);
       v.pause();
+      v.remove();
       timers.forEach((t) => window.clearTimeout(t));
       anims.forEach((a) => a.cancel());
     };
@@ -129,17 +199,10 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
         <HomeDashboard />
       </div>
       <div ref={box} className={styles.box}>
-        <Picture name="persona/switch-first" className={styles.poster} priority />
-        <video
-          ref={video}
-          className={styles.video}
-          src={asset("/video/persona-switch.mp4")}
-          muted
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          aria-label="Смена персоны: бухгалтер — предприниматель"
-        />
+        <div ref={frame} className={styles.frame}>
+          <Picture name="persona/switch-first" className={styles.poster} priority />
+          <div ref={host} className={styles.host} />
+        </div>
         <div ref={avatar} className={styles.avatar}>
           <Picture name="accountant/avatar-entrepreneur" className={styles.poster} />
         </div>

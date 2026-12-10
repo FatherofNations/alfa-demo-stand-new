@@ -12,12 +12,12 @@
   "accountant/avatar-accountant": {
     "width": 96,
     "height": 96,
-    "alpha": true
+    "alpha": false
   },
   "accountant/avatar-entrepreneur": {
     "width": 96,
     "height": 96,
-    "alpha": true
+    "alpha": false
   },
   "accountant/avatar": {
     "width": 24,
@@ -299,6 +299,11 @@
     "height": 120,
     "alpha": true
   },
+  "home/card-stack": {
+    "width": 28,
+    "height": 20,
+    "alpha": true
+  },
   "home/company-operation": {
     "width": 52,
     "height": 52,
@@ -340,9 +345,9 @@
     "alpha": true
   },
   "home/profile-avatar": {
-    "width": 20,
-    "height": 20,
-    "alpha": true
+    "width": 40,
+    "height": 40,
+    "alpha": false
   },
   "home/rating-gravity": {
     "width": 36,
