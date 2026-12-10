@@ -8,7 +8,8 @@ import {
   cursorElement,
   cursorMemory,
   dropKeptCursor,
-  morphPose,
+  pillWidth,
+  swapPose,
   poseToward,
   rememberCursor,
   visible,
@@ -148,9 +149,18 @@ export function playTapChain(
       }
       const flight = i === 0 ? CURSOR.flight : CURSOR.chain.flight;
       const timing: KeyframeAnimationOptions = { duration: flight, delay, fill: "both" };
+      // сменилось направление — пилюля остаётся на месте, стрелка перетекает на другой её угол
+      const shift = origin
+        ? swapPose(parts, origin.pose, target, delay, flight * CURSOR.pose.turn, pillWidth(parts.label))
+        : { x: 0, y: 0 };
       const path = origin
         ? parts.travel.animate(
-            arcFrames(origin.x - p.x, origin.y - p.y, { x: (W / 2) * rem - p.x, y: (H / 2) * rem - p.y }, "px"),
+            arcFrames(
+              origin.x - p.x + shift.x * rem,
+              origin.y - p.y + shift.y * rem,
+              { x: (W / 2) * rem - p.x, y: (H / 2) * rem - p.y },
+              "px",
+            ),
             timing,
           )
         : parts.travel.animate(
@@ -160,8 +170,6 @@ export function playTapChain(
             ],
             { ...timing, easing: FLIGHT_EASE },
           );
-      // стрелка разворачивается к цели с самого начала переезда
-      if (origin) morphPose(parts, origin.pose, target, delay, flight * CURSOR.pose.turn);
       pose = target;
       place(p);
       at = p;

@@ -251,7 +251,7 @@
 .morph {
   --morph-ease: cubic-bezier(0.32, 0.72, 0, 1);
   width: 374px;
-  height: 226px;
+  height: 178px;
   overflow: hidden;
   animation: morph-size 0.95s var(--morph-ease) 0.15s both;
 }
@@ -287,7 +287,7 @@
 
 .morphTo {
   width: 374px;
-  height: 226px;
+  height: 178px;
   padding: 32px;
   transform-origin: 30% 60%;
   animation: morph-in 0.7s var(--morph-ease) 0.38s both;

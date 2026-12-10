@@ -54,6 +54,7 @@
   left: calc(482px + var(--shift));
   width: 960px;
   height: 184px;
+  transform: translateY(calc(-1 * var(--home-scroll)));
   background:
     radial-gradient(ellipse 180px 78px at 30% 55%, #fa28a91a, transparent),
     radial-gradient(ellipse 167px 75px at 50% 56%, #7460ef28, transparent),
@@ -576,9 +577,26 @@
   background: white;
 }
 
+/*
+ * Стопка под карточками «Платёж по кредиту» и «Все дела»: вторая карточка выглядывает на 8 px,
+ * уже на 16 px с каждой стороны, со скруглёнными углами (тень с отрицательным разбросом теряла
+ * скругление — углы были квадратные). Карточку не обрезаем, чтобы подложка была видна.
+ */
 .loan,
 .work {
-  box-shadow: 0 24px 0 -16px #f9f9fa;
+  overflow: visible;
+}
+
+.loan::after,
+.work::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 16px;
+  right: 16px;
+  height: 8px;
+  border-radius: 0 0 12px 12px;
+  background: #f9f9fa;
 }
 
 .page .loanLight {

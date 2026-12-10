@@ -2,6 +2,7 @@ import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { type CSSProperties } from "react";
 import { Picture } from "@/components/Picture/Picture";
+import type { AssetName } from "@/lib/assetFormat";
 import { asset } from "@/lib/basePath";
 import s from "./HomeDashboard.module.css";
 
@@ -218,9 +219,11 @@ function Onboarding() {
   );
 }
 
+/** Лента ИП (Figma 7207:145977) */
 type Operation = {
   id: string;
-  logo: "smart-and-free" | "company-operation" | "lapas-feed-logo" | "bank";
+  /** ассет логотипа; "bank" — знак Альфа-Банка на тёмной подложке */
+  logo: AssetName | "bank";
   title: string;
   description: string;
   reference: string;
@@ -231,54 +234,54 @@ type Operation = {
 
 const advance: Operation = {
   id: "advance",
-  logo: "smart-and-free",
-  title: "ООО «Умные и свободные»",
-  description: "Аванс по договору №51/9-12 от 27.07.2023",
-  reference: "№63677, Т-Банк, ·· 9909",
-  amount: "+240 870,00 ₽",
+  logo: "feed/absolut",
+  title: "ООО «Абсолют»",
+  description: "Аванс по договору №51/9-12 от 13.12.2026",
+  reference: "№63677, Т-Банк, ·· 9909",
+  amount: "+240 870,00 ₽",
 };
 
 const kostin: Operation = {
   id: "kostin",
-  logo: "company-operation",
+  logo: "home/company-operation",
   title: "ИП  «Костин Иван Федорович»",
   description: "Перевод себе в Альфа-Банк",
-  reference: "№105, Альфа-Банк, ·· 5370",
-  amount: "−1 000,00 ₽",
+  reference: "№105, Альфа-Банк, ·· 5370",
+  amount: "−1 000,00 ₽",
   rejected: true,
 };
 
 const lapas: Operation = {
-  ...kostin,
   id: "lapas",
-  logo: "lapas-feed-logo",
-  title: "LAPA’S",
+  logo: "home/lapas-feed-logo",
+  title: "ИП Царева Кристина Дмитриевна",
   description: "Оплата дождевика для собаки по счёту № 142",
-  rejected: false,
+  reference: "№105, Альфа-Банк, ·· 5370",
+  amount: "−27 500,45 ₽",
 };
 
-const commission: Operation = {
-  id: "commission",
-  logo: "bank",
-  title: "АО «Альфа-Банк»",
-  description: "Комиссия за SMS-оповещение за август 2025 Согласно тарифам Банка ИП Костин Иван Федорович",
+const courier: Operation = {
+  id: "courier",
+  logo: "feed/courier",
+  title: "ООО «Курьер Сервис»",
+  description: "Платёж по счёту №554 от 11.12.2026 за предоставленные услуги по доставке согласно договору №15 НДС 20%",
   reference: "№87896",
-  amount: "−1 000,00 ₽",
+  amount: "−10 507,90 ₽",
   long: true,
 };
 
 const deposit: Operation = {
-  ...advance,
   id: "deposit",
-  description: 'Пополнение. ООО "Умные и свободные". Аванс по договору №51/9-12 от 27.07.2023',
-  reference: "№1015, ПСБ, ·· 9909",
-  amount: "−520 990,00 ₽",
-  long: true,
+  logo: "feed/moulin",
+  title: "ООО «Моулин Роз»",
+  description: "Аванс по договору №51/9-12 от 10.12.2026",
+  reference: "№1015, ПСБ, ·· 9909",
+  amount: "−52 990,00 ₽",
 };
 
 const feedRows: Record<FeedVariant, readonly Operation[]> = {
-  lapas: [advance, lapas, commission],
-  rating: [advance, kostin, commission],
+  lapas: [advance, lapas, courier],
+  rating: [advance, kostin, courier],
 };
 
 function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }) {
@@ -291,7 +294,7 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
     >
       <span className={s.checkbox} aria-hidden="true" />
       <div className={s.operationLogo}>
-        {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <Picture name={`home/${row.logo}`} />}
+        {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <Picture name={row.logo} />}
         {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
       </div>
       <div className={s.operationDetails}>
@@ -318,7 +321,7 @@ function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean
     <section className={s.operations} data-feed={feed}>
       <SectionTitle>Лента операций</SectionTitle>
       <div className={s.feedToolbar}>
-        <span className={s.period}>Период: <strong>1 июня — 10 августа</strong><Icon name="chevron-down" size={16} /></span>
+        <span className={s.period}>Период: <strong>1 августа — 10 декабря</strong><Icon name="chevron-down" size={16} /></span>
         <span className={s.allFilters}>Все фильтры</span>
         <span className={s.search}><Icon name="search" size={16} />Контрагент, ИНН</span>
       </div>
@@ -452,7 +455,8 @@ export function HomeDashboard({
   return (
     <div className={className ? `${s.page} ${className}` : s.page} style={{ "--home-scroll": `${scrollY}rem` } as CSSProperties}>
       <div className={s.viewport}>
-        <div className={s.glow} aria-hidden="true" />
+        {/* свечение под вкладками уезжает вместе с контентом при прокрутке */}
+        <div className={s.glow} aria-hidden="true" data-scroll-with="" />
         <EntrepreneurSidebar />
         <Topbar />
         <main className={s.content} data-part="content">

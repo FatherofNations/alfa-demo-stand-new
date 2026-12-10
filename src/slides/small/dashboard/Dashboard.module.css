@@ -236,12 +236,14 @@
   height: 40px;
 }
 
+/* ширина — по названию компании в одну строку («ООО «Умные и свободные»» шире макетных 221 px) */
 .company {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 221px;
+  min-width: 221px;
   padding-left: 8px;
+  white-space: nowrap;
 }
 
 .company strong {

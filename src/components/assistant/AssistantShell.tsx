@@ -10,7 +10,7 @@ type Account = { company: string; name: string; role: string };
 type AccountProps = { account?: Account; companyLogo?: AssetName };
 
 const defaultAccount: Account = {
-  company: "ООО «Город Нагатино»",
+  company: "ООО «Умные и свободные»",
   name: demoUser.surnameWithInitials,
   role: "Предприниматель",
 };

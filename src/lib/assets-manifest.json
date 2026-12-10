@@ -304,6 +304,31 @@
     "height": 56,
     "alpha": true
   },
+  "feed/absolut": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "feed/corp": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "feed/courier": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "feed/moulin": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
+  "feed/union": {
+    "width": 52,
+    "height": 52,
+    "alpha": true
+  },
   "feedback/wash": {
     "width": 380,
     "height": 310,

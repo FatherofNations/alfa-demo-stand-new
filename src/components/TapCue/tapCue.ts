@@ -207,23 +207,66 @@ const labelTransform = ({ down, mirror }: CursorPose) =>
 
 const samePose = (a: CursorPose, b: CursorPose) => a.down === b.down && a.mirror === b.mirror;
 
+/** Левый верхний угол пилюли относительно острия, rem; w — ширина пилюли */
+const pillOffset = ({ down, mirror }: CursorPose, w: number) => ({
+  x: mirror ? PILL.dx : -(PILL.dx + w),
+  y: down ? -(PILL.dy + PILL.h) : PILL.dy,
+});
+
+/** Ширина пилюли, rem (узел должен быть в документе) */
+export const pillWidth = (label: HTMLElement) => {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+  return label.offsetWidth / rem || PILL.w;
+};
+
 /**
- * Сменить позу на ходу: стрелка поворачивается вокруг острия кратчайшим путём, пилюля
- * переезжает на другую сторону. До delay держится прежняя поза.
+ * Сменить позу на ходу, не вертя курсор: пилюля с надписью остаётся, где была, и едет к цели
+ * как есть, а стрелка гаснет на прежнем углу пилюли и проявляется на новом. Чтобы пилюля не
+ * прыгнула, путь начинается не от прежнего острия, а со сдвигом — его и возвращаем (rem, прибавить
+ * к начальной точке пути). До delay держится прежний вид.
  */
-export function morphPose(
-  parts: { arrow: HTMLElement; label: HTMLElement },
+export function swapPose(
+  parts: { arrow: HTMLElement; label: HTMLElement; body: HTMLElement },
   from: CursorPose,
   to: CursorPose,
   delay: number,
   duration: number,
+  width: number,
 ) {
-  if (samePose(from, to)) return;
-  const timing: KeyframeAnimationOptions = { delay, duration, easing: CURSOR.pose.ease, fill: "both" };
-  const a = angleOf(from);
-  const turn = ((((angleOf(to) - a) % 360) + 540) % 360) - 180;
-  parts.arrow.animate([{ transform: arrowTransform(from) }, { transform: arrowTransform(to, a + turn) }], timing);
-  parts.label.animate([{ transform: labelTransform(from) }, { transform: labelTransform(to) }], timing);
+  if (samePose(from, to)) return { x: 0, y: 0 };
+  const a = pillOffset(from, width);
+  const b = pillOffset(to, width);
+  // прежнее остриё относительно нового: там остаётся гаснущая стрелка
+  const d = { x: b.x - a.x, y: b.y - a.y };
+
+  for (const el of [parts.arrow, parts.label]) el.getAnimations().forEach((x) => x.cancel());
+  parts.body.querySelectorAll("[data-ghost]").forEach((x) => x.remove());
+  parts.label.style.transform = labelTransform(to);
+  parts.arrow.style.transform = arrowTransform(to);
+
+  const ghost = parts.arrow.cloneNode(true) as HTMLElement;
+  ghost.dataset.ghost = "";
+  ghost.style.transform = `translate(${d.x}rem, ${d.y}rem) ${arrowTransform(from)}`;
+  parts.body.append(ghost);
+  const { out, in: fadeIn } = CURSOR.pose;
+  void ghost
+    .animate([{ opacity: 1 }, { opacity: 0 }], {
+      delay,
+      duration: duration * out[1],
+      easing: "ease-in",
+      fill: "both",
+    })
+    .finished.then(
+      () => ghost.remove(),
+      () => ghost.remove(),
+    );
+  parts.arrow.animate([{ opacity: 0 }, { opacity: 1 }], {
+    delay: delay + duration * fadeIn[0],
+    duration: duration * (fadeIn[1] - fadeIn[0]),
+    easing: "ease-out",
+    fill: "both",
+  });
+  return { x: -d.x, y: -d.y };
 }
 
 /** Узел курсора: внешний — в точке касания (следит за элементом), внутренний — анимируется */
@@ -546,6 +589,13 @@ export function cursorVisual(
   const H = page.offsetHeight / rem;
   const pose = given ?? poseToward(W, H, from ? { x: from.x / rem, y: from.y / rem, pose: from.pose } : null, x, y);
   const { root, travel, body, ripple, arrow, label, blinkEyes } = cursorElement(pose);
+  /** Ширина пилюли — по настоящему тексту: на миг кладём курсор на страницу */
+  const measure = () => {
+    page.append(root);
+    const w = pillWidth(label);
+    root.remove();
+    return w;
+  };
 
   const flightStart = visible ? 0 : C_FLIGHT_START;
   const pressAt = flightStart + C_MOVE + CURSOR.settle;
@@ -558,11 +608,13 @@ export function cursorVisual(
   // со стороны пилюли (она едет следом)
   const flight: KeyframeAnimationOptions = { delay: flightStart, duration: C_MOVE, fill: "both" };
   if (from) {
-    const fx = from.x / rem - x;
-    const fy = from.y / rem - y;
+    // сменилось направление — пилюля остаётся на месте, стрелка перетекает на другой её угол
+    const shift = samePose(from.pose, pose)
+      ? { x: 0, y: 0 }
+      : swapPose({ arrow, label, body }, from.pose, pose, flightStart, C_MOVE * CURSOR.pose.turn, measure());
+    const fx = from.x / rem - x + shift.x;
+    const fy = from.y / rem - y + shift.y;
     travel.animate(arcFrames(fx, fy, { x: W / 2 - x, y: H / 2 - y }, "rem"), flight);
-    // стрелка сразу на старте разворачивается в сторону цели и едет уже так
-    morphPose({ arrow, label }, from.pose, pose, flightStart, C_MOVE * CURSOR.pose.turn);
   } else {
     const fx = pose.mirror ? C_TRAVEL_X : -C_TRAVEL_X;
     const fy = pose.down ? -C_TRAVEL_Y : C_TRAVEL_Y;

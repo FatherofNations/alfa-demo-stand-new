@@ -335,88 +335,153 @@ function LoansWidget() {
 
 type FeedRow = {
   logo: AssetName;
-  title: string;
-  description: string;
-  reference: string;
-  status: "done" | "rejected" | "sign";
+  company: string;
+  number: string;
   amount: string;
   positive?: boolean;
+  date: string;
+  purpose: string;
 };
 
-const STATUS_LABEL = { done: "исполнен", rejected: "отклонён", sign: "на подпись" } as const;
-
-const centrsvetAdvance = {
-  logo: "accountant/feed-centrsvet",
-  title: "ООО «Центрсвет Бутово» → ООО «Умные и свободные»",
-  description: "Аванс по договору №51/9-12 от 27.07.2023",
-  amount: "−3 000,00 ₽",
-} as const;
-
-/** Лента операций (Figma 7039:125008) */
-const feedDays: { date: string; rows: FeedRow[] }[] = [
+/** Лента операций бухгалтера — таблица (Figma «Лента Бухгалтер» 7207:146349) */
+const feedRows: FeedRow[] = [
   {
-    date: "10 августа",
-    rows: [
-      { ...centrsvetAdvance, reference: "№63677, Т-Банк, ·· 9909", status: "done" },
-      {
-        logo: "accountant/feed-kostin",
-        title: "ИП «Костин Иван Федорович» → ООО «Центрсвет Измайлово»",
-        description: "Перевод себе в Альфа-Банк",
-        reference: "№105, Альфа-Банк, ·· 5370",
-        status: "done",
-        amount: "+1 234 567,00 ₽",
-        positive: true,
-      },
-      {
-        logo: "accountant/feed-bank",
-        title: "ООО «Центрсвет Бутово» → АО «Альфа-Банк»",
-        description: "Комиссия за SMS-оповещение за август 2025 Согласно тарифам Банка ИП Костин Иван Федорович",
-        reference: "№87896",
-        status: "rejected",
-        amount: "−1 000,00 ₽",
-      },
-    ],
+    logo: "feed/moulin",
+    company: "ООО «Моулин Роз»",
+    number: "384",
+    amount: "−24 500,00 ₽",
+    date: "12.12.2026",
+    purpose: "Оплата услуг по подготовке флористических композиций. НДС 22%",
   },
   {
-    date: "9 августа",
-    rows: [{ ...centrsvetAdvance, reference: "№ 105, Т-Банк, ·· 9909", status: "sign" }],
+    logo: "feed/union",
+    company: "ООО «Юнион Плей»",
+    number: "21907",
+    amount: "+32 000,00 ₽",
+    positive: true,
+    date: "11.12.2026",
+    purpose: "Оплата по счёту №1284 от 04.12.26. НДС 22%",
+  },
+  {
+    logo: "feed/courier",
+    company: "ООО «Курьер Сервис»",
+    number: "383",
+    amount: "−4 000,00 ₽",
+    date: "11.12.2026",
+    purpose:
+      "Платёж по счёту №1027 от 30.11.2026 за предоставленные услуги по доставке согласно договору №15 от 1 декабря 2025 года. НДС 22%",
+  },
+  {
+    logo: "feed/corp",
+    company: "ООО «Корпоративные консультации»",
+    number: "382",
+    amount: "−8 990,00 ₽",
+    date: "10.12.2026",
+    purpose:
+      "Оплата услуг по проведению скоростного интернета в филиале №2 по договору № 123 от 03.02.2026 года. НДС 22%",
+  },
+  {
+    logo: "feed/absolut",
+    company: "ООО «Абсолют»",
+    number: "381",
+    amount: "−64 900,00 ₽",
+    date: "09.12.2026",
+    purpose: "Платёж за поставку оборудования по договору №8451 от 17.11.2026 г. НДС 22%",
   },
 ];
 
+const FEED_TAGS = [
+  { label: "Входящие" },
+  { label: "Исходящие" },
+  { label: "Счёт", menu: true },
+  { label: "Контрагент", menu: true },
+  { label: "Статус" },
+  { label: "Сумма" },
+];
+
+/** Заголовки колонок: sort — значок сортировки («desc» — по убыванию, как у даты) */
+const FEED_COLUMNS = [
+  { title: "Название компании", sort: "table-sort" },
+  { title: "Номер" },
+  { title: "Статус", sort: "table-sort" },
+  { title: "Сумма", sort: "table-sort", end: true },
+  { title: "Дата", sort: "table-sort-desc" },
+] as const;
+
 function OperationsFeed() {
   return (
-    <section className={styles.feed} aria-label="Лента операций" data-node-id="7039:125008">
+    <section className={styles.feed} aria-label="Лента операций" data-node-id="7207:146349">
       <h2 className={styles.feedTitle}>Лента операций</h2>
       <div className={styles.feedFilters}>
-        <span className={styles.feedTag}><Icon name="feed-calendar" />Период</span>
-        <span className={styles.feedSearch}>
-          <Icon name="feed-search" size={16} />
-          Контрагент, ИНН, назначение платежа или номер счёта
-        </span>
-        <span className={styles.feedFilter}><Icon name="feed-sliders" size={16} /></span>
-        <span className={styles.feedDownload}>Скачать<Icon name="feed-chevron" size={16} /></span>
+        <div className={styles.feedFields}>
+          <span className={styles.feedMonth}>
+            <Icon name="table-prev" size={24} />
+            <span>Декабрь</span>
+            <Icon name="table-next" size={24} />
+            <Icon name="table-calendar" size={24} />
+          </span>
+          <span className={styles.feedSearch}>
+            <Icon name="table-search" size={24} />
+            Контрагент, ИНН, назначение платежа или номер счёта
+          </span>
+        </div>
+        <div className={styles.feedTags}>
+          <span className={styles.feedTag} data-icon=""><Icon name="feed-sliders" size={16} /></span>
+          {FEED_TAGS.map(({ label, menu }) => (
+            <span className={styles.feedTag} key={label}>
+              {label}
+              {menu && <Icon name="table-chevron-down" size={16} />}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className={styles.feedTopBar}>
+        <span><span>Всего</span> 19</span>
+        <span className={styles.feedSettings}><Icon name="table-gear" size={16} />Настройка</span>
       </div>
       <div className={styles.feedTable}>
-        {feedDays.map(({ date, rows }) => (
-          <div className={styles.feedDay} key={date}>
-            <h3>{date}</h3>
-            {rows.map((row) => (
-              <div className={styles.feedRow} key={row.reference}>
-                <span className={styles.feedCheckbox} aria-hidden="true" />
-                <Picture name={row.logo} className={styles.feedLogo} />
-                <div className={styles.feedText}>
-                  <strong>{row.title}</strong>
-                  <span>{row.description}</span>
-                  <small>{row.reference}</small>
-                </div>
-                <span className={styles.feedStatus} data-status={row.status}>{STATUS_LABEL[row.status]}</span>
-                <strong className={styles.feedAmount} data-positive={row.positive || undefined}>{row.amount}</strong>
-                <Icon name="feed-dots" size={24} />
-              </div>
-            ))}
+        <div className={styles.feedHead}>
+          <span className={styles.feedControl}><span className={styles.feedCheckbox} aria-hidden="true" /></span>
+          {FEED_COLUMNS.map((column) => (
+            <span className={styles.feedHeadCell} data-end={"end" in column || undefined} key={column.title}>
+              <span>
+                {column.title}
+                {"sort" in column && <Icon name={column.sort} size={16} />}
+              </span>
+              <Icon name="table-col" size={16} />
+            </span>
+          ))}
+          <span className={styles.feedAction} />
+        </div>
+        {feedRows.map((row) => (
+          <div className={styles.feedRow} key={row.number}>
+            <span className={styles.feedControl}><span className={styles.feedCheckbox} aria-hidden="true" /></span>
+            <span className={styles.feedCompany}>
+              <Picture name={row.logo} className={styles.feedLogo} />
+              <span>
+                <strong>{row.company}</strong>
+                <small>АО «Альфа-Банк» ··5370 (RUR)</small>
+              </span>
+            </span>
+            <span>{row.number}</span>
+            <span><span className={styles.feedStatus}>исполнен</span></span>
+            <strong className={styles.feedAmount} data-positive={row.positive || undefined}>{row.amount}</strong>
+            <span>{row.date}</span>
+            <span className={styles.feedAction}><Icon name="table-dots" size={16} /></span>
+            <p className={styles.feedPurpose}>{row.purpose}</p>
           </div>
         ))}
-        <span className={styles.feedMore}>Показать ещё</span>
+        <div className={styles.feedPagination}>
+          <span className={styles.feedPageSize}>Показывать по 5<Icon name="table-chevron-down" size={16} /></span>
+          <span className={styles.feedPages}>
+            <Icon name="table-page-next" size={16} />
+            <b>1</b>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+            <Icon name="table-page-next" size={16} />
+          </span>
+        </div>
       </div>
     </section>
   );

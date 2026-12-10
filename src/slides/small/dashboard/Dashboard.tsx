@@ -204,7 +204,7 @@ function AccountBar() {
       <div className={styles.company} data-flip="company">
         <Picture name="dashboard/company" className={styles.companyMark} />
         <div>
-          <strong>ООО «Город Нагатино»</strong>
+          <strong>ООО «Умные и свободные»</strong>
           <small>{demoUser.surnameWithInitials}</small>
         </div>
       </div>

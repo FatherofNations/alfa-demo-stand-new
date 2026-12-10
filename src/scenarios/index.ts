@@ -98,8 +98,8 @@ const assetsIn = (...folders: string[]): AssetName[] =>
   );
 
 const LOGIN = assetsIn("login");
-const ACCOUNTANT = assetsIn("accountant");
-const HOME = assetsIn("home");
+const ACCOUNTANT = assetsIn("accountant", "feed");
+const HOME = assetsIn("home", "feed");
 // в шапке ассистента — портрет «Предпринимателя» из папки бухгалтера
 const ASSISTANT: AssetName[] = [...assetsIn("assistant"), "accountant/avatar-entrepreneur"];
 const BENEFITS = assetsIn("benefits", "dashboard");
