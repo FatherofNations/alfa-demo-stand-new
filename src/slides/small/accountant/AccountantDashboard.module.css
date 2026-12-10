@@ -546,19 +546,46 @@
   height: 32px;
 }
 
+.today h2,
+.today p {
+  max-width: 238px;
+}
+
 .today h2 {
   margin-top: 32px;
-  font: 700 18px / 24px var(--font-ui);
+  font: 700 16px / 20px var(--font-ui);
+  letter-spacing: 0.43px;
 }
 
 .today p {
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: 14px;
   line-height: 20px;
+  letter-spacing: -0.08px;
 }
 
-.today p + p {
-  margin-top: 20px;
+.todayLinks {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todayLinks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.08px;
+  color: rgb(4 4 19 / 55%);
+}
+
+.todayLinks img {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 .learnMore {
@@ -568,7 +595,7 @@
   height: 40px;
   margin-top: auto;
   border-radius: 24px;
-  background: rgb(15 25 55 / 10%);
+  background: rgb(38 55 88 / 6%);
   font: 500 14px / 20px var(--font-ui);
 }
 

@@ -198,9 +198,13 @@ function Today() {
   return (
     <section className={styles.today}>
       <Icon name="spotlight-dbc5c" size={32} />
-      <h2>Главное на сегодня</h2>
-      <p>Расходы на логистику в этом месяце выросли на 12 %.</p>
-      <p>Четыре платежа на 240 000 ₽ ждут подписи. Банк проверил документы по двум переводам</p>
+      <h2>Поступления растут быстрее расходов</h2>
+      <p>За квартал поступления выросли на 24%, а расходы — на 8%</p>
+      {/* подсказки-действия Альфа-Интеллекта (Figma, экран 6) */}
+      <ul className={styles.todayLinks}>
+        <li><Icon name="arrow-right-desc" />Сравнить кварталы</li>
+        <li><Icon name="arrow-right-desc" />Разложить по категориям</li>
+      </ul>
       <span className={styles.learnMore}>Узнать больше</span>
     </section>
   );

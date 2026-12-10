@@ -209,7 +209,7 @@ function AccountBar() {
       </div>
       <span className={styles.accountDivider} data-flip="divider-role" />
       <span className={styles.role} data-flip="role">
-        <Picture name="dashboard/entrepreneur" className={styles.roleAvatar} />
+        <Picture name="accountant/avatar-entrepreneur" className={styles.roleAvatar} />
         Предприниматель
       </span>
       <span className={styles.accountDivider} data-flip="divider-exit" />

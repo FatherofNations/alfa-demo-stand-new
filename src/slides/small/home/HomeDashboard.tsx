@@ -7,14 +7,14 @@ import s from "./HomeDashboard.module.css";
 export type HomeNotice = { text: string; action: string; icon?: "more" | "pay" };
 
 export const HOME_POINTS: HomeNotice = {
-  text: "Куда можно потратить баллы лояльности?",
-  action: "Больше",
+  text: "Куда можно потратить баллы лояльности",
+  action: "Узнать подробнее",
   icon: "more",
 };
 
 export const HOME_SALARY: HomeNotice = {
   text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
-  action: "Больше",
+  action: "Узнать детали",
   icon: "more",
 };
 
@@ -138,12 +138,13 @@ function Greeting({ notice }: { notice: HomeNotice }) {
       <div className={s.notice} data-notice="">
         <p>{notice.text}</p>
         <span className={s.noticeAction} data-notice-action="">
-          {notice.icon && <Icon name="notice" />}
-          {notice.action}
+          {/* по макету — всегда красная, с искоркой Альфа-Интеллекта */}
+          <Icon name="neuro-sign" />
+          <span>{notice.action}</span>
         </span>
       </div>
       <ul className={s.filters}>
-        {filters.map((label) => <li key={label}>{label}<Icon name="chevron-down" /></li>)}
+        {filters.map((label) => <li key={label}>{label}<Icon name="chip-chevron" /></li>)}
         <li className={s.lucky}>На удачу<Picture name="home/lucky-switch" className={s.luckySwitch} /></li>
       </ul>
     </section>

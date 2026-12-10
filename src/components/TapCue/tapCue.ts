@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
+import { IDLE_TO_LOGO, LOGO_TO_IDLE, durationOf, eyesElement } from "./lottieEyes";
 
 /**
  * Имитация клика перед сменой слайда: к элементу подлетает курсор «Альфа-Интеллекта»
@@ -121,9 +122,6 @@ const TAP_STYLE: "cursor" | "ring" = "cursor";
  */
 const CURSOR_NAME = "Альфа-Интеллект";
 const CURSOR_GRADIENT = "linear-gradient(90deg, #F03637 0%, #E850A9 100%)";
-const CURSOR_SPARK = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M17.57 12.59C17.26 12.6 16.26 13.05 15.96 13.17C13.16 14.22 11.57 16.67 10.37 19.3C9.99 20.14 9.64 21.04 9.21 21.85C9.08 22.08 8.46 22.05 8.33 21.73C8.17 21.34 8.22 20.82 8.21 20.38C8.12 18.22 8.08 15.38 6.25 13.91L6.22 13.89C4.8 12.54 2.01 12.17 0.24 11.5C-0.05 11.38 -0.07 10.8 0.15 10.6C0.39 10.38 1.04 10.34 1.36 10.22C4.74 9.39 8.03 8.66 10.07 5.48C10.35 5.04 10.92 4.17 11.09 3.7C11.66 2.85 12.06 1.5 12.53 0.58C12.64 0.37 12.76 0.04 13.04 0.01C13.87 -0.08 13.76 0.71 13.78 1.28C13.79 1.83 13.79 2.42 13.85 2.95C13.79 3.82 14.19 5.59 14.5 6.37C15.43 8.76 18.23 9.46 20.42 10.07C20.94 10.22 22.33 10.39 21.93 11.22C21.89 11.31 21.81 11.42 21.73 11.45C20.4 11.92 18.9 12.09 17.57 12.59Z" fill="#fff"/>
-</svg>`;
 /** Дротик со скруглёнными углами, как в макете: остриё (TIP) смотрит вправо, в SVG с полем 2 под обводку */
 const DART_TIP = { x: 35.63, y: 20.24 };
 const CURSOR_DART = `<svg width="38" height="39" viewBox="-2 -2 38 39" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -134,6 +132,10 @@ const CURSOR_DART = `<svg width="38" height="39" viewBox="-2 -2 38 39" fill="non
 const DART_ANGLE = 30.85;
 /** Пилюля относительно острия (макет): правый край на 37 левее, низ на 9 выше */
 const PILL = { w: 224, h: 58, dx: 37, dy: 9 };
+/** Глаза раскрываются из искры чуть быстрее исходника (1 с → 0,8 с), чтобы успеть до прилёта */
+const EYES_OPEN_SPEED = 1.25;
+/** Кадр idle-to-logo, на котором глаза сливаются в искру, — совмещаем его с нажатием */
+const EYES_MERGE = 31;
 /** Поле от края страницы, rem */
 const EDGE = 12;
 
@@ -142,11 +144,12 @@ const EDGE = 12;
  * отпускает → задерживается → гаснет. Листаем в самой нажатой точке.
  */
 const C_MOVE = 1150;
-const C_SETTLE = 180;
+/** над целью курсор задерживается на 0,35 с дольше, после клика — на 0,15 с: всего +0,5 с, чтобы были видны глаза */
+const C_SETTLE = 530;
 const C_PRESS = 120;
 const C_HOLD = 80;
 const C_RELEASE = 320;
-const C_LINGER = 260;
+const C_LINGER = 410;
 const C_FADE = 280;
 const C_NAVIGATE = C_MOVE + C_SETTLE + C_PRESS;
 /** Подлёт сбоку: в основном по горизонтали, с лёгким наклоном по ходу стрелки, rem */
@@ -223,19 +226,20 @@ function cursorElement({ down, mirror }: CursorPose) {
   svg.style.width = svg.style.height = "100%";
   svg.style.display = "block";
 
+  // слева в пилюле — «глаза» Альфа-Интеллекта (Lottie), кадры рисует cursorVisual
+  const eyes = eyesElement();
   const label = document.createElement("div");
-  label.innerHTML = CURSOR_SPARK;
-  label.append(document.createTextNode(CURSOR_NAME));
+  label.append(eyes.svg, document.createTextNode(CURSOR_NAME));
   Object.assign(label.style, {
     position: "absolute",
     ...(down ? { bottom: `${PILL.dy}rem` } : { top: `${PILL.dy}rem` }),
     ...(mirror ? { left: `${PILL.dx}rem` } : { right: `${PILL.dx}rem` }),
     display: "flex",
     alignItems: "center",
-    gap: "10rem",
+    gap: "8rem",
     boxSizing: "border-box",
     height: `${PILL.h}rem`,
-    padding: "0 27rem",
+    padding: "0 27rem 0 24rem",
     borderRadius: "70rem",
     background: CURSOR_GRADIENT,
     boxShadow: "inset 0 4rem 10rem rgba(255, 255, 255, 0.65), inset 0 -5rem 4rem rgba(223, 254, 85, 0.25)",
@@ -244,12 +248,11 @@ function cursorElement({ down, mirror }: CursorPose) {
     letterSpacing: "-0.24rem",
     whiteSpace: "nowrap",
   } satisfies Partial<CSSStyleDeclaration>);
-  const spark = label.firstElementChild as SVGElement;
-  Object.assign(spark.style, { width: "22rem", height: "22rem", flex: "none", display: "block" });
+  Object.assign(eyes.svg.style, { width: "28rem", height: "22rem", flex: "none", display: "block" });
 
   body.append(label, arrow);
   root.append(ripple, body);
-  return { root, body, ripple };
+  return { root, body, ripple, drawEyes: eyes.draw };
 }
 
 /** Проиграть касание по элементам; промис — когда пора листать */
@@ -283,12 +286,14 @@ export function playTap(targets: HTMLElement[]): Promise<void> {
 
   const visual = TAP_STYLE === "cursor" ? cursorVisual(page, start.x, start.y) : ringVisual(page);
   let raf = 0;
+  const t0 = performance.now();
   const place = () => {
     const { x, y } = point();
     for (const el of visual.nodes) {
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
     }
+    visual.tick?.(performance.now() - t0);
     raf = requestAnimationFrame(place);
   };
   place();
@@ -345,19 +350,29 @@ type TapVisual = {
   release: number;
   navigate: number;
   total: number;
+  /** покадровая анимация внутри курсора; ms — с момента появления */
+  tick?: (ms: number) => void;
 };
 
 /** Курсор «Альфа-Интеллекта»: подлетает сбоку к элементу, кликает и пропадает */
-function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual {
+export function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual {
   // точка касания — в CSS px страницы, а размеры курсора — в rem (дизайн-px макета)
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
   x /= rem;
   y /= rem;
-  // Пилюля всегда по диагонали от острия: сверху-слева, у верхнего края — снизу-слева;
-  // если слева не помещается (цель у самого края) — зеркально, справа.
-  const down = y - PILL.dy - PILL.h >= EDGE;
-  const mirror = x - PILL.dx - PILL.w < EDGE;
-  const { root, body, ripple } = cursorElement({ down, mirror });
+  // Четыре положения (Figma 7081:188986): курсор на той же стороне, что и элемент.
+  // Элемент в левой половине страницы — стрелка слева от пилюли (mirror), в правой — справа;
+  // в нижней половине — стрелка под пилюлей (down), в верхней — над ней.
+  // Если пилюля в выбранную сторону не влезает — разворачиваем её обратно.
+  const W = page.offsetWidth / rem;
+  const H = page.offsetHeight / rem;
+  let down = y > H / 2;
+  if (down && y - PILL.dy - PILL.h < EDGE) down = false;
+  if (!down && y + PILL.dy + PILL.h > H - EDGE) down = true;
+  let mirror = x < W / 2;
+  if (mirror && x + PILL.dx + PILL.w > W - EDGE) mirror = false;
+  if (!mirror && x - PILL.dx - PILL.w < EDGE) mirror = true;
+  const { root, body, ripple, drawEyes } = cursorElement({ down, mirror });
   // Подлетаем сбоку — со стороны пилюли (она едет следом), с лёгким наклоном по ходу стрелки
   const fromX = mirror ? C_TRAVEL_X : -C_TRAVEL_X;
   const fromY = down ? -C_TRAVEL_Y : C_TRAVEL_Y;
@@ -390,8 +405,21 @@ function cursorVisual(page: HTMLElement, x: number, y: number): TapVisual {
     { duration: 520, delay: pressAt + C_PRESS * 0.5, easing: EASE_OUT, fill: "forwards" },
   );
 
+  // Глаза: курсор появляется искрой-логотипом, на подлёте она раскалывается на два глаза —
+  // «оглядывается»; перед кликом глаза сходятся и сливаются обратно в искру ровно в момент
+  // нажатия (слияние — кадр EYES_MERGE анимации idle-to-logo), дальше искра держится до конца.
+  const toIdle = durationOf(LOGO_TO_IDLE) / EYES_OPEN_SPEED;
+  const toLogoAt = pressAt - (EYES_MERGE / IDLE_TO_LOGO.fr) * 1000;
+  const fps = (ms: number, fr: number) => (ms / 1000) * fr;
+  const tick = (ms: number) => {
+    if (ms < toLogoAt) drawEyes(LOGO_TO_IDLE, fps(Math.min(ms, toIdle) * EYES_OPEN_SPEED, LOGO_TO_IDLE.fr));
+    else drawEyes(IDLE_TO_LOGO, fps(ms - toLogoAt, IDLE_TO_LOGO.fr));
+  };
+  tick(0);
+
   return {
     nodes: [root],
+    tick,
     pressAt,
     press: C_PRESS,
     hold: C_HOLD,

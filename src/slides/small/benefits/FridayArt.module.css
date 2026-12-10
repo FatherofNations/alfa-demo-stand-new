@@ -1,0 +1,87 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* точки вращения — центры масс каждого слоя */
+.layer[data-layer="red"] {
+  transform-origin: 43% 24%;
+}
+.layer[data-layer="purple"] {
+  transform-origin: 26% 56%;
+}
+.layer[data-layer="green"] {
+  transform-origin: 63% 40%;
+}
+.layer[data-layer="coin"] {
+  transform-origin: 67% 64%;
+}
+
+/* дрейф + покачивание вокруг своей оси + «дыхание» */
+.layer {
+  animation:
+    drift var(--t) cubic-bezier(0.45, 0, 0.55, 1) var(--d) infinite,
+    sway calc(var(--t) * 0.8) cubic-bezier(0.45, 0, 0.55, 1) calc(var(--d) * 1.7) infinite;
+}
+.layer[data-layer="red"] {
+  --t: 6.4s; --d: -1.1s; --x: 2px; --y: -3px; --r: 2.5deg; --s: 1.02;
+}
+.layer[data-layer="purple"] {
+  --t: 5.6s; --d: -3.4s; --x: -3px; --y: 2px; --r: -3.5deg; --s: 1.03;
+}
+.layer[data-layer="green"] {
+  --t: 7s; --d: -0.4s; --x: 3px; --y: 2px; --r: -2.5deg; --s: 1.02;
+}
+.layer[data-layer="coin"] {
+  --t: 5.2s; --d: -2.2s; --x: -2px; --y: -4px; --s: 1.03;
+  animation:
+    drift var(--t) cubic-bezier(0.45, 0, 0.55, 1) var(--d) infinite,
+    coin-spin 6s cubic-bezier(0.45, 0, 0.55, 1) -1.2s infinite;
+}
+
+/* translate / rotate / scale — отдельные свойства, поэтому анимации складываются */
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+  50% {
+    translate: var(--x) var(--y);
+    scale: var(--s, 1);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: calc(var(--r) * -1);
+  }
+  50% {
+    rotate: var(--r);
+  }
+}
+
+/* монета чуть поворачивается к зрителю и обратно, как на подставке */
+@keyframes coin-spin {
+  0%,
+  100% {
+    transform: perspective(400px) rotateY(-14deg) rotateZ(-3deg);
+  }
+  50% {
+    transform: perspective(400px) rotateY(12deg) rotateZ(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    animation: none;
+  }
+}

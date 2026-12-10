@@ -2,6 +2,7 @@ import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { DashboardChrome } from "../dashboard/Dashboard";
+import { FridayArt } from "./FridayArt";
 import s from "./BenefitsPage.module.css";
 
 function Icon({
@@ -33,7 +34,7 @@ function BenefitsWidgets({ intro }: { intro: boolean }) {
     <div className={s.widgets}>
       <section className={s.friday} data-intro={intro || undefined}>
         <div className={s.fridayCard}>
-          <Picture name="benefits/pyatnitsa" className={s.fridayImage} />
+          <FridayArt className={s.fridayImage} />
           <h2>Альфа-Пятница</h2>
           <p>Новая выгода<br />раз в неделю</p>
         </div>

@@ -186,10 +186,8 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
 
     case "final":
       view = (
-        <Final
-          onHome={() => go({ name: "welcome" })}
-          onRestart={restart}
-        />
+        // на финале — только «На Главную»: без сброса прототипа и полноэкранного режима в углу
+        <Final onHome={() => go({ name: "welcome" })} />
       );
       break;
   }
@@ -200,7 +198,7 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
       {curtain && screen.name === "player" ? (
         <div className={styles.curtain} aria-hidden onAnimationEnd={() => setCurtain(false)} />
       ) : null}
-      <Fullscreen corner={!(version === 3 && screen.name === "player")} />
+      <Fullscreen corner={!(version === 3 && screen.name === "player") && screen.name !== "final"} />
     </>
   );
 }

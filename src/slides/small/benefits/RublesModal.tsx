@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { Picture } from "@/components/Picture/Picture";
+import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
 import s from "./RublesModal.module.css";
 
@@ -9,15 +13,56 @@ function Icon({ path, width, height = width }: { path: string; width: number; he
   );
 }
 
+/**
+ * Иллюстрация «карты + монета + курсор» (Figma 6848:511738) слегка «дышит»: бесшовный луп Higgsfield
+ * (Seedance; первый и последний кадр — сама композиция), по глянцу пробегает блик.
+ * Ролик снят на чисто белом и наложен умножением — белое исчезает, и он ложится на градиент
+ * модалки как прозрачный (прозрачное видео Safari на iPad не умеет). Пока ролик не заиграл
+ * (или если не загрузился / выключена анимация) — видна статичная картинка; первый кадр лупа
+ * с ней совпадает, поэтому подмены не видно.
+ */
+function CardLoop() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const v = video.current;
+    if (!v || reducedMotion()) return;
+    const on = () => setPlaying(true);
+    const off = () => setPlaying(false);
+    v.addEventListener("playing", on);
+    v.addEventListener("error", off);
+    void v.play().catch(off);
+    return () => {
+      v.removeEventListener("playing", on);
+      v.removeEventListener("error", off);
+      v.pause();
+    };
+  }, []);
+  return (
+    <div className={s.cardFrame} data-node-id="6848:511738" data-playing={playing || undefined}>
+      <Picture name="benefits/rubles-card" className={`${s.cardImage} ${s.cardShadow}`} />
+      <Picture name="benefits/rubles-card" className={s.cardImage} />
+      <video
+        ref={video}
+        className={s.cardVideo}
+        src={asset("/video/rubles-loop.mp4")}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
 function RublesForm() {
   return (
     <div className={s.form} data-modal-state="form">
       <div className={s.formBody}>
         <div className={s.intro}>
-          <div className={s.cardFrame} data-node-id="6848:511738">
-            <Picture name="benefits/rubles-card" className={`${s.cardImage} ${s.cardShadow}`} />
-            <Picture name="benefits/rubles-card" className={s.cardImage} />
-          </div>
+          <CardLoop />
           <h2 className={s.formTitle}>Получить рубли</h2>
           <p>Зачисляется на основной счёт и облагается налогом как доход</p>
         </div>

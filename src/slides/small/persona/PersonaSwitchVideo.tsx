@@ -110,6 +110,10 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
       borderRadius: "0px",
     };
     const timers: number[] = [];
+    // пока шарик не прилетел, в шапке — только логотип компании, без аватара и его выреза:
+    // вырез появится вместе с шариком (его светлый ободок), а не «под» ним
+    const slotAvatar = el.querySelector<HTMLElement>('[data-part="topbar"] picture:last-child');
+    if (slotAvatar && !quick) slotAvatar.style.visibility = "hidden";
     const anims: Animation[] = [];
     let stopped = false;
 
@@ -177,7 +181,9 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
       }
       // у самой цели появляется светлый ободок, как у аватара профиля; последний кадр остаётся —
       // аватар профиля нарезан из него же, поэтому подмены картинки нет
-      anims.push(b.animate([{ borderWidth: "0px" }, { borderWidth: "0px", offset: 0.8 }, { borderWidth: "2px" }], { duration: COLLAPSE_MS, easing: "ease-out", fill: "both" }));
+      anims.push(b.animate([{ borderWidth: "0px" }, { borderWidth: "0px", offset: 0.65 }, { borderWidth: "2px" }], { duration: COLLAPSE_MS, easing: "ease-out", fill: "both" }));
+      // шарик сел — под ним настоящий аватар (тот же кадр и тот же ободок), дальше слайд с дашбордом
+      timers.push(window.setTimeout(() => slotAvatar && (slotAvatar.style.visibility = ""), COLLAPSE_MS));
       timers.push(window.setTimeout(() => done.current(), COLLAPSE_MS + AFTER_MS));
     };
     v.addEventListener("ended", collapse);
@@ -190,6 +196,7 @@ export function PersonaSwitchVideo({ active, onDone }: SlideProps) {
       v.remove();
       timers.forEach((t) => window.clearTimeout(t));
       anims.forEach((a) => a.cancel());
+      if (slotAvatar) slotAvatar.style.visibility = "";
     };
   }, [active]);
 

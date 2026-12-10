@@ -64,8 +64,9 @@
   position: absolute;
   top: 16px;
   left: 20px;
+  /* тянется по всей высоте экрана — до строки Альфа-Интеллекта с отступом 16 */
+  bottom: 16px;
   width: 308px;
-  height: 802px;
   border: 1px solid white;
   border-radius: 20px;
   background: rgb(255 255 255 / 42%);
@@ -395,13 +396,23 @@
   letter-spacing: -0.24px;
 }
 
+/* «Узнать подробнее» — красно-розовый градиент по тексту, как в макете (экраны 9–10, 16–19) */
 .noticeAction {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 4px;
-  color: var(--violet);
   font-weight: 500;
   letter-spacing: -0.05px;
+  white-space: nowrap;
+}
+
+.noticeAction span {
+  color: #ef3124;
+  background: linear-gradient(64deg, #ef3124 30%, #f859c5 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .page .filters {
@@ -724,7 +735,8 @@
 }
 
 .snils img { width: 28px; height: 28px; opacity: 0.55; }
-.onboarding p { margin-top: 15px; }
+/* «Защитить бизнес / от блокировок» — в две строки, как в макете */
+.onboarding p { margin: 15px -8px 0; }
 .onboarding .taskFooter img { width: 20px; height: 20px; }
 
 .operations {

@@ -16,7 +16,8 @@ import s from "./FeedbackScreens.module.css";
  *  16 (6848:509142) — шарик «надувается», из него пружиной выезжает карточка «Ваше мнение – это важно»
  *     с пятью звёздами-цифрами; курсор нажимает тройку (tap в сценарии);
  *  17 (7050:139192) — звёзды 1…3 загораются по очереди;
- *  18 (7050:143548) — карточка уходит, на её месте пружинит подсказка «Благодарим за честность».
+ *  18 (7050:143548) — та же карточка морфится в подсказку «Благодарим за честность»: форма
+ *     плавно меняет размер и фон, содержимое растворяется и подменяется (как лидерборд в «Фантехе»).
  * Движение — в духе iOS: пружины (linear()-кривые в CSS), масштаб от точки, где живёт шарик,
  * лёгкое размытие на входе/выходе и каскад содержимого.
  */
@@ -59,12 +60,7 @@ function Screen({ stage, active }: { stage: Stage; active: boolean }) {
       </div>
       {stage === "rate" && <RateCard filled={0} enter />}
       {stage === "stars" && <StarsStage active={active} />}
-      {stage === "thanks" && (
-        <>
-          <RateCard filled={RATING} leave />
-          <Thanks />
-        </>
-      )}
+      {stage === "thanks" && <MorphThanks />}
       <Orb enter={first} />
     </div>
   );
@@ -106,14 +102,17 @@ function Stars({ filled }: { filled: number }) {
 }
 
 /** Карточка «Ваше мнение – это важно» (Figma «Уведомление», 393×256) */
-function RateCard({ filled, enter, leave }: { filled: number; enter?: boolean; leave?: boolean }) {
+function RateCard({ filled, enter }: { filled: number; enter?: boolean }) {
   return (
-    <section
-      className={s.card}
-      data-in={enter || undefined}
-      data-out={leave || undefined}
-      aria-label="Оценка"
-    >
+    <section className={s.card} data-in={enter || undefined} aria-label="Оценка">
+      <RateContent filled={filled} />
+    </section>
+  );
+}
+
+function RateContent({ filled }: { filled: number }) {
+  return (
+    <>
       <h2 className={s.cardTitle}>Ваше мнение – это важно</h2>
       <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
       <p className={s.cardText}>
@@ -121,7 +120,7 @@ function RateCard({ filled, enter, leave }: { filled: number; enter?: boolean; l
         <br />и функциональность для вас
       </p>
       <Stars filled={filled} />
-    </section>
+    </>
   );
 }
 
@@ -131,18 +130,30 @@ function StarsStage({ active }: { active: boolean }) {
   return <RateCard filled={filled} />;
 }
 
-/** 18: подсказка «Благодарим за честность» (Figma «Onboarding Tooltip», 374×226) */
-function Thanks() {
+/**
+ * 18: карточка оценки морфится в подсказку «Благодарим за честность» (Figma «Onboarding Tooltip», 374×226).
+ * Одна и та же форма у шарика: размер 393×256 → 374×226, стекло → белый фон с тенью;
+ * оценка со звёздами растворяется, ответ проявляется на её месте.
+ */
+function MorphThanks() {
   return (
-    <section className={s.thanks} aria-label="Ответ Альфа-Интеллекта">
-      <img className={s.thanksGlow} src={asset("/svg/feedback/tooltip-glow.svg")} alt="" draggable={false} />
-      <h2 className={s.thanksTitle}>Благодарим за честность</h2>
-      <p className={s.thanksText}>
-        Понимаю, что время — ценный ресурс.
-        <br />
-        Если описанная проблема мешает работе прямо сейчас, я могу подсказать быстрое решение или альтернативный
-        способ
-      </p>
+    <section className={s.morph} aria-label="Ответ Альфа-Интеллекта">
+      <div className={s.morphGlass} />
+      <div className={s.morphWhite}>
+        <img className={s.thanksGlow} src={asset("/svg/feedback/tooltip-glow.svg")} alt="" draggable={false} />
+      </div>
+      <div className={s.morphFrom} aria-hidden>
+        <RateContent filled={RATING} />
+      </div>
+      <div className={s.morphTo}>
+        <h2 className={s.thanksTitle}>Благодарим за честность</h2>
+        <p className={s.thanksText}>
+          Понимаю, что время — ценный ресурс.
+          <br />
+          Если описанная проблема мешает работе прямо сейчас, я могу подсказать быстрое решение или альтернативный
+          способ
+        </p>
+      </div>
     </section>
   );
 }

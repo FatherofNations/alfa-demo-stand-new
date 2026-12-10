@@ -259,22 +259,11 @@
   }
 }
 
-/* 18: карточка оценки «уходит в шарик» — сжимается к углу, размывается и гаснет */
-.card[data-out] {
-  animation: card-out 0.42s cubic-bezier(0.4, 0, 1, 1) 0.1s both;
-  pointer-events: none;
-}
-
-@keyframes card-out {
-  to {
-    opacity: 0;
-    transform: translate(-16px, 20px) scale(0.86);
-    filter: blur(8px);
-  }
-}
-
-/* ── Подсказка «Благодарим за честность» (Figma «Onboarding Tooltip»: 374×226, x 112, y 601) ── */
-.thanks {
+/* ── 18: морф «Оценка» → «Благодарим за честность» (Figma «Onboarding Tooltip»: 374×226, x 112, y 601) ──
+   Форма одна: левый нижний угол у шарика на месте, размер и фон плавно перетекают,
+   содержимое растворяется с лёгким размытием и подменяется. */
+.morph {
+  --morph-ease: cubic-bezier(0.32, 0.72, 0, 1);
   position: absolute;
   left: 112px;
   bottom: 73px;
@@ -282,19 +271,104 @@
   width: 374px;
   height: 226px;
   overflow: hidden;
-  padding: 32px;
   border-radius: 24px;
-  background: white;
   box-shadow:
     0 20px 24px rgba(0, 0, 0, 0.08),
     0 12px 16px rgba(0, 0, 0, 0.04),
     0 4px 8px rgba(0, 0, 0, 0.04),
     0 0 1px rgba(0, 0, 0, 0.04);
-  transform-origin: 0% 100%;
-  animation:
-    card-in 0.85s cubic-bezier(0.32, 0.72, 0, 1) 0.3s both,
-    fade 0.3s ease-out 0.3s both;
-  animation-timing-function: var(--spring-soft), ease-out;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: morph-size 0.95s var(--morph-ease) 0.15s both;
+}
+
+@keyframes morph-size {
+  from {
+    width: 393px;
+    height: 256px;
+    box-shadow:
+      0 20px 24px rgba(0, 0, 0, 0),
+      0 12px 16px rgba(0, 0, 0, 0),
+      0 4px 8px rgba(0, 0, 0, 0),
+      0 0 1px rgba(0, 0, 0, 0);
+  }
+}
+
+/* фон карточки оценки — стекло с белой обводкой; уходит, открывая белый */
+.morphGlass,
+.morphWhite {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.morphGlass {
+  z-index: 1;
+  border: 2px solid white;
+  background: radial-gradient(
+    ellipse 460.9px 246.8px at 89.9px 135px,
+    white,
+    rgba(255, 255, 255, 0.4)
+  );
+  box-shadow: inset 0 4px 64px rgba(255, 255, 255, 0.25);
+  animation: fade-out 0.7s ease-in-out 0.15s both;
+}
+
+.morphWhite {
+  background: white;
+}
+
+/* содержимое прибито к левому нижнему углу — пока форма меняется, оно не «едет» */
+.morphFrom,
+.morphTo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+.morphFrom {
+  width: 393px;
+  height: 256px;
+  transform-origin: 30% 60%;
+  animation: morph-out 0.42s cubic-bezier(0.4, 0, 0.6, 1) 0.15s both;
+}
+
+/* звёзды уже горят — не подпрыгивают заново */
+.morphFrom .star svg,
+.morphFrom .star b {
+  animation: none;
+}
+
+.morphTo {
+  width: 374px;
+  height: 226px;
+  padding: 32px;
+  transform-origin: 30% 60%;
+  animation: morph-in 0.7s var(--morph-ease) 0.38s both;
+}
+
+/* iOS-замена текста: старый уплывает вверх и тает в размытии, новый всплывает снизу из размытия */
+@keyframes morph-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    filter: blur(10px);
+  }
+}
+
+@keyframes morph-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    filter: blur(10px);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* сиреневое свечение в правом верхнем углу: круг 410 в слое 610 (поля размытия 100) */
@@ -306,7 +380,7 @@
   height: 610px;
   max-width: none;
   pointer-events: none;
-  animation: fade 1.2s ease-out 0.55s both;
+  animation: fade 1s ease-out 0.4s both;
 }
 
 .thanksTitle {
@@ -314,7 +388,6 @@
   font: 700 22px / 26px var(--font-ui);
   letter-spacing: 0.2px;
   color: rgba(3, 3, 6, 0.88);
-  animation: content-in 0.6s var(--ease-out) 0.48s both;
 }
 
 .thanksText {
@@ -323,7 +396,6 @@
   font: 400 16px / 24px var(--font-ui);
   letter-spacing: -0.24px;
   color: rgba(3, 3, 6, 0.88);
-  animation: content-in 0.6s var(--ease-out) 0.56s both;
 }
 
 @keyframes fade {
@@ -340,7 +412,8 @@
     transition: none !important;
   }
 
-  .card[data-out] {
+  .morphFrom,
+  .morphGlass {
     opacity: 0;
   }
 }

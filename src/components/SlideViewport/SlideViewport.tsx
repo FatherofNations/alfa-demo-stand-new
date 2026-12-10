@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, type AnimationEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { PageFrame } from "@/components/PageFrame/PageFrame";
+import { SkeletonCurtain } from "@/components/Skeleton/SkeletonCurtain";
 import type { Slide } from "@/scenarios";
 import styles from "./SlideViewport.module.css";
 
@@ -25,8 +26,14 @@ const SWIPE_VELOCITY = 0.35;
 /** За какое время (мс) в конце жеста считаем скорость флика */
 const VELOCITY_WINDOW = 100;
 
-/** Слайд на экране. gen растёт при каждой смене — повторный заход на слайд монтирует его заново. */
-type Shown = { index: number; gen: number };
+/**
+ * Слайд на экране. gen растёт при каждой смене — повторный заход на слайд монтирует его заново.
+ * skeleton — страница показывается впервые за прогон: сначала скелет.
+ */
+type Shown = { index: number; gen: number; skeleton?: boolean };
+
+/** Слайды со скелетом, уже показанные в этом прогоне (сбрасывается на первом слайде) */
+const seenSkeleton = new Set<string>();
 
 const noop = () => {};
 
@@ -38,13 +45,23 @@ const noop = () => {};
  */
 export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, className }: SlideViewportProps) {
   const [view, setView] = useState<{ current: Shown; leaving: Shown | null }>({
-    current: { index, gen: 0 },
+    current: { index, gen: 0, skeleton: !!slides[index]?.skeleton },
     leaving: null,
   });
   // Смена слайда — производное состояние: фиксируем уходящий прямо в рендере
   if (view.current.index !== index) {
-    setView({ current: { index, gen: view.current.gen + 1 }, leaving: view.current });
+    const next = slides[index];
+    const skeleton = !!next?.skeleton && !seenSkeleton.has(next.id);
+    setView({ current: { index, gen: view.current.gen + 1, skeleton }, leaving: view.current });
   }
+
+  // отмечаем показанные страницы; новый прогон с начала — скелеты снова
+  const current = view.current;
+  const currentSlide = slides[current.index];
+  useEffect(() => {
+    if (current.index === 0) seenSkeleton.clear();
+    if (currentSlide?.skeleton) seenSkeleton.add(currentSlide.id);
+  }, [current, currentSlide]);
 
   const drag = useRef<{
     id: number;
@@ -138,6 +155,7 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
             {Component ? (
               <PageFrame>
                 <Component active={active} onDone={active ? onDone : noop} />
+                {shown.skeleton && <SkeletonCurtain />}
               </PageFrame>
             ) : slide.image ? (
               <Picture name={slide.image} alt={slide.alt} className={styles.image} priority={active} />

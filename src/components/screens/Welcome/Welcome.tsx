@@ -6,7 +6,6 @@ import { Stage } from "@/components/Stage/Stage";
 import { DodgeGlow } from "@/components/Glow/Glow";
 import { BakedBackground, BakedPlanet } from "@/components/Baked/Baked";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
-import { asset } from "@/lib/basePath";
 import type { DodgePairSpec } from "@/lib/glow";
 import type { ScenarioId } from "@/scenarios";
 import { reducedMotion } from "@/components/motion/reducedMotion";
@@ -55,16 +54,6 @@ const roleCards: readonly CardSpec[] = [
     },
   },
 ];
-
-function HomeLabel() {
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={asset("/svg/welcome/house-line.svg")} alt="" width={24} height={24} draggable={false} />
-      Главная
-    </>
-  );
-}
 
 /** Содержимое карточки: свечение, человек, подпись, бейдж */
 function CardFace({ card, viewed }: { card: CardSpec; viewed: boolean }) {
@@ -157,7 +146,14 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
   };
 
   return (
-    <Stage background={<BakedBackground name="welcome/background" desktop="welcome/background-desktop" />}>
+    <Stage
+      background={
+        // фон поднимается вместе с планетой: в нём запечена её размытая копия
+        <div className={styles.planetRise}>
+          <BakedBackground name="welcome/background" desktop="welcome/background-desktop" />
+        </div>
+      }
+    >
       <h1 className={`${styles.title} ${styles.tablet}`}>Выберите сегмент бизнеса</h1>
       <h1 className={`${styles.title} ${styles.desktop}`}>
         Выберите свою роль
@@ -165,12 +161,12 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
       </h1>
 
       <div className={styles.cards}>
-        {roleCards.map((card) => (
+        {roleCards.map((card, i) => (
           <button
             key={card.id}
             type="button"
             className={`${styles.card} ${styles.welcomeCard} ${styles[card.id]}`}
-            style={expanding?.card.id === card.id ? ({ visibility: "hidden" } as CSSProperties) : undefined}
+            style={{ "--i": i, ...(expanding?.card.id === card.id ? { visibility: "hidden" } : {}) } as CSSProperties}
             onClick={(e) => select(card, e.currentTarget)}
           >
             <CardFace card={card} viewed={viewed.has(card.id)} />
@@ -178,9 +174,10 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
         ))}
       </div>
 
-      {/* круг планеты перекрывает низ карточек, как в макете */}
-      <BakedPlanet name="welcome/planet" top={620} desktop="welcome/planet-desktop" desktopTop={705} />
-      <span className={styles.home}><HomeLabel /></span>
+      {/* круг планеты перекрывает низ карточек, как в макете; при появлении — выплывает снизу */}
+      <div className={styles.planetRise}>
+        <BakedPlanet name="welcome/planet" top={620} desktop="welcome/planet-desktop" desktopTop={705} />
+      </div>
 
       {expanding ? (
         <ExpandOverlay

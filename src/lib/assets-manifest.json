@@ -149,6 +149,26 @@
     "height": 64,
     "alpha": true
   },
+  "benefits/friday-coin": {
+    "width": 186,
+    "height": 186,
+    "alpha": true
+  },
+  "benefits/friday-green": {
+    "width": 186,
+    "height": 186,
+    "alpha": true
+  },
+  "benefits/friday-purple": {
+    "width": 186,
+    "height": 186,
+    "alpha": true
+  },
+  "benefits/friday-red": {
+    "width": 186,
+    "height": 186,
+    "alpha": true
+  },
   "benefits/friend": {
     "width": 40,
     "height": 40,
@@ -507,6 +527,16 @@
   "onboarding/entrepreneur": {
     "width": 140,
     "height": 216,
+    "alpha": true
+  },
+  "onboarding/intro-accountant": {
+    "width": 174,
+    "height": 215,
+    "alpha": true
+  },
+  "onboarding/intro-entrepreneur": {
+    "width": 141,
+    "height": 215,
     "alpha": true
   },
   "onboarding-ksb/boss": {

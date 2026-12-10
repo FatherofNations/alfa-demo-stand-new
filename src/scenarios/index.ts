@@ -2,6 +2,7 @@ import { createElement, type ComponentType } from "react";
 import type { AssetName } from "@/components/Picture/Picture";
 import manifest from "@/lib/assets-manifest.json";
 import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
+import { IntroScene } from "@/slides/small/onboarding/IntroScene";
 import { IntroVideo } from "@/slides/small/onboarding/IntroVideo";
 import { PersonaSwitchVideo } from "@/slides/small/persona/PersonaSwitchVideo";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
@@ -51,6 +52,8 @@ export type Slide = {
    * а уходящий ещё секунду лежит снизу (слайд сам анимирует переход, напр. общим элементом).
    */
   enter?: "cut";
+  /** Первый показ страницы — со скелетной загрузкой (components/Skeleton) */
+  skeleton?: true;
 };
 
 export type Persona = {
@@ -87,7 +90,7 @@ const KSB_ONBOARDING = assetsIn("onboarding-ksb");
 const BOSS = assetsIn("ksb-boss");
 const EXPERT = assetsIn("ksb-expert");
 
-type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter">;
+type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton">;
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
@@ -111,6 +114,9 @@ const START: Live[] = [
   { component: LoginFaceId, preload: LOGIN },
 ];
 
+// false возвращает вводный ролик.
+const INTRO_AS_LAYOUT = true;
+
 /**
  * Figma 6884:677413 «Сценарии», верхняя дорожка «ММБ»: вход и настройка главной,
  * затем подсценарии — подписи над группами экранов в макете.
@@ -121,9 +127,12 @@ const SMALL: Chapter[] = [
     [
       { ...START[0], persona: PERSONAS.entrepreneur },
       START[1],
-      // временно вместо экранов 3–5 (MmbHello, MmbPersona, MmbSetupScreen): ролик входа
-      { component: IntroVideo, preload: ACCOUNTANT, persona: PERSONAS.accountant },
-      { component: AccountantScreen, preload: ACCOUNTANT },
+      {
+        component: INTRO_AS_LAYOUT ? IntroScene : IntroVideo,
+        preload: INTRO_AS_LAYOUT ? [...ACCOUNTANT, ...assetsIn("onboarding")] : ACCOUNTANT,
+        persona: PERSONAS.accountant,
+      },
+      { component: AccountantScreen, preload: ACCOUNTANT, skeleton: true },
       { component: AccountantScroll, preload: ACCOUNTANT },
       // розовый круг выбирает «Предприниматель» в «Вид главной» — дальше дашборд предпринимателя
       { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME], tap: '[data-role="Предприниматель"]' },
@@ -151,7 +160,8 @@ const SMALL: Chapter[] = [
     [
       { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]' },
       { component: FeedbackStars, preload: FEEDBACK },
-      { component: FeedbackThanks, preload: FEEDBACK },
+      // карточка сама морфится в ответ — без растворения слайда поверх старой карточки
+      { component: FeedbackThanks, preload: FEEDBACK, enter: "cut" },
     ],
   ],
   [
@@ -180,7 +190,7 @@ const LARGE: Chapter[] = [
       { component: still(KsbOrb), preload: KSB_ONBOARDING },
       { component: still(KsbWelcome), preload: KSB_ONBOARDING },
       { component: still(KsbPersona), preload: KSB_ONBOARDING, tap: '[data-persona="boss"]' },
-      { component: BossScreen, preload: BOSS },
+      { component: BossScreen, preload: BOSS, skeleton: true },
       { component: BossScroll, preload: BOSS },
       { component: BossZoom, preload: BOSS, tap: '[data-mode="expert"]' },
     ],
@@ -188,7 +198,7 @@ const LARGE: Chapter[] = [
   [
     "Узнать сколько денег на счетах",
     [
-      { component: ExpertScreen, preload: EXPERT, tap: '[data-part="assistant-bar"]', persona: PERSONAS.expert },
+      { component: ExpertScreen, preload: EXPERT, tap: '[data-part="assistant-bar"]', persona: PERSONAS.expert, skeleton: true },
       { component: AccountsChat, preload: [...EXPERT, ...ASSISTANT] },
     ],
   ],

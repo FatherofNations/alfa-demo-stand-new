@@ -95,6 +95,23 @@
   filter: blur(24px);
 }
 
+/* Луп иллюстрации: квадрат 300×300 вокруг картинки (с запасом под тень), белый фон исчезает
+   при умножении. Пока ролик не заиграл, видна статичная картинка; заиграл — она скрывается. */
+.cardVideo {
+  position: absolute;
+  left: -50px;
+  top: -35px;
+  width: 300px;
+  height: 300px;
+  max-width: none;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.cardFrame[data-playing] .cardImage {
+  opacity: 0;
+}
+
 .formTitle {
   position: relative;
   margin: 4px 0 8px;
