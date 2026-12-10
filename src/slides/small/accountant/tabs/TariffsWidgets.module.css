@@ -124,8 +124,18 @@
   background-size: 24px;
 }
 
+/* подложка «переводов юрлицам» — того же сквиркла, что у остальных: серые углы не выходят за
+   кольцо прогресса (::after поверх, его маска не режет) */
 .conditionIcon[data-icon="company"] {
-  background-image: url("../../../../../public/svg/accountant/tabs/company-transfer.svg");
+  background: none;
+}
+
+.conditionIcon[data-icon="company"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--neutral) url("../../../../../public/svg/accountant/tabs/company-transfer.svg") center / 24px no-repeat;
+  mask: url("../../../../../public/svg/accountant/curBalSquircle48.svg") center / contain no-repeat;
 }
 
 .conditionIcon[data-icon="company"]::after {

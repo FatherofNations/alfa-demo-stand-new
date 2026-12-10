@@ -7,6 +7,7 @@ import { Picture } from "@/components/Picture/Picture";
 import { Entrance } from "@/components/motion/Entrance";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { HOME_SALARY, HomeDashboard } from "@/slides/small/home/HomeDashboard";
+import { LiveAssistant } from "@/components/AssistantCharacter/LiveAssistant";
 import { asset } from "@/lib/basePath";
 import s from "./FeedbackScreens.module.css";
 
@@ -67,12 +68,14 @@ function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   );
 }
 
-/** Шарик Альфа-Интеллекта (Figma «Шарик», 149×149), наполовину за нижним краем */
+/**
+ * Шарик Альфа-Интеллекта (Figma «Шарик», 149×149), наполовину за нижним краем — тот же живой
+ * шарик с глазами, что в первом входе; смотрит вверх-вправо, на карточку отзыва
+ */
 function Orb({ enter }: { enter: boolean }) {
   return (
     <div className={s.orb} data-in={enter || undefined} aria-hidden>
-      <img className={s.orbBg} src={asset("/svg/feedback/orb.svg")} alt="" draggable={false} />
-      <img className={s.orbSparkles} src={asset("/svg/feedback/orb-sparkles.svg")} alt="" draggable={false} />
+      <LiveAssistant className={s.orbLive} gaze={[14, -10]} />
     </div>
   );
 }

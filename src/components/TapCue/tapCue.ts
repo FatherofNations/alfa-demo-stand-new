@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
-import { IDLE_TO_LOGO, LOGO_TO_IDLE, durationOf, eyesElement } from "./lottieEyes";
+import { eyesElement } from "./lottieEyes";
 import { CURSOR, FLIGHT_EASE } from "./cursorConfig";
 import { arcFrames } from "./cursorMotion";
 
@@ -134,10 +134,6 @@ const CURSOR_DART = `<svg width="38" height="39" viewBox="-2 -2 38 39" fill="non
 const DART_ANGLE = 30.85;
 /** Пилюля относительно острия (макет): правый край на 37 левее, низ на 9 выше */
 export const PILL = { w: 224, h: 58, dx: 37, dy: 9 };
-/** Глаза раскрываются из искры чуть быстрее исходника (1 с → 0,8 с), чтобы успеть до прилёта */
-export const EYES_OPEN_SPEED = 1.25;
-/** Кадр idle-to-logo, на котором глаза сливаются в искру, — совмещаем его с нажатием */
-export const EYES_MERGE = 31;
 /** Поле от края страницы, rem */
 export const EDGE = 12;
 
@@ -281,7 +277,7 @@ export function cursorElement({ down, mirror }: CursorPose) {
   Object.assign(travel.style, { position: "absolute", left: "0", top: "0", willChange: "transform" });
   travel.append(ripple, body);
   root.append(travel);
-  return { root, travel, body, ripple, arrow, label, drawEyes: eyes.draw };
+  return { root, travel, body, ripple, arrow, label, blinkEyes: eyes.blink };
 }
 
 type Point = { x: number; y: number };
@@ -521,7 +517,7 @@ export function cursorVisual(
   const W = page.offsetWidth / rem;
   const H = page.offsetHeight / rem;
   const pose = given ?? poseAt(W, H, x, y);
-  const { root, travel, body, ripple, arrow, label, drawEyes } = cursorElement(pose);
+  const { root, travel, body, ripple, arrow, label, blinkEyes } = cursorElement(pose);
 
   const flightStart = visible ? 0 : C_FLIGHT_START;
   const pressAt = flightStart + C_MOVE + CURSOR.settle;
@@ -584,20 +580,10 @@ export function cursorVisual(
     { duration: 520, delay: pressAt + C_PRESS * 0.5, easing: EASE_OUT, fill: "forwards" },
   );
 
-  // Глаза: курсор появляется искрой-логотипом, на подлёте она раскалывается на два глаза —
-  // «оглядывается»; перед кликом глаза сходятся и сливаются обратно в искру ровно в момент
-  // нажатия (слияние — кадр EYES_MERGE анимации idle-to-logo), дальше искра держится до конца.
-  const toIdle = durationOf(LOGO_TO_IDLE) / EYES_OPEN_SPEED;
-  const toLogoAt = pressAt - (EYES_MERGE / IDLE_TO_LOGO.fr) * 1000;
-  const fps = (ms: number, fr: number) => (ms / 1000) * fr;
-  const tick = (ms: number) => {
-    if (ms < toLogoAt) {
-      const opening = Math.max(0, Math.min(ms - flightStart, toIdle));
-      drawEyes(LOGO_TO_IDLE, fps(opening * EYES_OPEN_SPEED, LOGO_TO_IDLE.fr));
-    }
-    else drawEyes(IDLE_TO_LOGO, fps(ms - toLogoAt, IDLE_TO_LOGO.fr));
-  };
-  tick(0);
+  // Глаза — Idle-Blink (моргают и дышат) по общим часам: у всех курсоров одна фаза, поэтому
+  // курсор, продолжающий путь с прошлого слайда, не начинает моргание заново
+  const tick = () => blinkEyes(performance.now());
+  tick();
 
   return {
     nodes: [root],

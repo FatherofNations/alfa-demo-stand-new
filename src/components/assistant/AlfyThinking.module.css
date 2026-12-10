@@ -1,0 +1,16 @@
+/* ds-alchemy: слот 24×24, сама петля визуально ×1.7 */
+.slot {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.loop {
+  display: block;
+  overflow: visible;
+  width: 24px;
+  height: 24px;
+  transform: scale(1.7);
+}

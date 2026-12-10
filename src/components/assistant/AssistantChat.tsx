@@ -1,5 +1,6 @@
 "use client";
 
+import { AlfyThinking } from "./AlfyThinking";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Grow } from "@/components/motion/Grow";
 import { reducedMotion } from "@/components/motion/reducedMotion";
@@ -12,7 +13,6 @@ import {
   Suggestions,
   UserMessage,
 } from "./messages";
-import { asset } from "@/lib/basePath";
 import s from "./AssistantChat.module.css";
 
 /**
@@ -23,7 +23,7 @@ import s from "./AssistantChat.module.css";
  *  - каждое новое сообщение занимает место плавно: высота строки растёт от 0, и вся
  *    лента мягко уезжает вверх (колонка прижата к низу, над полем ввода);
  *  - пузырь пользователя «выпрыгивает» из правого нижнего угла с лёгким перелётом;
- *  - ответ ассистента: сначала три точки «печатает», потом текст проявляется сверху вниз
+ *  - ответ ассистента: сначала логотип-петля «печатает», потом текст проявляется сверху вниз
  *    мягкой маской с расфокусом, следом — кнопки действий.
  *
  * Диалог, растянутый на несколько слайдов: `history` — то, что уже было на прошлом слайде
@@ -242,9 +242,8 @@ function Item({ item, phase, animate }: { item: Shown; phase: Phase; animate: bo
 function Thinking({ label }: { label: string }) {
   return (
     <div className={s.thinking} aria-label="Ассистент думает">
-      {/* eslint-disable-next-line @next/next/no-img-element -- локальный SVG */}
-      <img src={asset("/svg/assistant/neuro-24.svg")} alt="" width={24} height={24} draggable={false} />
-      <span>{label}</span>
+      <AlfyThinking />
+      <span className={s.thinkingLabel}>{label}</span>
     </div>
   );
 }
@@ -252,9 +251,7 @@ function Thinking({ label }: { label: string }) {
 function Typing() {
   return (
     <div className={s.typing} aria-label="Ассистент печатает">
-      <i />
-      <i />
-      <i />
+      <AlfyThinking />
     </div>
   );
 }

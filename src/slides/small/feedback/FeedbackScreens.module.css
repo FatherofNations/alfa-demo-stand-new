@@ -39,40 +39,27 @@
   animation: fade 1.2s ease-out 0.45s both;
 }
 
-/* ── Шарик Альфа-Интеллекта: left −17, top 814, 149×149 ── */
+/* ── Шарик Альфа-Интеллекта (Figma: left −17, top 814, 149×149) — на 5% меньше и на 15 px
+   ближе к правому верхнему углу, чтобы глаза было лучше видно ── */
 .orb {
   position: absolute;
-  left: -17px;
-  bottom: -63px;
+  left: -2px;
+  bottom: -48px;
   z-index: 3;
-  width: 149px;
-  height: 149px;
+  width: 141.5px;
+  height: 141.5px;
   pointer-events: none;
   transform-origin: 50% 50%;
 }
 
-.orbBg {
-  display: block;
+.orbLive {
   width: 100%;
   height: 100%;
 }
 
-.orbSparkles {
-  position: absolute;
-  left: 49px;
-  top: 29.8px;
-  width: 73.65px;
-  height: 27.9px;
-}
-
-/* надувается из угла с пружинкой, искры проворачиваются и вспыхивают */
+/* надувается из угла с пружинкой */
 .orb[data-in] {
   animation: orb-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
-  animation-timing-function: var(--spring);
-}
-
-.orb[data-in] .orbSparkles {
-  animation: sparkles-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.72s both;
   animation-timing-function: var(--spring);
 }
 
@@ -82,19 +69,13 @@
   }
 }
 
-@keyframes sparkles-in {
-  from {
-    opacity: 0;
-    transform: scale(0.3) rotate(-35deg);
-  }
-}
-
 /* Стекло карточки оценки сохраняется на всём протяжении морфа. */
 .card,
 .morph {
   position: absolute;
-  left: 112px;
-  bottom: 73px;
+  /* Figma: x 112, низ 73; сдвинута вслед за шариком на 15 px вправо-вверх */
+  left: 127px;
+  bottom: 88px;
   z-index: 2;
   border: 2px solid white;
   border-radius: 24px;

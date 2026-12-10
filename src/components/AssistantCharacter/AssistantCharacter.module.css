@@ -25,3 +25,10 @@
 .layer[data-logo-morph] {
   mix-blend-mode: plus-lighter;
 }
+
+/* живой шарик (LiveAssistant): поверхность и глаза заполняют родителя */
+.live {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}

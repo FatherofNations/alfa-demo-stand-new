@@ -1,12 +1,9 @@
 "use client";
 
 import { scaleOf } from "@/components/motion/reducedMotion";
-import { IDLE_TO_LOGO, LOGO_TO_IDLE, durationOf } from "./lottieEyes";
 import { CURSOR, FLIGHT_EASE, PRESS_EASE, SPRING_EASE } from "./cursorConfig";
 import { arcFrames } from "./cursorMotion";
 import {
-  EYES_MERGE,
-  EYES_OPEN_SPEED,
   contentRect,
   cursorElement,
   cursorMemory,
@@ -90,22 +87,11 @@ export function playTapChain(
   dropKeptCursor();
   page.append(root);
 
-  // Глаза: раскрываются из искры на подлёте, к каждому нажатию сливаются обратно в искру
-  const openFor = durationOf(LOGO_TO_IDLE) / EYES_OPEN_SPEED;
-  const mergeLead = (EYES_MERGE / IDLE_TO_LOGO.fr) * 1000;
-  let openedAt = performance.now();
-  let pressAt = Infinity;
+  // Глаза — Idle-Blink по общим часам (как у одиночного клика)
   let alive = true;
   const eyes = () => {
     if (!alive) return;
-    const now = performance.now();
-    if (now < pressAt - mergeLead) {
-      const ms = Math.min(now - openedAt, openFor) * EYES_OPEN_SPEED;
-      parts.drawEyes(LOGO_TO_IDLE, (Math.max(0, ms) / 1000) * LOGO_TO_IDLE.fr);
-    } else {
-      const ms = Math.min(now - (pressAt - mergeLead), durationOf(IDLE_TO_LOGO));
-      parts.drawEyes(IDLE_TO_LOGO, (ms / 1000) * IDLE_TO_LOGO.fr);
-    }
+    parts.blinkEyes(performance.now());
     requestAnimationFrame(eyes);
   };
 
@@ -172,7 +158,6 @@ export function playTapChain(
           const next = cursorElement(target);
           root.replaceChildren(...next.root.childNodes);
           parts = { ...next, root };
-          openedAt = performance.now();
         }
       }
       const flight = i === 0 ? CURSOR.flight : CURSOR.chain.flight;
@@ -199,7 +184,6 @@ export function playTapChain(
       if (appear) {
         parts.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: flight * CURSOR.fadeInPart, delay, fill: "both" });
       }
-      pressAt = performance.now() + delay + flight + CURSOR.settle;
       await path.finished.catch(() => undefined);
       if (signal?.aborted) return;
       if (CURSOR.settle) await sleep(CURSOR.settle);
@@ -227,9 +211,7 @@ export function playTapChain(
       if (i === steps.length - 1) done();
       await sleep(CURSOR.hold + CURSOR.release);
       if (i < steps.length - 1) {
-        // глаза снова раскрываются; курсор стоит на месте, пока не появится следующая цель
-        openedAt = performance.now();
-        pressAt = Infinity;
+        // курсор стоит на месте, пока не появится следующая цель
         await sleep(pauses[i] ?? CURSOR.chain.gap);
       }
     }

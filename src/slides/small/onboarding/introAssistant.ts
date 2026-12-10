@@ -107,8 +107,7 @@ export function createAssistantDraw(face: HTMLElement, reduced: boolean) {
       }
     }
 
-    // Звезда оседает ровно в центре шара (без «палочки» логотипа под ней)
-    const settle = reduced ? Number(ending) : easeBetween(time, 35.6, 36.1);
-    morph.style.transform = `scale(${mix(1, 0.72, settle)})`;
+    // Звезда — как состояние logo в ds-alchemy: последний кадр Idle-to-Logo без масштабирования,
+    // ровно половина диаметра шара, по центру
   };
 }

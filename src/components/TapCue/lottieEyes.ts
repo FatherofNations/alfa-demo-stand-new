@@ -3,12 +3,14 @@
  *  - logo-to-idle: искра-логотип раскалывается на два глаза (с перелётом и пружинкой);
  *  - idle-to-logo: глаза сближаются, поворачиваются и сливаются обратно в искру.
  * Обе — 60 кадров при 60 fps, один слой из двух фигур с белой заливкой.
+ * Курсор сейчас показывает только Idle-Blink (ниже); переходы остались для шара первого входа.
  *
  * Тянуть ради них lottie-web (~250 КБ) незачем: в файлах только анимированные контуры и
  * трансформы групп с безье-сглаживанием — их и считаем сами, рисуя в обычный SVG.
  */
 import idleToLogo from "./lottie/idle-to-logo.json";
 import logoToIdle from "./lottie/logo-to-idle.json";
+import idleBlink from "./lottie/idle-blink.json";
 
 type Num = number | number[];
 type Key<T> = { t: number; s: T; o?: { x: Num; y: Num }; i?: { x: Num; y: Num } };
@@ -102,10 +104,37 @@ export function eyeAnimationFrame(anim: Anim, f: number) {
 }
 
 /**
+ * Idle-Blink (003_Idle_Blink от дизайнера): глаза моргают (кадры 0–16), потом 3 с слегка «дышат».
+ * Устроена иначе, чем переходы: слой Eyes без групп — две фигуры с покадровыми контурами,
+ * трансформ слоя (центр 560, масштаб 700%) общий. Матовая маска-круг для курсора не нужна.
+ */
+type BlinkAnim = { fr: number; op: number; layers: { nm: string; shapes: { ty: string; ks?: Prop<Path[]> }[] }[] };
+export const IDLE_BLINK = idleBlink as unknown as BlinkAnim;
+const blinkShapes = IDLE_BLINK.layers
+  .find((layer) => layer.nm === "Eyes")!
+  .shapes.filter((shape) => shape.ty === "sh")
+  .map((shape) => shape.ks!);
+const BLINK_TRANSFORM = "translate(560 560) scale(7 7)";
+
+/** Обе фигуры Idle-Blink в кадре `f` (зациклено) */
+export function blinkFrame(f: number) {
+  const frame = ((f % (IDLE_BLINK.op - 1)) + IDLE_BLINK.op - 1) % (IDLE_BLINK.op - 1);
+  return blinkShapes.map((ks) => ({ d: pathData(value(ks, frame, mixPath)[0]), transform: BLINK_TRANSFORM }));
+}
+
+/**
+ * Глаза курсора всё время в Idle-Blink: моргают раз в цикл (3 с) и дышат. Сдвиг фазы —
+ * чтобы первое моргание пришлось на подлёт к цели, а не на невидимое начало.
+ */
+export const BLINK_PHASE_MS = 640;
+export const blinkFrameAt = (ms: number) => ((ms - BLINK_PHASE_MS) / 1000) * IDLE_BLINK.fr;
+
+/**
  * Рамка, в которую влезают и глаза, и искра во всех кадрах обеих анимаций (холст 1120×1120):
  * глаза — по x 362…759, искра — ±140 вокруг центра 556. Пропорция 28×22, как место под иконку.
  */
-export const EYES_VIEWBOX = "348 391 424 333";
+// y — по центру глаз Idle-Blink (в переходах искра была чуть ниже)
+export const EYES_VIEWBOX = "348 365 424 333";
 
 /** SVG с глазами и функция, которая рисует в нём кадр `f` анимации `anim` */
 export function eyesElement() {
@@ -123,7 +152,14 @@ export function eyesElement() {
       paths[n].setAttribute("transform", s.transform);
     });
   };
-  return { svg, draw };
+  /** Кадр Idle-Blink через `ms` после появления курсора */
+  const blink = (ms: number) => {
+    blinkFrame(blinkFrameAt(ms)).forEach((s, n) => {
+      paths[n].setAttribute("d", s.d);
+      paths[n].setAttribute("transform", s.transform);
+    });
+  };
+  return { svg, draw, blink };
 }
 
 /** Длительность анимации при скорости 1, мс */
