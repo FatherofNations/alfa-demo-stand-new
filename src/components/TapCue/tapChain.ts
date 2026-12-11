@@ -204,7 +204,7 @@ export function playTapChain(
         [
           { transform: "scale(1)", easing: PRESS_EASE },
           { transform: `scale(${CURSOR.pressScale})`, offset: CURSOR.press / press },
-          { transform: `scale(${CURSOR.pressScale})`, offset: (CURSOR.press + CURSOR.hold) / press, easing: SPRING_EASE },
+          { transform: `scale(${CURSOR.pressScale})`, offset: (CURSOR.press + CURSOR.hold) / press, easing: "linear" },
           { transform: "scale(1)" },
         ],
         { duration: press },

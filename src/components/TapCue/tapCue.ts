@@ -384,6 +384,8 @@ let kept: {
   timer: number;
   /** До какого момента курсор ещё полностью виден (после — гаснет); keep — бесконечно */
   until: number;
+  /** Когда нажал (performance.now) — следующий клик не раньше CURSOR.between */
+  pressed: number;
 } | null = null;
 /** Сколько оставленный курсор ждёт следующего клика, потом гаснет сам */
 const KEPT_TIMEOUT = 12000;
@@ -409,6 +411,48 @@ function liftCursor(root: HTMLElement, page: HTMLElement) {
     transformOrigin: "0 0",
   } satisfies Partial<CSSStyleDeclaration>);
   document.body.append(root);
+}
+
+/**
+ * Оставленный курсор (keep) мешает открывшемуся окну — отъехать в сторону: вбок от `avoid`,
+ * чтобы ни стрелка, ни пилюля не лежали на его тексте. Следующий клик поедет уже отсюда.
+ * Курсор не мешает — ничего не делает.
+ */
+export function parkKeptCursor(avoid: HTMLElement, gap = 24) {
+  if (!kept) return;
+  const { root } = kept;
+  const page = avoid.closest<HTMLElement>("[data-page-frame]");
+  if (!page || !root.isConnected) return;
+  const k = scaleOf(page);
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+  // рамка курсора целиком (стрелка + пилюля) и окна — экранные px
+  const parts = [...root.querySelectorAll("*")].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+  if (!parts.length) return;
+  const c = {
+    left: Math.min(...parts.map((r) => r.left)),
+    right: Math.max(...parts.map((r) => r.right)),
+    top: Math.min(...parts.map((r) => r.top)),
+    bottom: Math.max(...parts.map((r) => r.bottom)),
+  };
+  const a = avoid.getBoundingClientRect();
+  if (c.right < a.left || c.left > a.right || c.bottom < a.top || c.top > a.bottom) return;
+  const pad = gap * rem * k;
+  const p = page.getBoundingClientRect();
+  // влево от окна, если там хватает места, иначе вправо; по высоте — не выше и не ниже окна
+  const toLeft = a.left - pad - (c.right - c.left) >= p.left;
+  const dx = toLeft ? a.left - pad - c.right : a.right + pad - c.left;
+  const dy = Math.min(Math.max(c.top, a.top), a.bottom - (c.bottom - c.top)) - c.top;
+  const x = parseFloat(root.style.left) + dx;
+  const y = parseFloat(root.style.top) + dy;
+  root.animate(
+    [{ left: root.style.left, top: root.style.top }, { left: `${x}px`, top: `${y}px` }],
+    { duration: CURSOR.flight, easing: "linear" },
+  );
+  root.style.left = `${x}px`;
+  root.style.top = `${y}px`;
+  const spot = { ...kept.spot, x: kept.spot.x + dx / k, y: kept.spot.y + dy / k };
+  kept.spot = spot;
+  rememberCursor(spot);
 }
 
 /** Проиграть касание по элементам; промис — когда пора листать */
@@ -456,6 +500,8 @@ export function playTap(
   );
   // ещё не начавший гаснуть курсор продолжает путь сам, без второго проявления
   const continued = !!kept && performance.now() < kept.until;
+  // постоял после прошлого клика — и только потом к следующему
+  const pause = continued && kept ? Math.max(0, CURSOR.between - (performance.now() - kept.pressed)) : 0;
   if (continued) dropKeptCursor();
   else if (kept) {
     // уже гаснет — пусть догаснет сам, новый курсор проявится из той же точки
@@ -466,6 +512,7 @@ export function playTap(
       ? cursorVisual(page, start.x, start.y, {
           from: previous ?? undefined,
           visible: continued,
+          delay: pause,
           keep,
           pose,
           path: key ? { key, box: rectAround(page, start.a, start) } : undefined,
@@ -551,7 +598,7 @@ export function playTap(
         else root.remove();
       }, gone);
       dropKeptCursor();
-      kept = { root, spot, timer, until: fadeAt };
+      kept = { root, spot, timer, until: fadeAt, pressed: performance.now() };
     });
   } else {
     void wait(visual.total + 600).then(cleanup);
@@ -582,6 +629,7 @@ export function cursorVisual(
   {
     from,
     visible = false,
+    delay = 0,
     keep = false,
     pose: given,
     hold = C_HOLD,
@@ -589,8 +637,10 @@ export function cursorVisual(
   }: {
     /** Откуда ехать (локальные px страницы) и в какой позе курсор был; нет — подлёт сбоку */
     from?: CursorSpot;
-    /** Курсор уже на экране: без паузы и проявления */
+    /** Курсор уже на экране: без проявления */
     visible?: boolean;
+    /** Курсор уже на экране: сколько ещё постоять перед переездом, мс */
+    delay?: number;
     /** Не гаснуть после клика — следующий клик продолжит этот курсор */
     keep?: boolean;
     /** Поза у цели; по умолчанию — по направлению от from (poseToward) */
@@ -620,7 +670,7 @@ export function cursorVisual(
     return w;
   };
 
-  const flightStart = visible ? 0 : C_FLIGHT_START;
+  const flightStart = visible ? delay : C_FLIGHT_START;
   const pressAt = flightStart + C_MOVE + CURSOR.settle;
   const released = pressAt + C_PRESS + hold + C_RELEASE;
   const total = keep ? released : released + C_LINGER + C_FADE;
@@ -669,7 +719,7 @@ export function cursorVisual(
       { offset: at(flightStart + C_MOVE * CURSOR.fadeInPart), opacity: 1 },
       { offset: at(pressAt), opacity: 1, transform: scale(1), easing: EASE_PRESS },
       { offset: at(pressAt + C_PRESS), opacity: 1, transform: scale(CURSOR.pressScale) },
-      { offset: at(pressAt + C_PRESS + hold), opacity: 1, transform: scale(CURSOR.pressScale), easing: SPRING },
+      { offset: at(pressAt + C_PRESS + hold), opacity: 1, transform: scale(CURSOR.pressScale), easing: "linear" },
       { offset: at(released), opacity: 1, transform: scale(1) },
       ...(keep
         ? []

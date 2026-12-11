@@ -664,19 +664,6 @@
   stroke-dasharray: 5px 5px;
 }
 
-/* плюсик за правым верхним углом рамки */
-.previewPlus {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: #d2d3d9;
-  stroke-width: 1.5px;
-  stroke-linecap: round;
-}
-
 .bankPreview {
   width: 0;
   height: 22.5px;

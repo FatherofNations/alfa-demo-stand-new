@@ -3,14 +3,24 @@
 import type { SlideProps } from "@/scenarios";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
+import { useEffect, useRef } from "react";
 import { useLater } from "@/components/motion/Camera";
+import { parkKeptCursor } from "@/components/TapCue/tapCue";
 import { ExpertDashboard } from "./ExpertDashboard";
 import s from "./Multibank.module.css";
 
-function BankDialog({ open }: { open: boolean }) {
+function BankDialog({ open, park = false }: { open: boolean; park?: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  // курсор после клика по «По банкам» остаётся на месте и лёг бы на заголовок окна — отъезжает вбок
+  useEffect(() => {
+    if (!park || !open || !ref.current) return;
+    const el = ref.current;
+    const id = requestAnimationFrame(() => parkKeptCursor(el));
+    return () => cancelAnimationFrame(id);
+  }, [open, park]);
   return (
     <div className={s.overlay} data-open={open} inert={!open}>
-      <section className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="multibank-title" data-node-id="7276:461641">
+      <section ref={ref} className={s.dialog} role="dialog" aria-modal="true" aria-labelledby="multibank-title" data-node-id="7276:461641">
         <span className={s.close} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={asset("/svg/ksb/bank-dialog-close.svg")} width={16} height={16} alt="" />
@@ -26,7 +36,7 @@ function BankDialog({ open }: { open: boolean }) {
 
 export function MultibankDialog({ active }: SlideProps) {
   const open = useLater(active, 40);
-  return <ExpertDashboard><BankDialog open={open} /></ExpertDashboard>;
+  return <ExpertDashboard><BankDialog open={open} park /></ExpertDashboard>;
 }
 
 export function MultibankConnected({ active }: SlideProps) {
