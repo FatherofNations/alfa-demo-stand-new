@@ -1,0 +1,27 @@
+.accountsChat {
+  --ksb-chat-offset: 7px;
+  --ksb-chat-bottom: 152px;
+  --assistant-message-bottom: 5px;
+  --assistant-suggestions-gap: 0px;
+}
+
+.riskChat {
+  --ksb-chat-offset: -7.5px;
+  --ksb-chat-bottom: 180px;
+  --assistant-message-bottom: 0px;
+  --ksb-company-logo-size: 40px;
+  --ksb-company-logo-padding: 0px;
+  --ksb-company-logo-radius: 12px;
+  --ksb-role-label-max-width: 112px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .depositEnter [data-summary] {
+    animation: widen-summary 360ms cubic-bezier(.32,.72,0,1) both;
+  }
+}
+
+@keyframes widen-summary {
+  from { flex-basis: 226px; }
+  to { flex-basis: 244px; }
+}

@@ -217,7 +217,14 @@
   letter-spacing: 0.07px;
 }
 
+.actions > span:nth-child(1) { width: 172px; }
+.actions > span:nth-child(2) { width: 180px; }
+.actions > span:nth-child(3) { width: 173px; }
+.actions > span:nth-child(4) { width: 185px; }
+.actions > span:nth-child(5) { width: 170px; }
+
 .actions > .more {
+  width: 61px;
   background: var(--faint-line);
 }
 
@@ -267,23 +274,54 @@
     #e6e8ec;
 }
 
-.start .summary {
-  flex-basis: 209.26px;
-  padding: 14.81px 18.52px;
-  border-radius: 14.81px;
+.healthy {
+  background: rgba(38, 55, 88, 0.06);
+  text-align: center;
 }
 
 .summaryLabel {
-  position: relative;
   color: #f23f58;
+  font: 500 13px / 16px var(--font-ui);
+}
+
+.healthy .summaryLabel {
+  margin-top: 4px;
+}
+
+.healthy h2 {
+  margin-top: 6px;
+  font: 700 16px / 24px var(--font-ui);
+  letter-spacing: 0.43px;
+}
+
+.healthy p {
+  margin-top: 6px;
+  color: var(--secondary);
   font-size: 13px;
-  font-weight: 500;
   line-height: 16px;
 }
 
-.start .summaryLabel {
-  font-size: 12.04px;
-  line-height: 14.81px;
+.healthyOrb {
+  position: absolute;
+  top: 110px;
+  left: 39px;
+  width: 148px;
+  height: 82.5px;
+}
+
+.summary,
+.depositSummary {
+  display: block;
+  border: 0;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+}
+
+.summary .summaryLabel {
+  position: absolute;
+  top: 16px;
+  left: 20px;
 }
 
 .summaryIcon {
@@ -292,51 +330,51 @@
   right: 12px;
 }
 
-.start .summaryIcon {
-  top: 11.11px;
-  right: 11.11px;
-  width: 29.63px;
-  height: 29.63px;
-}
-
-.summary h2 {
+.summary strong,
+.depositSummary strong {
   position: absolute;
-  top: 67px;
+  left: 20px;
+  display: block;
   font: 700 16px / 20px var(--font-ui);
   letter-spacing: 0.43px;
 }
 
-.summary p {
+.summary strong {
+  top: 67px;
+}
+
+.salaryNote,
+.depositSummary > span {
   position: absolute;
   top: 96px;
-  max-width: 197px;
+  left: 20px;
+  max-width: 193px;
+  font: 400 14px / 20px var(--font-ui);
   letter-spacing: -0.08px;
 }
 
-.start .summary h2 {
-  top: 72.22px;
-  font-size: 14.81px;
-  line-height: 19.44px;
-  letter-spacing: 0.4px;
+.depositSummary {
+  flex-basis: 244px;
+  background: url("../../../../public/svg/ksb/deposit-glow.svg") -92.22px -67.3px no-repeat, white;
+  background-size: 486.221px 418.46px;
 }
 
-.start .summary p {
-  top: 99.07px;
-  white-space: nowrap;
-  font-size: 12px;
-  line-height: 18.52px;
-  letter-spacing: -0.24px;
-}
-
-.salary .widgets::before {
+.depositSummary img {
   position: absolute;
-  top: 134px;
-  left: 225px;
-  width: 160px;
-  height: 11px;
-  border-radius: 0 0 16px 16px;
-  background: linear-gradient(151.7deg, rgba(255, 255, 255, 0.5), transparent, rgba(255, 255, 255, 0.5));
-  content: "";
+  top: 20px;
+  left: 20px;
+}
+
+.depositSummary strong {
+  top: 72px;
+  font-weight: 500;
+  letter-spacing: 0.07px;
+}
+
+.depositSummary > span {
+  top: 120px;
+  font-size: 14.04px;
+  line-height: 17px;
 }
 
 .workList {
@@ -537,7 +575,8 @@
 }
 
 .tableTools {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 548fr) 154px minmax(341px, 506fr);
   height: 32px;
   margin-bottom: 20px;
   font-weight: 500;
@@ -553,11 +592,39 @@
   color: var(--secondary);
 }
 
-.groups > span {
-  display: grid;
-  place-items: center;
+.groups > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 100%;
   padding: 0 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.groups [data-group="companies"] { width: 133px; }
+.groups [data-group="banks"] { width: 106px; }
+.groups [data-group="currencies"] { width: 116px; }
+
+.page[data-account-view="preview"] .groups [data-group="banks"] {
+  width: 134.42px;
+  padding-inline: 10px;
+}
+
+.page[data-account-view="connected"] .groups {
+  height: 34.56px;
+}
+
+.page[data-account-view="connected"] .groups [data-group="companies"] { width: 143.56px; }
+.page[data-account-view="connected"] .groups [data-group="banks"] { width: 114.56px; }
+.page[data-account-view="connected"] .groups [data-group="currencies"] { width: 124.56px; }
+
+.bankPreview {
+  width: 35px;
+  height: 22.5px;
 }
 
 .groups .currentGroup {
@@ -595,6 +662,7 @@
 }
 
 .tableActions {
+  justify-self: end;
   gap: 20px;
 }
 
@@ -617,12 +685,13 @@
   background: var(--surface);
 }
 
-.tablePills > span:last-child {
-  padding: 0 16px 0 12px;
+.tablePills > span:first-child {
+  width: 106px;
 }
 
-.blueSpark {
-  filter: hue-rotate(222deg);
+.tablePills > span:last-child {
+  width: 124px;
+  padding: 0 16px 0 12px;
 }
 
 .table {
@@ -705,11 +774,11 @@
   border-color: #e7e8eb;
 }
 
-.table .accountRow:nth-child(odd) {
+.page[data-account-view="salary"] .table .accountRow:nth-child(odd) {
   grid-template-columns: 32px 282px repeat(5, minmax(0, 1fr));
 }
 
-.table .accountRow:last-child {
+.page[data-account-view="salary"] .table .accountRow:last-child {
   grid-template-columns: 32px 280px repeat(5, minmax(0, 1fr));
 }
 
@@ -727,4 +796,44 @@
 
 .accountRow td:last-child {
   font-weight: 500;
+}
+
+.page[data-account-view="banks"] .tableTools {
+  grid-template-columns: minmax(0, 534fr) 154px minmax(341px, 520fr);
+}
+
+.page[data-account-view="banks"] .groups .currentGroup {
+  height: 28px;
+}
+
+.alfaMark {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  height: 24px;
+  border-radius: 50%;
+  background: #ef3124;
+}
+
+.page[data-account-view="banks"] .table .accountRow {
+  grid-template-columns: 32px 260px repeat(5, minmax(0, 1fr));
+}
+
+.page[data-account-view="banks"] .table .accountRow:nth-child(2) {
+  grid-template-columns: 32px 263px repeat(5, minmax(0, 1fr));
+}
+
+.bankRows {
+  animation: show-bank-rows 260ms ease-out both;
+}
+
+@keyframes show-bank-rows {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bankRows {
+    animation: none;
+  }
 }

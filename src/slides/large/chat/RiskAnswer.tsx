@@ -1,4 +1,3 @@
-import table from "./AccountsAnswer.module.css";
 import styles from "./RiskAnswer.module.css";
 
 const payments = [
@@ -48,35 +47,35 @@ function BalanceChart() {
 
 export function RiskAnswer() {
   return (
-    <div className={table.answer}>
-      <p className={table.summary}>На зарплату 26 августа не хватает 2,8 млн ₽</p>
-      <table className={table.table}>
+    <div className={styles.answer}>
+      <p className={styles.summary}>На зарплату 26 августа не хватает 2,8 млн ₽</p>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th scope="col">Показатель</th>
-            <th scope="col" className={table.balance}>Сумма</th>
+            <th scope="col" className={styles.balance}>Сумма</th>
           </tr>
         </thead>
         <tbody>
           {payments.map(([label, amount]) => (
             <tr key={label}>
               <th scope="row">{label}</th>
-              <td className={table.balance}>{amount}</td>
+              <td className={styles.balance}>{amount}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <th scope="row">Не хватает</th>
-            <td className={table.balance}>2 800 000,00 ₽</td>
+            <td className={styles.balance}>2 800 000,00 ₽</td>
           </tr>
         </tfoot>
       </table>
       <BalanceChart />
       <p className={styles.advice}>Переведите сегодня 2,8 млн ₽ со счёта ••5250 на зарплатный счёт ••1376: маркетплейс перечислит деньги на день позже выплаты.</p>
       <div className={styles.actions}>
-        <span className={styles.transfer}>Подготовить перевод</span>
-        <span>Открыть ведомость</span>
+        <button type="button" className={styles.transfer}>Подготовить перевод</button>
+        <button type="button">Открыть ведомость</button>
       </div>
     </div>
   );

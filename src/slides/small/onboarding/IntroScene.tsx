@@ -1,10 +1,10 @@
 "use client";
 
 import { demoUser } from "@/lib/demoUser";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ASSISTANT_SURFACE, AssistantFace, AssistantSurface } from "@/components/AssistantCharacter/AssistantCharacter";
 import { Picture } from "@/components/Picture/Picture";
-import { reducedMotion } from "@/components/motion/reducedMotion";
+import { IntroIcon as Icon, IntroPlayback, LetterTitle } from "@/components/IntroPlayback/IntroPlayback";
 import { asset } from "@/lib/basePath";
 import type { SlideProps } from "@/scenarios";
 import {
@@ -18,11 +18,6 @@ const photos = [
   { id: "accountant", title: "Бухгалтер", description: <>Продвинутый интерфейс<br />для работы с финансами</> },
 ] as const;
 
-function Icon({ path, className, track }: { path: string; className: string; track?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={asset(path)} className={className} data-track={track} alt="" draggable={false} />;
-}
-
 function Chrome() {
   return (
     <header className={styles.header}>
@@ -31,20 +26,6 @@ function Chrome() {
       </span>
       <span data-track="help">Помощь</span>
     </header>
-  );
-}
-
-function LetterTitle({ children, className, from, until }: {
-  children: string; className: string; from: number; until: number;
-}) {
-  return (
-    <h1 className={className} aria-label={children} data-track="letter-title" data-out={until}>
-      {Array.from(children, (letter, index) => (
-        <span key={index} aria-hidden="true" data-in={from + index * 0.023} data-speed="0.36">
-          {letter}
-        </span>
-      ))}
-    </h1>
   );
 }
 
@@ -301,21 +282,9 @@ function Dialogue() {
   );
 }
 
-function IntroPlayback({ onDone }: Pick<SlideProps, "onDone">) {
-  const stage = useRef<HTMLDivElement>(null);
-  const done = useRef(onDone);
-
-  useLayoutEffect(() => {
-    done.current = onDone;
-  }, [onDone]);
-
-  useLayoutEffect(() => {
-    if (!stage.current) return;
-    return createIntroTimeline(stage.current, reducedMotion(), () => done.current());
-  }, []);
-
+function SmallIntroPlayback({ onDone }: Pick<SlideProps, "onDone">) {
   return (
-    <div ref={stage} className={styles.stage} data-intro-scene>
+    <IntroPlayback className={styles.stage} timeline={createIntroTimeline} onDone={onDone}>
       <div className={styles.mesh} data-track="mesh" aria-hidden="true">
         <div className={styles.meshWash} data-track="wash" />
         <div className={styles.meshLavender} data-track="lavender" />
@@ -342,10 +311,10 @@ function IntroPlayback({ onDone }: Pick<SlideProps, "onDone">) {
       <Chrome />
       <LetterTitle className={styles.setupTitle} from={31.02} until={32.27}>Настраиваю главный экран...</LetterTitle>
       <LetterTitle className={styles.setupTitle} from={32.45} until={34.93}>Готовлю приятные бонусы...</LetterTitle>
-    </div>
+    </IntroPlayback>
   );
 }
 
 export function IntroScene({ active, onDone }: SlideProps) {
-  return active ? <IntroPlayback onDone={onDone} /> : null;
+  return active ? <SmallIntroPlayback onDone={onDone} /> : null;
 }

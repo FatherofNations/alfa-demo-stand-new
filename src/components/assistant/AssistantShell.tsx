@@ -7,7 +7,7 @@ import { asset } from "@/lib/basePath";
 
 type Thread = { title: string; active?: boolean };
 type Account = { company: string; name: string; role: string };
-type AccountProps = { account?: Account; companyLogo?: AssetName };
+type AccountProps = { account?: Account; companyLogo?: AssetName; roleAvatar?: AssetName };
 
 const defaultAccount: Account = {
   company: "ООО «Умные и свободные»",
@@ -28,7 +28,7 @@ function Icon({ name, size }: { name: string; size: 20 | 24 | 40 }) {
   );
 }
 
-export function AssistantHeader({ account = defaultAccount, companyLogo }: AccountProps) {
+export function AssistantHeader({ account = defaultAccount, companyLogo, roleAvatar = "accountant/avatar-entrepreneur" }: AccountProps) {
   return (
     <header className={styles.header}>
       <div className={styles.headerBackground} data-part="header-bg" />
@@ -77,7 +77,7 @@ export function AssistantHeader({ account = defaultAccount, companyLogo }: Accou
         />
         <div className={styles.role} data-flip="role">
           <span className={styles.roleAvatar}>
-            <Picture name="accountant/avatar-entrepreneur" className={styles.roleImage} alt={demoUser.firstName} />
+            <Picture name={roleAvatar} className={styles.roleImage} alt={demoUser.firstName} />
           </span>
           <span className={styles.roleLabel}>{account.role}</span>
         </div>
@@ -160,16 +160,19 @@ export function AssistantShell({
   threads,
   account,
   companyLogo,
+  roleAvatar,
+  className,
   scrollMessages = false,
   children,
 }: AccountProps & {
   threads: Thread[];
+  className?: string;
   scrollMessages?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div className={styles.shell}>
-      <AssistantHeader account={account} companyLogo={companyLogo} />
+    <div className={className ? `${styles.shell} ${className}` : styles.shell}>
+      <AssistantHeader account={account} companyLogo={companyLogo} roleAvatar={roleAvatar} />
       <section className={styles.panel} data-part="panel">
         <Sidebar threads={threads} />
         <div className={styles.chat}>

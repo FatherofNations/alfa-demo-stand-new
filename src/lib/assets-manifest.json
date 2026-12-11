@@ -464,6 +464,46 @@
     "height": 34,
     "alpha": true
   },
+  "ksb-boss/company-1": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-2": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-3": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-4": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-5": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-6": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-7": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
+  "ksb-boss/company-8": {
+    "width": 40,
+    "height": 40,
+    "alpha": true
+  },
   "ksb-boss/discount": {
     "width": 287,
     "height": 120,
@@ -472,6 +512,11 @@
   "ksb-boss/guarantee": {
     "width": 287,
     "height": 120,
+    "alpha": true
+  },
+  "ksb-boss/hero-background": {
+    "width": 1248,
+    "height": 410,
     "alpha": true
   },
   "ksb-boss/logo-alfa": {
@@ -495,13 +540,13 @@
     "alpha": true
   },
   "ksb-boss/portrait-boss": {
-    "width": 34,
-    "height": 34,
+    "width": 67,
+    "height": 67,
     "alpha": true
   },
   "ksb-boss/portrait-expert": {
-    "width": 34,
-    "height": 34,
+    "width": 67,
+    "height": 67,
     "alpha": true
   },
   "ksb-boss/rate": {
@@ -534,19 +579,44 @@
     "height": 174,
     "alpha": true
   },
+  "ksb-expert/bank-modal": {
+    "width": 198,
+    "height": 95,
+    "alpha": true
+  },
+  "ksb-expert/bank-preview": {
+    "width": 35,
+    "height": 23,
+    "alpha": true
+  },
   "ksb-expert/company-marks": {
     "width": 34,
     "height": 34,
     "alpha": true
   },
   "ksb-expert/expert-avatar": {
+    "width": 48,
+    "height": 48,
+    "alpha": false
+  },
+  "ksb-expert/risk-avatar": {
     "width": 24,
     "height": 24,
+    "alpha": true
+  },
+  "ksb-expert/risk-company": {
+    "width": 40,
+    "height": 40,
     "alpha": true
   },
   "ksb-expert/salary-art": {
     "width": 109,
     "height": 192,
+    "alpha": true
+  },
+  "ksb-expert/summary-orb": {
+    "width": 148,
+    "height": 83,
     "alpha": true
   },
   "login/gradient": {
@@ -580,18 +650,48 @@
     "alpha": true
   },
   "onboarding/entrepreneur": {
+    "width": 145,
+    "height": 196,
+    "alpha": true
+  },
+  "onboarding/intro-accountant": {
     "width": 140,
     "height": 216,
     "alpha": true
   },
-  "onboarding/intro-accountant": {
-    "width": 174,
-    "height": 215,
+  "onboarding/intro-entrepreneur": {
+    "width": 145,
+    "height": 196,
     "alpha": true
   },
-  "onboarding/intro-entrepreneur": {
-    "width": 141,
-    "height": 215,
+  "onboarding-ksb/assistant-glass": {
+    "width": 240,
+    "height": 240,
+    "alpha": true
+  },
+  "onboarding-ksb/benefits-orb": {
+    "width": 696,
+    "height": 130,
+    "alpha": true
+  },
+  "onboarding-ksb/bg-benefits": {
+    "width": 800,
+    "height": 450,
+    "alpha": true
+  },
+  "onboarding-ksb/bg-form": {
+    "width": 800,
+    "height": 450,
+    "alpha": true
+  },
+  "onboarding-ksb/bg-orb-appear": {
+    "width": 800,
+    "height": 450,
+    "alpha": true
+  },
+  "onboarding-ksb/bg-setup": {
+    "width": 800,
+    "height": 450,
     "alpha": true
   },
   "onboarding-ksb/boss": {
@@ -609,6 +709,16 @@
     "height": 233,
     "alpha": true
   },
+  "onboarding-ksb/intro-boss": {
+    "width": 157,
+    "height": 199,
+    "alpha": true
+  },
+  "onboarding-ksb/intro-expert": {
+    "width": 163,
+    "height": 200,
+    "alpha": true
+  },
   "onboarding-ksb/planet": {
     "width": 821,
     "height": 211,
@@ -620,6 +730,11 @@
     "alpha": true
   },
   "persona/switch-first": {
+    "width": 960,
+    "height": 540,
+    "alpha": false
+  },
+  "persona/switch-ksb-first": {
     "width": 960,
     "height": 540,
     "alpha": false

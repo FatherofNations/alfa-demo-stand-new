@@ -12,9 +12,12 @@ import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
 import { SalaryChat } from "@/slides/small/assistant/BusinessScreens";
 import { FeedbackRate, FeedbackStars, FeedbackThanks } from "@/slides/small/feedback/FeedbackScreens";
-import { KsbOrb, KsbPersona, KsbWelcome } from "@/slides/large/onboarding/Onboarding";
+import { KsbIntroScene } from "@/slides/large/onboarding/KsbIntroScene";
 import { BossScreen, BossScroll, BossZoom } from "@/slides/large/boss/BossScreens";
-import { AccountsChat, ExpertSalary, ExpertScreen, RiskChat } from "@/slides/large/expert/ExpertScreens";
+import { ExpertSwitch } from "@/slides/large/expert/ExpertSwitch";
+import { ExpertDashboard } from "@/slides/large/expert/ExpertDashboard";
+import { AccountsChat, ExpertDeposit, ExpertSalary, RiskChat } from "@/slides/large/expert/ExpertScreens";
+import { MultibankByBank, MultibankConnected, MultibankDialog } from "@/slides/large/expert/Multibank";
 
 /**
  * Сценарии демо. Слайд — либо картинка-заглушка (`image`), либо живая вёрстка (`component`).
@@ -207,26 +210,37 @@ const LARGE: Chapter[] = [
     [
       { ...START[0], persona: PERSONAS.boss },
       START[1],
-      { component: still(KsbOrb), preload: KSB_ONBOARDING },
-      { component: still(KsbWelcome), preload: KSB_ONBOARDING },
-      { component: still(KsbPersona), preload: KSB_ONBOARDING, tap: '[data-persona="boss"]' },
+      { component: KsbIntroScene, preload: KSB_ONBOARDING, persona: PERSONAS.boss },
       { component: BossScreen, preload: BOSS, skeleton: true },
       { component: BossScroll, preload: BOSS },
-      { component: BossZoom, preload: BOSS, tap: '[data-mode="expert"]' },
+      // как у МСБ: курсор жмёт «Альфа-Босс», затем «Финансовый эксперт» — слайд сам уходит в смену персоны
+      { component: BossZoom, preload: [...BOSS, ...EXPERT, "persona/switch-ksb-first"] },
+      // смена персоны: портрет «Финансовый эксперт» раскрывается в кадр, кадр сворачивается в аватар дашборда
+      { component: ExpertSwitch, preload: [...EXPERT, "persona/switch-ksb-first"], enter: "cut" },
+    ],
+  ],
+  [
+    "Мультибанк",
+    [
+      // дашборд уже собран под переходом — без повторного въезда
+      { component: still(ExpertDashboard), preload: EXPERT, tap: "[data-bank-tab]", persona: PERSONAS.expert, enter: "cut" },
+      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200 },
+      { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]" },
+      { component: MultibankByBank, preload: EXPERT, enter: "cut" },
     ],
   ],
   [
     "Узнать сколько денег на счетах",
     [
-      { component: ExpertScreen, preload: EXPERT, tap: '[data-part="assistant-bar"]', persona: PERSONAS.expert, skeleton: true },
-      { component: AccountsChat, preload: [...EXPERT, ...ASSISTANT] },
+      { component: ExpertDeposit, preload: [...EXPERT, ...ASSISTANT], tap: "[data-summary]" },
+      { component: AccountsChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-control="close"]' },
     ],
   ],
   [
     "Увидеть риск по зарплатному счёту",
     [
-      { component: ExpertSalary, preload: [...EXPERT, ...ASSISTANT], tap: "[data-summary]" },
-      { component: RiskChat, preload: [...EXPERT, ...ASSISTANT] },
+      { component: ExpertSalary, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-summary]" },
+      { component: RiskChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
     ],
   ],
 ];
@@ -241,6 +255,7 @@ const CHAPTER_STATUS: Record<string, SlideStatus> = {
   "Оставить отзыв": "2027",
   "Предложение о ЗП": "2027",
   "Фантех в ленте": "done",
+  "Мультибанк": "done",
   "Узнать сколько денег на счетах": "2027",
   "Увидеть риск по зарплатному счёту": "done",
 };

@@ -4,8 +4,8 @@ import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import s from "./BossDashboard.module.css";
 
-// Контент в Figma начинается на y=71 и y=−904 в двух кадрах.
-export const BOSS_FEED_SCROLL: number = 975;
+// В кадрах 4 и 5 верх контента находится на y=71 и y=−368.
+export const BOSS_FEED_SCROLL = 439;
 
 const companyLogoMask = `url("${asset("/svg/ksb/boss-company-mask.svg")}")`;
 const companyLogosStyle = { maskImage: Array(4).fill(companyLogoMask).join(", ") };
@@ -38,22 +38,22 @@ function Topbar() {
         {["mail", "bell"].map((name) => (
           <span key={name} className={s.headerNotice}>
             <Icon name={name} size={24} />
-            <span className={s.counter}>1</span>
+
           </span>
         ))}
         <span className={s.headerDivider} />
         <div className={s.companies}>
           <Picture name="ksb-boss/companies" className={s.companyLogos} style={companyLogosStyle} />
           <div>
-            <p>Мои компании</p>
-            <p>{demoUser.surnameWithInitials}</p>
+            <p>Филиалы северо-запад</p>
+            <p>Высоцкая А.И.</p>
           </div>
         </div>
         <span className={s.headerDivider} />
-        <span className={s.role} data-role-button="">
-          <Picture name="ksb-boss/role" className={s.roleOrb} />
+        <button type="button" className={s.role} data-role-button="">
+          <Picture name="ksb-boss/portrait-boss" className={s.roleOrb} />
           Альфа-Босс
-        </span>
+        </button>
         <span className={s.headerDivider} />
         <Icon name="exit" className={s.exit} />
       </div>
@@ -100,21 +100,21 @@ const banners = [
 function BalancePanel() {
   return (
     <div className={s.hero} data-node-id="6853:207287">
+      <div className={s.heroArt}><Picture name="ksb-boss/hero-background" /></div>
       <div className={s.balanceColumn}>
         <section className={s.balance} data-node-id="6853:207302">
-          <h2>2 000 000,00 ₽</h2>
+          <h2>49 870 321,50 ₽</h2>
           <div className={s.transfer}>
             <span className={s.balanceTile}><Icon name="plus" size={24} /></span>
             <div>
-              <p>500 000 ₽ <span className={s.available}>Доступно к подключению</span></p>
-              <p className={s.balanceNote}>Переводите себе бесплатно</p>
+              <p>5 000 000 ₽</p>
+              <p className={s.balanceNote}>Кредит для бизнеса</p>
             </div>
           </div>
           <div className={s.balanceLinks}>
             <div>
               <span className={s.balanceTile}>
                 <Icon name="products" />
-                <span className={s.productNotice}>!</span>
               </span>
               <div><p>Мои продукты</p><p className={s.balanceNote}>Скоро платёж по кредиту</p></div>
             </div>
@@ -179,6 +179,7 @@ function Deals() {
             </div>
           </div>
         ))}
+        <span className={s.dealNext}><Icon name="chevron-right" size={16} /></span>
       </div>
     </section>
   );
@@ -206,7 +207,7 @@ function Risk() {
       </div>
       <ul className={s.riskCriteria}>
         {riskLabels.map((label, index) => (
-          <li key={label}>{label}{index < 3 && <span>!</span>}</li>
+          <li key={label}>{label}{index < 3 && <span>{index < 2 ? "ϟ" : "!"}</span>}</li>
         ))}
       </ul>
     </section>
@@ -220,30 +221,66 @@ const stories = [
   { image: "ksb-boss/story-credit", label: <>Льготный кредит<br />с господдержкой 💸</> },
 ] as const;
 
-function Overview() {
+const companyBalances = [
+  ["ООО «АНАЛИТИК РЕСЕЧ ГРУП»", "ksb-boss/company-1"],
+  ["ООО «АУДИТОРСКИЕ РЕШЕНИЯ»", "ksb-boss/company-2"],
+  ["ООО «ПРАВОВАЯ ПОДДЕРЖКА»", "ksb-boss/company-3"],
+  ["ООО «УЧЕТ И ОТЧЕТНОСТЬ»", "ksb-boss/company-4"],
+  ["ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", "ksb-boss/company-5"],
+  ["ООО «БИЗНЕС ПОДДЕРЖКА»", "ksb-boss/company-6"],
+  ["ООО «ЭКСПЕРТНЫЙ ЦЕНТР»", "ksb-boss/company-7"],
+  ["ООО «КОРПОРАТИВНЫЕ КОНСУЛЬТАЦИИНТР»", "ksb-boss/company-8"],
+] as const;
+
+function Companies() {
   return (
-    <section className={s.overview} data-node-id="6853:207368">
+    <div className={s.companyGrid} data-node-id="7266:455128">
+      {companyBalances.map(([company, icon]) => (
+        <article className={s.companyCard} key={company}>
+          <div className={s.companyCardHeading}>
+            <div><h3 title={company}>{company}</h3><p>5 счетов</p></div>
+            <Picture name={icon} className={s.companyCardIcon} />
+          </div>
+          <strong>2 000 000,00 RUB</strong>
+          <p>450 000,00 USD</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Overview({ balances }: { balances: boolean }) {
+  return (
+    <section className={s.overview} data-node-id="6853:207368" data-balances={balances}>
       <div className={s.tabs}>
-        <div className={s.tabLabels}><strong>Сводка</strong><span>Остатки по компаниям</span></div>
+        <div className={s.tabLabels}>
+          <span data-current={!balances}>Сводка</span>
+          <button type="button" data-boss-balances="" data-current={balances}>Остатки по компаниям</button>
+        </div>
         <span className={s.visibility}>
           <span><Icon name="eye" /></span>
           <span><Icon name="eye-off" /></span>
         </span>
         <span className={s.widgetSettings}><Icon name="settings" /></span>
       </div>
-      <div className={s.widgets}>
-        <Deals />
-        <Risk />
-        <div className={s.stories}>
-          {stories.map((story) => (
-            <article key={story.image} className={s.story}>
-              <div className={s.storyInner}>
-                <Picture name={story.image} alt={"alt" in story ? story.alt : ""} className={s.storyImage} />
-                {"label" in story && <h3>{story.label}</h3>}
-              </div>
-            </article>
-          ))}
+      <div className={s.overviewPanels}>
+        <div className={s.summaryPanel} inert={balances}>
+          <div className={s.widgets}>
+            <Deals />
+            <Risk />
+            <div className={s.stories}>
+              {stories.map((story) => (
+                <article key={story.image} className={s.story}>
+                  <div className={s.storyInner}>
+                    <Picture name={story.image} alt={"alt" in story ? story.alt : ""} className={s.storyImage} />
+                    {"label" in story && <h3>{story.label}</h3>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
+        <div className={s.balancesPanel} inert={!balances}><Companies /></div>
       </div>
     </section>
   );
@@ -292,10 +329,13 @@ function Operations() {
     <section className={s.feed} data-node-id="6853:207490">
       <h2>Лента операций</h2>
       <div className={s.filters}>
-        <span className={s.period}><Icon name="calendar" />Период</span>
+        <span className={s.period}>
+          <Icon name="chevron-right" className={s.previousMonth} />
+          Декабрь
+          <Icon name="chevron-right" />
+          <Icon name="calendar" />
+        </span>
         <span className={s.search}><Icon name="search" size={16} />Контрагент, ИНН, назначение платежа или номер счёта</span>
-        <span className={s.filterIcon}><Icon name="filter" /></span>
-        <span className={s.download}>Скачать<Icon name="chevron-down" size={16} /></span>
       </div>
       <div className={s.operationTable}>
         {operationGroups.map(({ date, rows }) => (
@@ -364,29 +404,32 @@ export function BossDashboard({
   className,
   scrollY = 0,
   modePopover = false,
+  balances = false,
   bar = true,
 }: {
   className?: string;
   scrollY?: number;
   modePopover?: boolean;
-  /** Строка «Альфа-Интеллект» внизу; при приближении её рисуют вне камеры — она не увеличивается */
+  balances?: boolean;
   bar?: boolean;
 }) {
   return (
     <div className={className ? `${s.page} ${className}` : s.page}>
-      <Topbar />
-      <Sidebar />
-      <main className={s.content} data-part="content" style={{ transform: `translateY(${-scrollY}rem)` }}>
-        <h1>Добрый день, {demoUser.firstNameAndPatronymic}!</h1>
-        <div className={s.quickActions}>
-          {actions.map(([icon, label]) => <span key={icon}><Icon name={icon} />{label}</span>)}
-          <span>Ещё</span>
-        </div>
-        <BalancePanel />
-        <Overview />
-        <Operations />
-      </main>
-      {modePopover && <ModePopover />}
+      <div className={s.frame}>
+        <Topbar />
+        <Sidebar />
+        <main className={s.content} data-part="content" style={{ transform: `translateY(${-scrollY}rem)` }}>
+          <h1>Добрый день, {demoUser.firstNameAndPatronymic}!</h1>
+          <div className={s.quickActions}>
+            {actions.map(([icon, label]) => <span key={icon}><Icon name={icon} />{label}</span>)}
+            <span>Ещё</span>
+          </div>
+          <BalancePanel />
+          <Overview balances={balances} />
+          <Operations />
+        </main>
+        {modePopover && <ModePopover />}
+      </div>
       {bar && <AssistantBar />}
     </div>
   );

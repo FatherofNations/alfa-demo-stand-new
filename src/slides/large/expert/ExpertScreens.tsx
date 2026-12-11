@@ -1,40 +1,29 @@
 "use client";
 
-import { demoUser } from "@/lib/demoUser";
 import { useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
-import { Entrance } from "@/components/motion/Entrance";
-import {
-  AccountsAnswer,
-  KSB_ACCOUNTS_QUESTION,
-  KSB_ACCOUNTS_SUGGESTION,
-} from "@/slides/large/chat/AccountsAnswer";
+import { AccountsAnswer, KSB_ACCOUNTS_QUESTION } from "@/slides/large/chat/AccountsAnswer";
 import { RiskAnswer } from "@/slides/large/chat/RiskAnswer";
 import { ExpertDashboard } from "./ExpertDashboard";
-
-/**
- * «Крупный бизнес», главная «Финансовый эксперт» и чаты с ассистентом.
- * Переходы — как в «Малом бизнесе»: главная → ассистент поднимается (AssistantRise),
- * ассистент → главная — обратно.
- */
+import s from "./ExpertScreens.module.css";
 
 const EXPERT_ACCOUNT = {
   company: "Филиалы северо-запад",
-  name: demoUser.surnameWithInitials,
+  name: "Высоцкий В.В.",
   role: "Финансовый эксперт",
 };
 
-const ACCOUNTS_THREADS = [{ title: "Остатки на всех счетах", active: true }];
+const ACCOUNTS_THREADS = [{ title: "Обмен баллов", active: true }];
 const RISK_THREADS = [{ title: "Риск по зарплате", active: true }];
 
 const ACCOUNTS: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
-  { kind: "user", text: KSB_ACCOUNTS_QUESTION, time: "12:30" },
+  { kind: "user", text: KSB_ACCOUNTS_QUESTION, time: "12:30", width: 336 },
   { kind: "assistant", content: <AccountsAnswer />, actions: true },
-  { kind: "suggestions", items: [KSB_ACCOUNTS_SUGGESTION] },
+  { kind: "suggestions", items: ["Напомни позднее, когда депозит вернется", "Составь план размещения 18,5 млн ₽"] },
 ];
 
 const RISK: ChatStep[] = [
@@ -44,48 +33,43 @@ const RISK: ChatStep[] = [
   { kind: "suggestions", items: ["Какие ещё поступления ожидаются?", "Какой остаток будет после выплаты?"] },
 ];
 
-/** «Узнать сколько денег на счетах», 1: главная эксперта */
-export function ExpertScreen() {
-  return (
-    <Entrance>
-      <ExpertDashboard />
-    </Entrance>
-  );
+export function ExpertDeposit() {
+  return <ExpertDashboard className={s.depositEnter} summary="deposit" view="banks" />;
 }
 
-/** «Узнать сколько денег на счетах», 2: ассистент отвечает таблицей остатков */
 export function AccountsChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <AssistantRise active={active} from={<ExpertDashboard />} onOpened={() => setOpened(true)}>
-      <AssistantShell threads={ACCOUNTS_THREADS} account={EXPERT_ACCOUNT} companyLogo="ksb-expert/company-marks">
+    <AssistantRise active={active} from={<ExpertDashboard summary="deposit" view="banks" />} onOpened={() => setOpened(true)}>
+      <AssistantShell threads={ACCOUNTS_THREADS} account={EXPERT_ACCOUNT} companyLogo="ksb-expert/company-marks" roleAvatar="ksb-expert/expert-avatar" className={s.accountsChat}>
         <AssistantChat steps={ACCOUNTS} active={opened} startDelay={150} />
       </AssistantShell>
     </AssistantRise>
   );
 }
 
-/** «Увидеть риск по зарплатному счёту», 1: ассистент закрывается, в сводке от ИИ — риск */
 export function ExpertSalary({ active }: SlideProps) {
   return (
-    <AssistantRise reverse active={active} from={<ExpertDashboard variant="salary" />}>
-      <AssistantShell threads={ACCOUNTS_THREADS} account={EXPERT_ACCOUNT} companyLogo="ksb-expert/company-marks">
+    <AssistantRise reverse active={active} from={<ExpertDashboard summary="salary" view="salary" />}>
+      <AssistantShell threads={ACCOUNTS_THREADS} account={EXPERT_ACCOUNT} companyLogo="ksb-expert/company-marks" roleAvatar="ksb-expert/expert-avatar" className={s.accountsChat}>
         <AssistantChat history={ACCOUNTS} steps={[]} active={false} />
       </AssistantShell>
     </AssistantRise>
   );
 }
 
-/** «Увидеть риск по зарплатному счёту», 2: разбор в чате */
 export function RiskChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <AssistantRise
-      active={active}
-      from={<ExpertDashboard variant="salary" />}
-      onOpened={() => setOpened(true)}
-    >
-      <AssistantShell threads={RISK_THREADS} account={EXPERT_ACCOUNT} companyLogo="ksb-expert/company-marks" scrollMessages>
+    <AssistantRise active={active} from={<ExpertDashboard summary="salary" view="salary" />} onOpened={() => setOpened(true)}>
+      <AssistantShell
+        threads={RISK_THREADS}
+        account={EXPERT_ACCOUNT}
+        companyLogo="ksb-expert/risk-company"
+        roleAvatar="ksb-expert/risk-avatar"
+        className={s.riskChat}
+        scrollMessages
+      >
         <AssistantChat steps={RISK} active={opened} startDelay={150} />
       </AssistantShell>
     </AssistantRise>

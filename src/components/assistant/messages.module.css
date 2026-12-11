@@ -55,7 +55,7 @@
 }
 
 .assistantText {
-  padding: 24px 0 12px;
+  padding: 24px 0 var(--assistant-message-bottom, 12px);
   color: rgba(3, 3, 6, 0.88);
   font: 400 16px / 24px var(--font-ui);
   letter-spacing: -0.24px;
@@ -98,7 +98,7 @@
 .suggestions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--assistant-suggestions-gap, 8px);
   width: 100%;
   padding-top: 24px;
   list-style: none;

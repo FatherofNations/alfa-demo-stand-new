@@ -1,6 +1,5 @@
-import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
-import { Fragment } from "react";
+import type { ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import styles from "./ExpertDashboard.module.css";
@@ -19,15 +18,7 @@ const accountsMenu = [
   ["Счета", "accounts"],
   ["Контрагенты", "expert-counterparties"],
 ];
-const startMenu = [
-  ...commonMenu,
-  ["Платежи в работе", "payments-in-progress"],
-  ...accountsMenu,
-  ["Справки", "expert-certificates"],
-  ["Счета на оплату", "expert-invoice"],
-  ["Карты", "expert-cards"],
-];
-const salaryMenu = [
+const menu = [
   ...commonMenu,
   ...accountsMenu,
   ["Единый остаток", "expert-balance"],
@@ -46,28 +37,30 @@ const balances = [
   {
     title: "Единый остаток",
     subtitle: "в 3 компаниях",
-    start: "10,5",
-    salary: "300",
+    amount: "300",
     note: "пул активен",
     barClass: styles.poolProgress,
   },
   {
     title: "Расширенное БСК",
     subtitle: "4 контракта",
-    start: "18,2",
-    salary: "78,2",
+    amount: "78,2",
     note: "проведённые платежи",
     barClass: styles.contractProgress,
   },
 ];
 const tabs = ["Счета", "Заявки", "Операции", "Кредиты"];
-const groups = ["По компаниям", "По банкам", "По валютам"];
+const groupLabels = { companies: "По компаниям", banks: "По банкам", currencies: "По валютам" };
+export type AccountView = "preview" | "connected" | "banks" | "salary";
+type Summary = "healthy" | "deposit" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
 
 type Account = { id: string; bank: string; yuan?: boolean; amounts: string[] };
 
 /** Компании филиала и их счета: «Доступно» по счетам складывается в сумму компании */
-const companies: { name: string; logo: string; total: string; accounts: Account[] }[] = [
+type AccountGroup = { name: string; logo: string; total: string; accounts: Account[] };
+
+const companies: AccountGroup[] = [
   {
     name: "ООО «Ванкор-Н»",
     logo: "expert-company",
@@ -105,6 +98,28 @@ const companies: { name: string; logo: string; total: string; accounts: Account[
   },
 ];
 
+const [vankor] = companies;
+const bankGroups: AccountGroup[] = [
+  {
+    name: "Альфа-Банк",
+    logo: "expert-alfa",
+    total: "76 925 000,00 ₽  ·  5 345 000,00 ¥",
+    accounts: [
+      vankor.accounts[0],
+      vankor.accounts[3],
+      { id: "0086541", bank: "alfa", amounts: ["23 480 000", "15 920 000", "18 350 000", "21 050 000", "21 050 000"] },
+      { id: "0092768", bank: "alfa", amounts: ["6 715 000", "3 208 000", "4 923 000", "5 000 000", "4 850 000"] },
+      vankor.accounts[4],
+    ],
+  },
+  {
+    name: "ВТБ",
+    logo: "expert-vtb",
+    total: "24 925 000,00 ₽",
+    accounts: companies.flatMap(({ accounts }) => accounts.filter(({ bank }) => bank === "vtb")),
+  },
+];
+
 function Icon({
   name,
   size = 20,
@@ -129,23 +144,23 @@ function Topbar() {
       </div>
       <div className={styles.headerControls}>
         <div className={styles.notifications}>
-          {["mail", "bell"].map((name) => <span className={styles.headerIcon} key={name}><Icon name={name} /></span>)}
+          {["mail", "bell"].map((name) => <span className={styles.headerIcon} data-flip={name} key={name}><Icon name={name} /></span>)}
         </div>
-        <span className={styles.headerDivider} />
-        <div className={styles.company}>
+        <span className={styles.headerDivider} data-flip="divider-company" />
+        <div className={styles.company} data-flip="company">
           <div className={styles.companyMarks}><Picture name="ksb-expert/company-marks" className={styles.marksImage} /></div>
           <div>
             Филиалы северо-запад
-            <div className={styles.companyPerson}>{demoUser.surnameWithInitials}</div>
+            <div className={styles.companyPerson}>Высоцкий В.В.</div>
           </div>
         </div>
-        <span className={styles.headerDivider} />
-        <span className={styles.expert}>
-          <Picture name="ksb-expert/expert-avatar" className={styles.avatar} alt={demoUser.firstName} />
+        <span className={styles.headerDivider} data-flip="divider-role" />
+        <span className={styles.expert} data-flip="role">
+          <Picture name="ksb-expert/expert-avatar" className={styles.avatar} alt="" />
           Финансовый эксперт
         </span>
-        <span className={styles.headerDivider} />
-        <span className={styles.headerIcon}><Icon name="exit" /></span>
+        <span className={styles.headerDivider} data-flip="divider-exit" />
+        <span className={styles.headerIcon} data-flip="exit"><Icon name="exit" /></span>
       </div>
     </header>
   );
@@ -162,18 +177,18 @@ function MenuItems({ items, muted = false }: { items: string[][]; muted?: boolea
   ));
 }
 
-function Sidebar({ salary }: { salary: boolean }) {
+function Sidebar({ settings }: { settings: boolean }) {
   return (
     <aside className={styles.sidebar} data-part="sidebar">
       <MenuItems items={productLinks} />
       <div className={styles.menuDivider} />
-      <MenuItems items={salary ? salaryMenu : startMenu} muted />
+      <MenuItems items={menu} muted />
       <div className={styles.menuDivider} />
       <div className={styles.menuItem}>
         <span className={`${styles.menuIcon} ${styles.procurement}`}><Icon folder="dashboard" name="procurement" /></span>
         Госзакупки
       </div>
-      {salary && (
+      {settings && (
         <div className={`${styles.menuItem} ${styles.menuSettings}`}>
           <span className={styles.menuIcon}><Icon name="settings" /></span>
           Настроить меню
@@ -183,24 +198,38 @@ function Sidebar({ salary }: { salary: boolean }) {
   );
 }
 
-function Widgets({ variant }: { variant: "start" | "salary" }) {
-  const salary = variant === "salary";
+function SummaryCard({ summary }: { summary: Summary }) {
+  if (summary === "healthy") {
+    return (
+      <article className={`${styles.widget} ${styles.healthy}`} data-node-id="7274:458305">
+        <div className={styles.summaryLabel}>Сводка от ИИ</div>
+        <h2>Дела идут хорошо</h2>
+        <p>на основе 15 критериев</p>
+        <Picture name="ksb-expert/summary-orb" className={styles.healthyOrb} />
+      </article>
+    );
+  }
+
+  return summary === "deposit" ? (
+    <button type="button" className={`${styles.widget} ${styles.depositSummary}`} data-summary="" data-node-id="7278:469113">
+      <Icon name="assistant" size={32} />
+      <strong>Через три дня<br />продлятся 23 млн ₽</strong>
+      <span>Рассчитал, как сохранить<br />деньги для погашения<br />кредита.</span>
+    </button>
+  ) : (
+    <button type="button" className={`${styles.widget} ${styles.summary}`} data-summary="">
+      <span className={styles.summaryLabel}>Сводка от ИИ</span>
+      <Icon name="assistant" size={32} className={styles.summaryIcon} />
+      <strong>Завтра зарплата</strong>
+      <span className={styles.salaryNote}>На зарплатном счёте<br />не хватает 2,8 млн ₽. Выплата маркетплейса ожидается позже</span>
+    </button>
+  );
+}
+
+function Widgets({ summary }: { summary: Summary }) {
   return (
     <div className={styles.widgets}>
-      <article className={`${styles.widget} ${styles.summary}`} data-summary="">
-        <div className={styles.summaryLabel}>Сводка от ИИ</div>
-        <Icon name="assistant" size={32} className={styles.summaryIcon} />
-        <h2>{salary ? "Завтра зарплата" : "Остаток на сегодня"}</h2>
-        {salary ? (
-          <p>На зарплатном счёте<br />не хватает 2,8 млн ₽. Выплата маркетплейса ожидается позже</p>
-        ) : (
-          <p>
-            У «Ванкор-Н» 67,39 млн ₽.<br />
-            Сегодня 3 платежа на 5,4 млн ₽.<br />
-            После них — 61,99 млн ₽.
-          </p>
-        )}
-      </article>
+      <SummaryCard summary={summary} />
       <article className={styles.widget}>
         <h2>Дела в работе</h2>
         <div className={styles.workList}>
@@ -219,7 +248,7 @@ function Widgets({ variant }: { variant: "start" | "salary" }) {
           <p className={styles.widgetSubtitle}>{balance.subtitle}</p>
           <Icon name="chevron-right" className={styles.widgetChevron} />
           <div className={styles.balance}>
-            <strong>{balance[variant]} млн ₽</strong>
+            <strong>{balance.amount} млн ₽</strong>
             <p>{balance.note}</p>
             <div className={`${styles.progress} ${balance.barClass}`} aria-hidden="true"><span /><span /></div>
           </div>
@@ -229,7 +258,7 @@ function Widgets({ variant }: { variant: "start" | "salary" }) {
         <Picture name="ksb-expert/salary-art" className={styles.payrollArt} />
         <h2>Зарплатный проект</h2>
         <p className={styles.widgetSubtitle}>
-          Новые условия<br />{salary ? <>для вашего<br />бизнеса</> : "онлайн-инкассации"}
+          Новые условия<br />для вашего<br />бизнеса
         </p>
         <span className={styles.timer}><Icon name="expert-lightning" size={16} />23 ч 59 м</span>
       </article>
@@ -246,7 +275,11 @@ function Widgets({ variant }: { variant: "start" | "salary" }) {
   );
 }
 
-function Accounts({ salary }: { salary: boolean }) {
+function Accounts({ view }: { view: AccountView }) {
+  const active = view === "banks" ? "banks" : "companies";
+  const bankFirst = view === "banks" || view === "salary";
+  const order = bankFirst ? (["companies", "banks", "currencies"] as const) : (["companies", "currencies", "banks"] as const);
+  const records = active === "banks" ? bankGroups : companies;
   return (
     <>
       <div className={styles.tabs}>
@@ -256,15 +289,27 @@ function Accounts({ salary }: { salary: boolean }) {
               {tab}{index === 1 && <span className={styles.redCount}>3</span>}
             </span>
           ))}
-          <Icon name="plus" className={styles.lightIcon} />
+          {view === "salary" && <Icon name="plus" className={styles.lightIcon} />}
         </div>
         <Icon name="settings" className={styles.darkIcon} />
       </div>
       <section className={styles.accounts} aria-label="Счета">
         <div className={styles.tableTools}>
           <div className={styles.groups}>
-            {groups.map((group, index) => <span className={index === 0 ? styles.currentGroup : undefined} key={group}>{group}</span>)}
-            <Icon name="plus" className={styles.lightIcon} />
+            {order.map((group) => (
+              <button
+                type="button"
+                className={active === group ? styles.currentGroup : undefined}
+                aria-pressed={active === group}
+                data-group={group}
+                data-bank-tab={group === "banks" ? "" : undefined}
+                key={group}
+              >
+                {group === "banks" && view === "preview" && <Picture name="ksb-expert/bank-preview" className={styles.bankPreview} />}
+                <span>{groupLabels[group]}</span>
+              </button>
+            ))}
+            {view === "salary" && <Icon name="plus" className={styles.lightIcon} />}
           </div>
           <div className={styles.displayMode}><span>Данные</span><span>Анализ</span></div>
           <div className={styles.tableActions}>
@@ -273,7 +318,7 @@ function Accounts({ salary }: { salary: boolean }) {
             <span className={styles.tableDivider} />
             <div className={styles.tablePills}>
               <span>Скачать <Icon name="chevron-down" size={16} className={styles.darkIcon} /></span>
-              <span><Icon name="expert-spark" size={12} className={salary ? undefined : styles.blueSpark} />{salary ? "ИИ-сводка" : "АИ сводка"}</span>
+              <span><Icon name="expert-spark" size={12} />ИИ-сводка</span>
             </div>
           </div>
         </div>
@@ -286,27 +331,30 @@ function Accounts({ salary }: { salary: boolean }) {
               ))}
             </tr>
           </thead>
-          <tbody>
-            {companies.map((company) => (
-              <Fragment key={company.name}>
+            {records.map((company) => (
+              <tbody key={company.name} className={active === "banks" ? styles.bankRows : undefined}>
                 <tr className={styles.companyRow}>
                   <td><Icon name="chevron-down" size={12} className={styles.darkIcon} /></td>
                   <th scope="rowgroup" colSpan={6}>
-                    <span><Icon name={company.logo} size={24} />{company.name}  ·  {company.total}</span>
+                    <span>
+                      {company.logo === "expert-alfa" ? (
+                        <span className={styles.alfaMark}><Icon name="hdr-logo-a" folder="assistant" size={16} /></span>
+                      ) : <Icon name={company.logo} size={24} />}
+                      {company.name} · {company.total}
+                    </span>
                   </th>
                 </tr>
                 {company.accounts.map(({ id, bank, yuan, amounts }, index) => (
                   <tr className={styles.accountRow} key={id}>
                     <td>{index + 1}</td>
                     <th scope="row">
-                      <span><Icon name={`expert-${bank}`} size={16} />{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
+                      <span>{view === "salary" && <Icon name={`expert-${bank}`} size={16} />}{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
                     </th>
                     {amounts.map((amount, column) => <td key={column}>{amount},00 {yuan ? "¥" : "₽"}</td>)}
                   </tr>
                 ))}
-              </Fragment>
+              </tbody>
             ))}
-          </tbody>
         </table>
       </section>
     </>
@@ -315,28 +363,31 @@ function Accounts({ salary }: { salary: boolean }) {
 
 export function ExpertDashboard({
   className,
-  variant = "start",
+  summary = "healthy",
+  view = "preview",
+  children,
 }: {
   className?: string;
-  variant?: "start" | "salary";
+  summary?: Summary;
+  view?: AccountView;
+  children?: ReactNode;
 }) {
-  const salary = variant === "salary";
-
   return (
-    <div className={`${styles.page} ${salary ? styles.salary : styles.start} ${className ?? ""}`}>
-      <div className={styles.frame}>
+    <div className={`${styles.page} ${className ?? ""}`} data-account-view={view} data-expert-summary={summary}>
+      <div className={styles.frame} inert={!!children}>
         <Topbar />
-        <Sidebar salary={salary} />
+        <Sidebar settings={view === "banks" || view === "salary"} />
         <main className={styles.content} data-part="content">
           <div className={styles.actions}>
             {actions.map(([label, icon]) => <span key={label}><Icon name={icon} size={18} />{label}</span>)}
             <span className={styles.more}>Ещё</span>
           </div>
-          <Widgets variant={variant} />
-          <Accounts salary={salary} />
+          <Widgets summary={summary} />
+          <Accounts view={view} />
         </main>
       </div>
-      <AssistantBar attach={!salary} />
+      <AssistantBar />
+      {children}
     </div>
   );
 }

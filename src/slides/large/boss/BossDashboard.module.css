@@ -56,14 +56,12 @@
 
 .headerControls {
   position: absolute;
-  top: 0;
-  right: 52px;
-  display: grid;
-  grid-template-columns: 56px 60px 1px 266px 1px 173px 1px 40px;
+  inset: 8px 24px auto auto;
+  display: flex;
   align-items: center;
-  height: 56px;
+  gap: 20px;
+  height: 40px;
 }
-
 .headerDivider {
   width: 1px;
   height: 24px;
@@ -71,35 +69,26 @@
 }
 
 .headerNotice {
-  position: relative;
-  width: 24px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  margin-right: -12px;
 }
 
+.headerNotice:nth-child(2) {
+  margin-right: 0;
+}
 .headerNotice img,
 .exit {
   opacity: 0.74;
-}
-
-.counter {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  top: -6px;
-  left: 16px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--surface);
-  color: white;
-  background: #ef3124;
-  font: 700 11px / 16px var(--font-ui);
 }
 
 .companies {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding-left: 26px;
+  width: 224px;
+  padding-left: 12px;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -126,24 +115,25 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 124px;
+  width: 129px;
   height: 40px;
   padding: 0 12px 0 8px;
   border-radius: 999px;
-  background: #000;
+  border: 0;
+  background: #212124;
   color: var(--inverted);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  font: 500 12px / 16px var(--font-ui);
   white-space: nowrap;
 }
 
 .roleOrb {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
 }
 
 .exit {
-  justify-self: end;
+  margin: 0 10px;
 }
 
 .sidebar {
@@ -160,9 +150,10 @@
 .menuItem {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   height: 48px;
   padding-inline: 22px;
+  font-size: 14px;
 }
 
 .menuItem:first-child,
@@ -172,6 +163,10 @@
 
 .menuItem:first-child {
   margin-bottom: 24px;
+}
+
+.menuItem:first-child img {
+  filter: grayscale(1) sepia(1) saturate(5) hue-rotate(304deg) brightness(.66);
 }
 
 .menuItem:last-child {
@@ -205,9 +200,13 @@
 .content {
   position: absolute;
   top: 71px;
-  left: 300px;
-  /* резиновая: от меню до правого края с отступом 52, как в кадре 1600 (страница бывает шире) */
-  right: 52px;
+  /*
+   * Наполнение не шире 1248 и по центру между меню (248) и правым краем экрана:
+   * в кадре 1600 это ровно отступы 52 слева и справа, на широкой странице поля растут поровну.
+   */
+  --gutter: max(52px, (100% - 248px - 1248px) / 2);
+  left: calc(248px + var(--gutter));
+  right: var(--gutter);
   padding-bottom: 40px;
 }
 
@@ -253,11 +252,7 @@
   padding: 16px;
   overflow: hidden;
   border-radius: 24px;
-  background:
-    radial-gradient(ellipse at 29% 27%, #151415 0%, transparent 42%),
-    radial-gradient(ellipse at -11% -4%, #4f1007 0%, transparent 46%),
-    radial-gradient(ellipse at 40% 115%, #430801 0%, transparent 61%),
-    #000;
+  background: #000;
   color: var(--inverted);
   line-height: 20px;
 }
@@ -274,6 +269,7 @@
   font-size: 48px;
   line-height: 52px;
   letter-spacing: -0.8px;
+  white-space: nowrap;
 }
 
 .transfer,
@@ -309,18 +305,6 @@
   font-size: 14px;
 }
 
-.available {
-  display: inline-block;
-  margin-left: 12px;
-  padding-inline: 12px;
-  border-radius: 6px;
-  color: #438dff;
-  background: var(--dark-tile);
-  text-transform: uppercase;
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .balanceLinks {
   position: absolute;
   inset: 223px 28px auto;
@@ -328,18 +312,6 @@
   grid-template-columns: 288px 1fr;
   padding-top: 20px;
   border-top: 1px solid var(--dark-tile);
-}
-
-.productNotice {
-  position: absolute;
-  top: -11px;
-  right: -11px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #ff9417;
-  text-align: center;
-  font-weight: 700;
 }
 
 .balanceFooter {
@@ -365,7 +337,7 @@
 }
 
 .tasks ul {
-  margin-top: 17px;
+  margin-top: 13px;
 }
 
 .tasks li {
@@ -460,7 +432,15 @@
   line-height: 36px;
 }
 
-.tabLabels strong {
+.tabLabels button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.tabLabels [data-current="true"] {
   color: var(--text);
 }
 
@@ -494,9 +474,8 @@
 
 .widgets {
   display: grid;
-  grid-template-columns: 612fr 294fr 294fr;
+  grid-template-columns: minmax(0, 612fr) repeat(2, minmax(0, 294fr));
   gap: 24px;
-  margin-top: 24px;
 }
 
 .deals,
@@ -525,6 +504,7 @@
 }
 
 .dealCards {
+  position: relative;
   display: flex;
   gap: 16px;
   margin-top: 8px;
@@ -534,6 +514,7 @@
 .deal {
   display: flex;
   flex: 0 0 220px;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   height: 292px;
@@ -587,12 +568,25 @@
 
 .dealStatus {
   margin-block: 8px 16px;
-  background: #d8e6ff;
-  color: #1861d7;
+  background: #378dfb;
+  color: white;
 }
 
-.dealStatus[data-tone="orange"] { color: #985000; background: #ffe3c3; }
-.dealStatus[data-tone="green"] { color: #0d9336; background: #d2f3dc; }
+.dealStatus[data-tone="orange"] { background: #ff9417; }
+.dealStatus[data-tone="green"] { background: #31c46f; }
+
+.dealNext {
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: white;
+}
 
 .dealCompany,
 .dealStep {
@@ -684,6 +678,10 @@
   line-height: 20px;
 }
 
+.riskCriteria li:nth-child(-n+2) span {
+  color: #ff4838;
+}
+
 .riskCriteria span {
   padding-right: 8px;
   color: #ff9417;
@@ -699,12 +697,12 @@
 
 .story {
   padding: 4px;
-  border: 2px solid #a6201e;
+  border: 2px solid #e34b43;
   border-radius: 16px;
 }
 
 .story:last-child {
-  border-color: rgba(5, 11, 44, 0.18);
+  border-color: #b7bac2;
 }
 
 .storyInner {
@@ -732,7 +730,7 @@
 }
 
 .feed {
-  margin-top: 48px;
+  margin-top: 64px;
 }
 
 .feed > h2 {
@@ -744,7 +742,7 @@
 .filters {
   display: flex;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
 .filters > span {
@@ -752,39 +750,39 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  border-radius: 10px;
+  height: 56px;
+  border-radius: 12px;
   background: var(--line);
   font-size: 14px;
   line-height: 20px;
 }
 
-.period {
-  width: 110px;
-  font-weight: 500;
+.filters .period {
+  justify-content: space-between;
+  flex: 0 0 342px;
+  padding-inline: 16px;
+  color: var(--secondary);
+}
+
+.previousMonth {
+  margin-right: auto;
+  transform: rotate(180deg);
+}
+
+.period img:last-child {
+  filter: brightness(.35);
+}
+
+.period img:nth-child(2) {
+  margin-left: auto;
+  opacity: 0.4;
 }
 
 .filters > .search {
   justify-content: flex-start;
-  width: 472px;
+  flex: 1;
   padding-inline: 12px;
   color: var(--secondary);
-}
-
-.filterIcon {
-  width: 40px;
-}
-
-.filters > .download {
-  width: 116px;
-  margin-left: auto;
-  color: white;
-  background: #ef3124;
-  font-weight: 500;
-}
-
-.download img {
-  filter: brightness(0) invert(1);
 }
 
 .operationTable {
@@ -888,9 +886,9 @@
 .popover {
   position: absolute;
   z-index: 4;
-  top: 76px;
-  right: 116px;
-  width: 370px;
+  top: 60px;
+  right: 105px;
+  width: 366px;
   overflow: hidden;
   border-radius: 11.3px;
   background: var(--surface);
@@ -999,4 +997,135 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.frame {
+  position: absolute;
+  inset: 0 0 66px;
+  overflow: hidden;
+  border-radius: 0 0 20px 20px;
+}
+
+.heroArt {
+  position: absolute;
+  inset: 0;
+}
+
+.heroArt img {
+  width: 100%;
+  height: 100%;
+}
+
+.balanceColumn,
+.tasks,
+.banners {
+  position: relative;
+}
+
+.overviewPanels {
+  position: relative;
+  height: 384px;
+  margin-top: 24px;
+  transition: height 320ms cubic-bezier(.32,.72,0,1);
+}
+
+.overview[data-balances="true"] .overviewPanels {
+  height: 337px;
+}
+
+.summaryPanel,
+.balancesPanel {
+  position: absolute;
+  inset: 0;
+  transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.32,.72,0,1);
+}
+
+.balancesPanel[inert],
+.summaryPanel[inert] {
+  transform: translateY(8px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companyGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 9px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: white;
+}
+
+.companyGrid::after {
+  position: absolute;
+  inset: 168px 32px auto;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.companyCard {
+  position: relative;
+  min-width: 0;
+  height: 164px;
+  padding: 20px 28px;
+}
+
+.companyCard:not(:nth-child(4n))::after {
+  position: absolute;
+  inset: 20px 0 20px auto;
+  width: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.companyCardHeading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.companyCardHeading > div {
+  min-width: 0;
+}
+
+.companyCard h3 {
+  overflow: hidden;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.companyCardHeading p {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.companyCard p {
+  color: var(--secondary);
+}
+
+.companyCard strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.companyCardIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overviewPanels,
+  .summaryPanel,
+  .balancesPanel {
+    transition: none;
+  }
 }

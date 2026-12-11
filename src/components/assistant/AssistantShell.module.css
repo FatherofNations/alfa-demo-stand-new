@@ -125,12 +125,14 @@
 }
 
 .companyLogo {
-  padding: 3px;
+  padding: var(--ksb-company-logo-padding, 3px);
+  border-radius: var(--ksb-company-logo-radius, 0);
+  overflow: hidden;
 }
 
 .companyLogo .companyImage {
-  width: 34px;
-  height: 34px;
+  width: var(--ksb-company-logo-size, 34px);
+  height: var(--ksb-company-logo-size, 34px);
 }
 
 .companyName {
@@ -176,6 +178,9 @@
 
 .roleLabel {
   min-width: 112px;
+  max-width: var(--ksb-role-label-max-width, none);
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: rgba(255, 255, 255, 0.94);
   font-size: 12px;
   font-weight: 500;
@@ -299,9 +304,9 @@
 
 .messages {
   position: absolute;
-  bottom: 156px;
+  bottom: var(--ksb-chat-bottom, 156px);
   /* по центру колонки чата (в кадре 1600 — 256.5); страница бывает шире */
-  left: calc(50% - 419.5px);
+  left: calc(50% - 419.5px + var(--ksb-chat-offset, 0px));
   z-index: 1;
   display: flex;
   flex-direction: column;
