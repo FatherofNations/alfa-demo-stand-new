@@ -132,7 +132,7 @@ function Sidebar({ threads }: { threads: Thread[] }) {
   );
 }
 
-function ChatFooter() {
+function ChatFooter({ children }: { children?: ReactNode }) {
   return (
     <footer className={styles.footer}>
       <Picture name="assistant/footer-bg" className={styles.footerBackground} />
@@ -151,6 +151,7 @@ function ChatFooter() {
           </span>
           <span>Спросите что угодно</span>
         </div>
+        {children}
       </div>
     </footer>
   );
@@ -163,11 +164,14 @@ export function AssistantShell({
   roleAvatar,
   className,
   scrollMessages = false,
+  footer,
   children,
 }: AccountProps & {
   threads: Thread[];
   className?: string;
   scrollMessages?: boolean;
+  /** Поверх поля ввода (например, форма уточнения, которая вырастает из поля) */
+  footer?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -195,7 +199,7 @@ export function AssistantShell({
           >
             {scrollMessages ? <div className={styles.messageList}>{children}</div> : children}
           </div>
-          <ChatFooter />
+          <ChatFooter>{footer}</ChatFooter>
         </div>
       </section>
     </div>

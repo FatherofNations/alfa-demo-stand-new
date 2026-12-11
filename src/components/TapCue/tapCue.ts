@@ -570,6 +570,7 @@ export function cursorVisual(
     visible = false,
     keep = false,
     pose: given,
+    hold = C_HOLD,
   }: {
     /** Откуда ехать (локальные px страницы) и в какой позе курсор был; нет — подлёт сбоку */
     from?: CursorSpot;
@@ -579,6 +580,8 @@ export function cursorVisual(
     keep?: boolean;
     /** Поза у цели; по умолчанию — по направлению от from (poseToward) */
     pose?: CursorPose;
+    /** Сколько держать нажатым, мс (перетаскивание — дольше обычного клика) */
+    hold?: number;
   } = {},
 ): TapVisual {
   // точка касания — в CSS px страницы, а размеры курсора — в rem (дизайн-px макета)
@@ -599,7 +602,7 @@ export function cursorVisual(
 
   const flightStart = visible ? 0 : C_FLIGHT_START;
   const pressAt = flightStart + C_MOVE + CURSOR.settle;
-  const released = pressAt + C_PRESS + C_HOLD + C_RELEASE;
+  const released = pressAt + C_PRESS + hold + C_RELEASE;
   const total = keep ? released : released + C_LINGER + C_FADE;
   const shown = visible ? 1 : 0;
   const at = (ms: number) => ms / total;
@@ -632,7 +635,7 @@ export function cursorVisual(
       { offset: at(flightStart + C_MOVE * CURSOR.fadeInPart), opacity: 1 },
       { offset: at(pressAt), opacity: 1, transform: scale(1), easing: EASE_PRESS },
       { offset: at(pressAt + C_PRESS), opacity: 1, transform: scale(CURSOR.pressScale) },
-      { offset: at(pressAt + C_PRESS + C_HOLD), opacity: 1, transform: scale(CURSOR.pressScale), easing: SPRING },
+      { offset: at(pressAt + C_PRESS + hold), opacity: 1, transform: scale(CURSOR.pressScale), easing: SPRING },
       { offset: at(released), opacity: 1, transform: scale(1) },
       ...(keep
         ? []
@@ -662,7 +665,7 @@ export function cursorVisual(
     tick,
     pressAt,
     press: C_PRESS,
-    hold: C_HOLD,
+    hold,
     release: C_RELEASE,
     navigate: pressAt + C_PRESS,
     total,

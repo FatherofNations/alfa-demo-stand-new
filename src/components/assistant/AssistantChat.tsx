@@ -108,7 +108,8 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
         t += GAP_AFTER_TEXT;
         break;
       case "suggestions":
-        if (step.withAnswer) t = answerAt;
+        // вместе с ответом, но сверху вниз: подсказки — когда текст ответа уже проявился до низа
+        if (step.withAnswer) t = answerAt + TEXT_REVEAL_MS * 0.75;
         events.push({ at: t, step: n });
         t += step.items.length * SUGGESTION_STAGGER + GAP_AFTER_BLOCK;
         break;

@@ -149,9 +149,10 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
   const cursorAnchors: HTMLElement[] = [];
   const cursorDraws: ((time: number) => void)[] = [];
 
-  function cueCursor(anchor: HTMLElement, target: HTMLElement, x: number, y: number, at: number) {
-    if (reduced) return;
-    const cursor = cursorVisual(stage, x, y);
+  /** Курсор жмёт target; hold — удержание, мс (для перетаскивания). Возвращает момент, когда палец прижат (реальная шкала, с) */
+  function cueCursor(anchor: HTMLElement, target: HTMLElement, x: number, y: number, at: number, hold?: number) {
+    if (reduced) return warp(at);
+    const cursor = cursorVisual(stage, x, y, { hold });
     cursorAnchors.push(anchor);
     anchor.append(...cursor.nodes);
     const cursorStart = warp(at) - cursor.navigate / 1000;
@@ -179,6 +180,7 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
       [release, { scale: "0.96", filter: "brightness(0.78)", easing: SPRING_EASE }],
       [release + cursor.release / 1000, { scale: "1", filter: "brightness(1)" }],
     ], {}, true);
+    return pressed;
   }
 
   function play(scriptDuration: number, drawAssistant: (time: number) => void, done: () => void) {

@@ -16,7 +16,7 @@ const EXPERT_ACCOUNT = {
   role: "Финансовый эксперт",
 };
 
-const ACCOUNTS_THREADS = [{ title: "Обмен баллов", active: true }];
+const ACCOUNTS_THREADS = [{ title: "Платёж по кредиту", active: true }];
 const RISK_THREADS = [{ title: "Риск по зарплате", active: true }];
 
 const ACCOUNTS: ChatStep[] = [
@@ -34,7 +34,7 @@ const RISK: ChatStep[] = [
 ];
 
 export function ExpertDeposit() {
-  return <ExpertDashboard className={s.depositEnter} summary="deposit" view="banks" />;
+  return <ExpertDashboard summary="deposit" view="banks" />;
 }
 
 export function AccountsChat({ active }: SlideProps) {

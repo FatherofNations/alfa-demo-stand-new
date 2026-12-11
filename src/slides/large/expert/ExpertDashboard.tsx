@@ -1,5 +1,7 @@
+"use client";
+
 import { AssistantBar } from "@/components/assistant/AssistantBar";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import styles from "./ExpertDashboard.module.css";
@@ -275,10 +277,50 @@ function Widgets({ summary }: { summary: Summary }) {
   );
 }
 
+/** Порядок фильтров таблицы везде один: мультибанк («По банкам») — всегда третий */
+const GROUP_ORDER = ["companies", "currencies", "banks"] as const;
+type Group = (typeof GROUP_ORDER)[number];
+
+/**
+ * Фильтры над таблицей: подложка выбранного фильтра переезжает плавно (как сегмент-контрол),
+ * размеры фильтров одинаковые во всех состояниях — ничего не прыгает при подключении мультибанка
+ */
+function GroupTabs({ active, preview }: { active: Group; preview: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const el = root.current?.querySelector<HTMLElement>(`[data-group="${active}"]`);
+    if (!el) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+    setPill({ left: el.offsetLeft / rem, width: el.offsetWidth / rem });
+    // первая отрисовка — сразу на месте, переезд только при смене фильтра
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, [active]);
+  return (
+    <div ref={root} className={styles.groups} data-ready={ready || undefined}>
+      {pill && <span className={styles.groupPill} style={{ left: `${pill.left}rem`, width: `${pill.width}rem` }} aria-hidden="true" />}
+      {GROUP_ORDER.map((group) => (
+        <button
+          type="button"
+          className={active === group ? styles.currentGroup : undefined}
+          aria-pressed={active === group}
+          data-group={group}
+          data-preview={group === "banks" && preview ? "" : undefined}
+          data-bank-tab={group === "banks" ? "" : undefined}
+          key={group}
+        >
+          {group === "banks" && <Picture name="ksb-expert/bank-preview" className={styles.bankPreview} />}
+          <span>{groupLabels[group]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Accounts({ view }: { view: AccountView }) {
-  const active = view === "banks" ? "banks" : "companies";
-  const bankFirst = view === "banks" || view === "salary";
-  const order = bankFirst ? (["companies", "banks", "currencies"] as const) : (["companies", "currencies", "banks"] as const);
+  const active: Group = view === "banks" ? "banks" : "companies";
   const records = active === "banks" ? bankGroups : companies;
   return (
     <>
@@ -289,31 +331,15 @@ function Accounts({ view }: { view: AccountView }) {
               {tab}{index === 1 && <span className={styles.redCount}>3</span>}
             </span>
           ))}
-          {view === "salary" && <Icon name="plus" className={styles.lightIcon} />}
         </div>
         <Icon name="settings" className={styles.darkIcon} />
       </div>
       <section className={styles.accounts} aria-label="Счета">
         <div className={styles.tableTools}>
-          <div className={styles.groups}>
-            {order.map((group) => (
-              <button
-                type="button"
-                className={active === group ? styles.currentGroup : undefined}
-                aria-pressed={active === group}
-                data-group={group}
-                data-bank-tab={group === "banks" ? "" : undefined}
-                key={group}
-              >
-                {group === "banks" && view === "preview" && <Picture name="ksb-expert/bank-preview" className={styles.bankPreview} />}
-                <span>{groupLabels[group]}</span>
-              </button>
-            ))}
-            {view === "salary" && <Icon name="plus" className={styles.lightIcon} />}
-          </div>
-          <div className={styles.displayMode}><span>Данные</span><span>Анализ</span></div>
+          <GroupTabs active={active} preview={view === "preview"} />
+        <div className={styles.displayMode}><span>Данные</span><span>Анализ</span></div>
           <div className={styles.tableActions}>
-            <Icon name="eye" />
+            <Icon name="eye" size={28} className={styles.eyeIcon} />
             <Icon name="expand" size={16} className={styles.darkIcon} />
             <span className={styles.tableDivider} />
             <div className={styles.tablePills}>
@@ -340,7 +366,7 @@ function Accounts({ view }: { view: AccountView }) {
                       {company.logo === "expert-alfa" ? (
                         <span className={styles.alfaMark}><Icon name="hdr-logo-a" folder="assistant" size={16} /></span>
                       ) : <Icon name={company.logo} size={24} />}
-                      {company.name} · {company.total}
+                      <span className={styles.groupTitle}>{`${company.name}  ·  ${company.total}`}</span>
                     </span>
                   </th>
                 </tr>

@@ -57,8 +57,7 @@ export function Fullscreen({ corner = true }: { corner?: boolean }) {
 
       {fullscreen ? (
         <div className={styles.hint} role="status">
-          Полноэкранный режим. Выйти — кнопка <CollapseIcon className={styles.hintIcon} /> {corner ? "в правом верхнем углу" : "внизу слева"}
-          <span className={styles.keyboard}> или клавиша Esc</span>
+          Полноэкранный режим. {corner ? <>Выйти — кнопка <CollapseIcon className={styles.hintIcon} /> в правом верхнем углу<span className={styles.keyboard}> или клавиша Esc</span></> : <>Выйти — клавиша Esc</>}
         </div>
       ) : null}
     </>

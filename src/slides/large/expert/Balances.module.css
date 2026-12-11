@@ -1,0 +1,538 @@
+/*
+ * «Узнать сколько денег на счетах» (Figma 7293:153262).
+ * Пружины — как в отзыве ММБ: linear()-кривые, посчитанные как отклик пружины.
+ */
+.chat,
+.page {
+  --spring: linear(0, 0.0162, 0.0599, 0.1239, 0.202, 0.2889, 0.38, 0.4716, 0.5607, 0.645, 0.723, 0.7935, 0.8558, 0.9097, 0.9552, 0.9927, 1.0226, 1.0456, 1.0625, 1.0738, 1.0805, 1.0833, 1.083, 1.08, 1.0752, 1.0691, 1.062, 1.0545, 1.0468, 1.0393, 1.0321, 1.0254, 1.0193, 1.0138, 1.0091, 1.005, 1.0016, 0.9989, 0.9968, 0.9952, 1);
+  --spring-soft: linear(0, 0.0158, 0.0568, 0.115, 0.1838, 0.2584, 0.3348, 0.4104, 0.483, 0.5513, 0.6145, 0.672, 0.7236, 0.7694, 0.8097, 0.8447, 0.8748, 0.9004, 0.922, 0.9401, 0.955, 0.9672, 0.9771, 0.9849, 0.9911, 0.9959, 0.9994, 1.0021, 1.0039, 1.0051, 1.0059, 1.0062, 1.0063, 1.0061, 1.0059, 1.0055, 1.005, 1.0046, 1.0041, 1.0036, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Чат: колонка 824 по центру (Figma [D] Body x 256.5), низ ленты — над полем ввода ── */
+.chat {
+  --ksb-chat-offset: 0rem;
+  --ksb-chat-bottom: 156px;
+  --assistant-message-bottom: 5px;
+  --assistant-suggestions-gap: 0px;
+}
+
+/* поле выросло в форму (низ ленты в кадре 7293:157407 — y 666) — лента поднимается вместе с ним */
+.formOpen {
+  --ksb-chat-bottom: 234px;
+}
+
+/* ── Форма «Остался только формат» (Figma 7293:157465: 824×202, низ на 8 px ниже поля ввода) ── */
+.form {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  z-index: 2;
+  height: 202px;
+  pointer-events: none;
+}
+
+/* свечение под формой (GlowGradient: розовый → сиреневый, размытие 20) */
+.formGlow {
+  position: absolute;
+  inset: -16px 0 0;
+  border-radius: 28px;
+  background: linear-gradient(to left, #fcb2c6, #bfc4fe);
+  filter: blur(20px);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transform-origin: 50% 100%;
+}
+
+.formCard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  /* закрыта — видна только полоса высотой с поле ввода; раскрытие — рамка уходит вверх */
+  clip-path: inset(122px 0 0 round 20px);
+  opacity: 0;
+}
+
+.formBody {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  left: 4px;
+  padding: 24px 12px 0;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(18px);
+}
+
+.formTitle {
+  font: 700 18px / 22px var(--font-ui);
+  letter-spacing: 0.38px;
+  color: rgba(3, 3, 6, 0.88);
+}
+
+/* [D] TagGroup: 792×40, отступ 16 от вопроса */
+.tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(38, 55, 88, 0.06);
+  font: 500 16px / 20px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+  transition:
+    background-color 0.3s ease-out,
+    color 0.3s ease-out,
+    transform 0.5s var(--spring);
+}
+
+.tag[data-on] {
+  background: #212124;
+  color: rgba(255, 255, 255, 0.94);
+  animation: tag-pop 0.55s var(--spring) both;
+}
+
+@keyframes tag-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* поле внутри формы: 816×72, рамка #edeef0, радиус 20; справа кнопка 132×40 */
+.formField {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 12px 0 16px;
+  border: 1px solid #edeef0;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.formPlaceholder {
+  font: 400 16px / 20px var(--font-ui);
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.formSubmit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 40px;
+  border-radius: 999px;
+  background: #212124;
+  font: 500 14px / 20px var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
+  opacity: 0.32;
+  transition: opacity 0.35s ease-out;
+}
+
+.formSubmit[data-on] {
+  opacity: 1;
+}
+
+/* раскрытие: рамка вырастает вверх из поля пружиной, свечение разгорается, содержимое всплывает */
+.form[data-state="open"] .formCard,
+.form[data-state="closing"] .formCard {
+  transition:
+    clip-path 0.75s var(--spring-soft),
+    opacity 0.18s ease-out;
+}
+
+.form[data-state="open"] .formCard {
+  clip-path: inset(0 0 0 round 20px);
+  opacity: 1;
+}
+
+.form[data-state="open"] .formGlow {
+  opacity: 0.55;
+  transform: none;
+  transition:
+    opacity 0.6s ease-out 0.1s,
+    transform 0.75s var(--spring-soft);
+}
+
+.form[data-state="open"] .formBody {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 0.4s ease-out 0.16s,
+    filter 0.45s var(--ease-out) 0.16s,
+    transform 0.7s var(--spring-soft) 0.12s;
+}
+
+.form[data-state="open"] .formField {
+  pointer-events: auto;
+}
+
+/* метки всплывают каскадом вслед за вопросом */
+.form[data-state="open"] .tag:not([data-on]) {
+  animation: tag-in 0.6s var(--spring) both;
+  animation-delay: calc(0.24s + var(--i) * 50ms);
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+}
+
+/* складывание: содержимое тает вверх, рамка возвращается в поле, свечение гаснет */
+.form[data-state="closing"] .formCard {
+  transition:
+    clip-path 0.6s var(--ease-ios),
+    opacity 0.22s ease-in 0.42s;
+}
+
+.form[data-state="closing"] .formBody {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(-10px) scale(0.98);
+  transition:
+    opacity 0.22s ease-in,
+    filter 0.3s ease-in,
+    transform 0.4s var(--ease-ios);
+}
+
+.form[data-state="closing"] .formGlow {
+  transition:
+    opacity 0.35s ease-in,
+    transform 0.5s var(--ease-ios);
+}
+
+/* ── Отзыв: дашборд, шарик и карточка-«стекло» (как в отзыве ММБ) ── */
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  left: -2px;
+  bottom: -48px;
+  z-index: 4;
+  width: 141.5px;
+  height: 141.5px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.55s var(--ease-ios),
+    opacity 0.3s ease-in;
+}
+
+.orbLive {
+  width: 100%;
+  height: 100%;
+}
+
+/* надувается из угла, когда чат закрылся */
+.orb[data-in] {
+  animation: orb-in 0.9s var(--spring) 0.62s both;
+}
+
+@keyframes orb-in {
+  from {
+    transform: translate(-24px, 24px) scale(0.2);
+  }
+}
+
+.orb[data-gone] {
+  opacity: 0;
+  transform: translate(-28px, 40px) scale(0.3);
+  transition-delay: 0.22s, 0.3s;
+}
+
+.card {
+  position: absolute;
+  left: 127px;
+  bottom: 88px;
+  z-index: 3;
+  width: 393px;
+  height: 256px;
+  overflow: hidden;
+  border: 2px solid white;
+  border-radius: 24px;
+  background: radial-gradient(ellipse 460.9px 246.8px at 89.9px 135px, white, rgba(255, 255, 255, 0.4));
+  box-shadow: inset 0 4px 64px rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transform-origin: 0% 100%;
+  /* растёт вверх: низ прибит над шариком (Figma 7293:162971 — 393×476) */
+  transition: height 0.8s var(--spring-soft);
+}
+
+.card[data-open] {
+  height: 462px;
+}
+
+/* выезжает пружиной из шарика — после того как чат свернулся */
+.card[data-in] {
+  animation:
+    card-in 0.85s var(--spring-soft) 0.95s both,
+    fade 0.3s ease-out 0.95s both;
+}
+
+@keyframes card-in {
+  from {
+    transform: translate(-36px, 48px) scale(0.42);
+    filter: blur(12px);
+  }
+}
+
+.card[data-in] .cardTitle,
+.card[data-in] .close,
+.card[data-in] .cardText {
+  animation: content-in 0.6s var(--ease-out) both;
+}
+
+.card[data-in] .cardTitle {
+  animation-delay: 1.13s;
+}
+
+.card[data-in] .close {
+  animation-delay: 1.19s;
+}
+
+.card[data-in] .cardText {
+  animation-delay: 1.21s;
+}
+
+.card[data-in] .star {
+  animation: star-in 0.7s var(--spring) both;
+  animation-delay: calc(1.29s + var(--i) * 55ms);
+}
+
+/* «Отправить»: карточка складывается обратно в шарик */
+.card[data-gone] {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate(-36px, 48px) scale(0.42);
+  transition:
+    transform 0.5s var(--ease-ios),
+    filter 0.4s ease-in,
+    opacity 0.3s ease-in 0.12s;
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.cardTitle {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  width: 321px;
+  font: 500 20px / 24px var(--font-ui);
+  color: black;
+  text-shadow: 0 4px 80px white;
+}
+
+.close {
+  position: absolute;
+  left: 343px;
+  top: 18px;
+  width: 24px;
+  height: 24px;
+  opacity: 0.6;
+}
+
+.cardText {
+  position: absolute;
+  left: 22px;
+  top: 54px;
+  width: 321px;
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+  color: rgba(3, 3, 6, 0.88);
+  text-shadow: 0 4px 80px white;
+}
+
+.stars {
+  position: absolute;
+  left: 22px;
+  top: 166px;
+  display: flex;
+  width: 345px;
+  height: 64px;
+}
+
+.star {
+  position: relative;
+  display: grid;
+  flex: 1 0 0;
+  place-items: center;
+  height: 64px;
+}
+
+.star svg {
+  position: absolute;
+  left: calc(50% + 0.5px - 32px + 4.23px);
+  top: 2.96px;
+  width: 55.53px;
+  height: 53.11px;
+  overflow: visible;
+}
+
+.star path {
+  fill: rgba(30, 43, 68, 0.08);
+  transition: fill 0.25s ease-out;
+}
+
+.star b {
+  position: relative;
+  font: 700 18px / 22px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+  transition: color 0.25s ease-out;
+}
+
+.star[data-on] path {
+  fill: #ef3124;
+}
+
+.star[data-on] b {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.star[data-on] svg,
+.star[data-on] b {
+  animation: star-pop 0.6s var(--spring) both;
+}
+
+/* после «Отправить» звёзды уже горят — без повторного прыжка */
+.card[data-gone] .star svg,
+.card[data-gone] .star b {
+  animation: none;
+}
+
+@keyframes star-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ── «Расскажите подробнее»: появляется, пока карточка растёт ── */
+.more {
+  position: absolute;
+  left: 22px;
+  top: 254px;
+  width: 345px;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px);
+}
+
+.card[data-open] .more {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 0.4s ease-out 0.18s,
+    filter 0.45s var(--ease-out) 0.18s,
+    transform 0.7s var(--spring-soft) 0.12s;
+}
+
+.moreTitle {
+  font: 400 16px / 24px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+/* поле: фон rgba(15, 25, 55, 0.1), радиус 10, 345×68 */
+.comment {
+  display: flex;
+  flex-direction: column;
+  height: 68px;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(15, 25, 55, 0.1);
+}
+
+.commentLabel {
+  font: 400 14px / 20px var(--font-ui);
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.commentValue {
+  font: 400 16px / 20px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 18px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: #ef3124;
+  animation: blink 0.9s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 24px;
+  border-radius: 10px;
+  background: #212124;
+  font: 500 16px / 20px var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat *,
+  .page *,
+  .page *::before,
+  .page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

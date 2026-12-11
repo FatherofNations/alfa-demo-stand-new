@@ -589,48 +589,82 @@
 }
 
 .groups {
+  position: relative;
   color: var(--secondary);
 }
 
+/* подложка выбранного фильтра — одна на всех, переезжает к выбранному */
+.groupPill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--text);
+}
+
+.groups[data-ready] .groupPill {
+  transition:
+    left 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 .groups > button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   height: 100%;
   padding: 0 16px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
+  transition:
+    color 0.3s ease,
+    width 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.45s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .groups [data-group="companies"] { width: 133px; }
 .groups [data-group="banks"] { width: 106px; }
 .groups [data-group="currencies"] { width: 116px; }
 
-.page[data-account-view="preview"] .groups [data-group="banks"] {
+/* «По банкам» до подключения — рекламный фильтр с логотипами банков; после — обычный, той же позиции */
+.groups [data-group="banks"][data-preview] {
   width: 134.42px;
   padding-inline: 10px;
 }
 
-.page[data-account-view="connected"] .groups {
-  height: 34.56px;
+.bankPreview {
+  width: 0;
+  height: 22.5px;
+  margin-right: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    width 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    margin 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.25s ease;
 }
 
-.page[data-account-view="connected"] .groups [data-group="companies"] { width: 143.56px; }
-.page[data-account-view="connected"] .groups [data-group="banks"] { width: 114.56px; }
-.page[data-account-view="connected"] .groups [data-group="currencies"] { width: 124.56px; }
-
-.bankPreview {
+[data-preview] .bankPreview {
   width: 35px;
-  height: 22.5px;
+  margin-right: 6px;
+  opacity: 1;
 }
 
 .groups .currentGroup {
-  border-radius: 8px;
-  background: var(--text);
   color: rgba(255, 255, 255, 0.94);
+}
+
+/* название группы с суммами — двойные пробелы вокруг «·», как в макете */
+.groupTitle {
+  white-space: pre;
+}
+
+/* глиф глаза в SVG занимает середину кадра 28 — как иконка 20 в макете */
+.eyeIcon {
+  margin: -4px;
 }
 
 .groups > img {
@@ -774,14 +808,6 @@
   border-color: #e7e8eb;
 }
 
-.page[data-account-view="salary"] .table .accountRow:nth-child(odd) {
-  grid-template-columns: 32px 282px repeat(5, minmax(0, 1fr));
-}
-
-.page[data-account-view="salary"] .table .accountRow:last-child {
-  grid-template-columns: 32px 280px repeat(5, minmax(0, 1fr));
-}
-
 .accountRow :is(th, td) {
   font-weight: 400;
 }
@@ -798,14 +824,6 @@
   font-weight: 500;
 }
 
-.page[data-account-view="banks"] .tableTools {
-  grid-template-columns: minmax(0, 534fr) 154px minmax(341px, 520fr);
-}
-
-.page[data-account-view="banks"] .groups .currentGroup {
-  height: 28px;
-}
-
 .alfaMark {
   display: grid;
   flex: 0 0 24px;
@@ -813,14 +831,6 @@
   height: 24px;
   border-radius: 50%;
   background: #ef3124;
-}
-
-.page[data-account-view="banks"] .table .accountRow {
-  grid-template-columns: 32px 260px repeat(5, minmax(0, 1fr));
-}
-
-.page[data-account-view="banks"] .table .accountRow:nth-child(2) {
-  grid-template-columns: 32px 263px repeat(5, minmax(0, 1fr));
 }
 
 .bankRows {

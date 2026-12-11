@@ -170,13 +170,14 @@ function BossBenefits() {
         ))}
       </div>
       <div className={styles.benefitsAction} data-in={BENEFITS.button}>
-        <div className={styles.cta} data-track="enter-boss">
-          <span className={styles.ctaArrow} aria-hidden="true">
+        {/* ползунок: курсор берёт стрелку и тянет её к правому краю, подпись тает */}
+        <div className={styles.cta}>
+          <span className={styles.ctaLabel} data-track="enter-label">Перейти в Альфа-Босс</span>
+          <span className={styles.ctaArrow} data-track="enter-knob" aria-hidden="true">
             <svg className={styles.enterIcon} viewBox="0 0 24 24">
               <path d="M4 12h15m-6-6 6 6-6 6" />
             </svg>
           </span>
-          Перейти в Альфа-Босс
         </div>
       </div>
     </section>
@@ -205,7 +206,6 @@ export function KsbIntroScene({ active, onDone }: SlideProps) {
           <Picture name="onboarding-ksb/glass-orb" className={styles.background} priority />
         </div>
         <div className={styles.facePosition} data-track="face-position"><AssistantFace /></div>
-        <span className={styles.signatureBar} data-in={SETUP.signature} data-fade />
       </div>
 
       <LetterTitle className={styles.welcomeTitle} from={WELCOME.title} until={WELCOME.until}>{`— Добро пожаловать, ${demoUser.firstName}`}</LetterTitle>

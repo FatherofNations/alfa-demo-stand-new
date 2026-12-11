@@ -139,22 +139,10 @@
   background-color: rgb(255 255 255 / 32%);
 }
 
-/* Полноэкранный режим — не из макета: кнопка поменьше, рядом с «заново» */
-.small {
-  width: calc(48 * var(--u));
-  height: calc(48 * var(--u));
-}
-
 .button img,
 .arrow {
   width: calc(32 * var(--u)) !important;
   height: calc(32 * var(--u)) !important;
-}
-
-.fsIcon {
-  width: calc(22 * var(--u));
-  height: calc(22 * var(--u));
-  color: #fff;
 }
 
 .flip {

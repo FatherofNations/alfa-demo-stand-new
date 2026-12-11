@@ -140,10 +140,9 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
     else goToSlide({ name: "player", scenario: scenarioId, slide: slideIndex - 1 });
   }, [scenarioId, slideIndex, screen, go, goToSlide]);
 
+  /** «Заново» — на самый первый экран, к выбору сегмента */
   const restart = () => {
-    if (screen.name !== "welcome") {
-      goToSlide({ name: "player", scenario: screen.scenario, slide: 0 });
-    }
+    if (screen.name !== "welcome") go({ name: "welcome" });
   };
 
   let view;
@@ -198,7 +197,8 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
       {curtain && screen.name === "player" ? (
         <div className={styles.curtain} aria-hidden onAnimationEnd={() => setCurtain(false)} />
       ) : null}
-      <Fullscreen corner={!(version === 3 && screen.name === "player") && screen.name !== "final"} />
+      {/* кнопку «На весь экран» убрали везде — остаётся только подсказка «Esc», если режим включён */}
+      <Fullscreen corner={false} />
     </>
   );
 }

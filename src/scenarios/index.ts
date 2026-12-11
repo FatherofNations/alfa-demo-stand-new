@@ -18,6 +18,15 @@ import { ExpertSwitch } from "@/slides/large/expert/ExpertSwitch";
 import { ExpertDashboard } from "@/slides/large/expert/ExpertDashboard";
 import { AccountsChat, ExpertDeposit, ExpertSalary, RiskChat } from "@/slides/large/expert/ExpertScreens";
 import { MultibankByBank, MultibankConnected, MultibankDialog } from "@/slides/large/expert/Multibank";
+import {
+  BalancesChat,
+  BalancesComment,
+  BalancesFeedback,
+  BalancesSent,
+  StatementAsk,
+  StatementFormat,
+  StatementReady,
+} from "@/slides/large/expert/Balances";
 
 /**
  * Сценарии демо. Слайд — либо картинка-заглушка (`image`), либо живая вёрстка (`component`).
@@ -232,6 +241,21 @@ const LARGE: Chapter[] = [
   [
     "Узнать сколько денег на счетах",
     [
+      // с дашборда «По банкам» открывается Альфа-Интеллект: вопрос и таблица остатков
+      { component: BalancesChat, preload: [...EXPERT, ...ASSISTANT], tap: '[data-suggestion="0"]' },
+      // подсказка «Скачать выписку…»: поле ввода вырастает в форму, курсор выбирает PDF и жмёт «Сформировать»
+      { component: StatementAsk, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-format="PDF"]' },
+      { component: StatementFormat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-statement-submit]", auto: 700 },
+      { component: StatementReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-control="close"]' },
+      // чат закрылся — из шарика выезжает опрос; две звезды, комментарий, «Отправить»
+      { component: BalancesFeedback, preload: EXPERT, enter: "cut", tap: '[data-fb-star="2"]' },
+      { component: BalancesComment, preload: EXPERT, enter: "cut", tap: "[data-fb-send]", auto: 700 },
+      { component: BalancesSent, preload: EXPERT, enter: "cut", auto: 900 },
+    ],
+  ],
+  [
+    "Прогноз",
+    [
       { component: ExpertDeposit, preload: [...EXPERT, ...ASSISTANT], tap: "[data-summary]" },
       { component: AccountsChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-control="close"]' },
     ],
@@ -257,6 +281,7 @@ const CHAPTER_STATUS: Record<string, SlideStatus> = {
   "Фантех в ленте": "done",
   "Мультибанк": "done",
   "Узнать сколько денег на счетах": "2027",
+  "Прогноз": "2027",
   "Увидеть риск по зарплатному счёту": "done",
 };
 

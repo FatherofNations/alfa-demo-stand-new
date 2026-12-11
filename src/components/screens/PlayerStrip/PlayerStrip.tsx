@@ -1,14 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useNavLocked, useTapNext } from "@/components/TapCue/tapCue";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
-import { CollapseIcon, ExpandIcon } from "@/components/Fullscreen/Fullscreen";
-import {
-  enterFullscreen, exitFullscreen, fullscreenSupported, isStandalone, useIsFullscreen,
-} from "@/lib/fullscreen";
 import { asset } from "@/lib/basePath";
 import { usePageFit } from "@/lib/usePageFit";
 import { keepsCursor, type Scenario } from "@/scenarios";
@@ -24,11 +20,9 @@ type PlayerStripProps = {
   onRestart: () => void;
 };
 
-const noopSubscribe = () => () => {};
-
 /**
  * Основной плеер (Figma 6953:179626): интерфейс на всю ширину экрана, под ним — чёрная
- * полоса с кнопками: слева «заново» (и полноэкранный режим), справа ← и →.
+ * полоса с кнопками: слева «заново» (к выбору сегмента), справа ← и →.
  * Страница занимает всю площадь над полосой при любых пропорциях окна: лишнее место
  * уходит в ширину или высоту страницы (см. usePageFit), пустых полей нет.
  */
@@ -58,9 +52,6 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
     return () => window.removeEventListener("keydown", onKey);
   }, [next, prev]);
 
-  const canFullscreen = useSyncExternalStore(noopSubscribe, () => fullscreenSupported() && !isStandalone(), () => false);
-  const fullscreen = useIsFullscreen();
-
   const isFirst = index === 0;
   const isLast = index === scenario.slides.length - 1;
 
@@ -85,21 +76,11 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
             type="button"
             className={`${styles.button} ${styles.glass}`}
             onClick={onRestart}
-            aria-label="Начать сценарий заново"
+            aria-label="К выбору сегмента"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset("/svg/player/arrow-triangle-round-cw.svg")} alt="" draggable={false} />
           </button>
-          {canFullscreen ? (
-            <button
-              type="button"
-              className={`${styles.button} ${styles.glass} ${styles.small}`}
-              onClick={() => void (fullscreen ? exitFullscreen() : enterFullscreen())}
-              aria-label={fullscreen ? "Выйти из полноэкранного режима" : "На весь экран"}
-            >
-              {fullscreen ? <CollapseIcon className={styles.fsIcon} /> : <ExpandIcon className={styles.fsIcon} />}
-            </button>
-          ) : null}
         </div>
         <div className={styles.group}>
           <button

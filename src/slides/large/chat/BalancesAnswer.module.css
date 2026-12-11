@@ -1,0 +1,56 @@
+.answer {
+  width: 100%;
+  max-width: 824px;
+  color: rgba(3, 3, 6, 0.88);
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+}
+
+.summary {
+  margin: 0;
+  padding-bottom: 12px;
+}
+
+.summary,
+.table tfoot {
+  font-weight: 700;
+  letter-spacing: 0.43px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table th {
+  font-weight: inherit;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 16px 0;
+}
+
+.table thead {
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.table thead th,
+.table tbody th,
+.table tbody td {
+  border-bottom: 1px solid rgba(15, 25, 55, 0.1);
+}
+
+.table .balance {
+  width: 150px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table tfoot th,
+.table tfoot td {
+  padding-block: 12px;
+}

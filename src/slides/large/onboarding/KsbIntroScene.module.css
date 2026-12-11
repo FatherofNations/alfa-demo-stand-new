@@ -87,15 +87,6 @@
   will-change: transform, opacity;
 }
 
-.signatureBar {
-  position: absolute;
-  top: 154px;
-  left: 90px;
-  width: 60px;
-  height: 12px;
-  background: linear-gradient(#fff, #eabecb);
-}
-
 .welcomeTitle,
 .setupTitle,
 .benefitsTitle,
@@ -467,9 +458,9 @@
 }
 
 .cta {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 32px;
   width: 360px;
   height: 88px;
   padding: 10px;
@@ -479,7 +470,16 @@
   font-size: 18px;
 }
 
+/* подпись — справа от стрелки, как в макете (стрелка 68 + отступ 32) */
+.ctaLabel {
+  position: absolute;
+  left: 110px;
+  white-space: nowrap;
+}
+
 .ctaArrow {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 68px;
@@ -509,7 +509,8 @@
   left: calc(50% - 155px);
 }
 
+/* центр стрелки ползунка: 50% − 180 (полкнопки) + 10 (отступ) + 34 (полстрелки) */
 .benefitsCursor {
   top: 764px;
-  left: 50%;
+  left: calc(50% - 136px);
 }
