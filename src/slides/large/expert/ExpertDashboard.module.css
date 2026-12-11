@@ -635,6 +635,48 @@
   padding-inline: 10px;
 }
 
+.previewFrame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+[data-preview] .previewFrame {
+  opacity: 1;
+}
+
+.previewDash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.previewDash rect {
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  fill: none;
+  stroke: #d2d3d9;
+  stroke-width: 1px;
+  stroke-dasharray: 5px 5px;
+}
+
+/* плюсик за правым верхним углом рамки */
+.previewPlus {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #d2d3d9;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+
 .bankPreview {
   width: 0;
   height: 22.5px;

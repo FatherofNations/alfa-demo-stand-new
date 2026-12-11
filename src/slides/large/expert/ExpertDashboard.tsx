@@ -311,6 +311,17 @@ function GroupTabs({ active, preview }: { active: Group; preview: boolean }) {
           data-bank-tab={group === "banks" ? "" : undefined}
           key={group}
         >
+          {group === "banks" && (
+            // рекламный фильтр до подключения (Figma 7274:457893): пунктир 5/5 и плюсик в углу
+            <span className={styles.previewFrame} aria-hidden="true">
+              <svg className={styles.previewDash}>
+                <rect x="0.5" y="0.5" rx="7.5" />
+              </svg>
+              <svg className={styles.previewPlus} viewBox="0 0 16 16">
+                <path d="M8 1v14M1 8h14" />
+              </svg>
+            </span>
+          )}
           {group === "banks" && <Picture name="ksb-expert/bank-preview" className={styles.bankPreview} />}
           <span>{groupLabels[group]}</span>
         </button>
