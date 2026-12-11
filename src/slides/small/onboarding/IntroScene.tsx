@@ -132,7 +132,7 @@ function Skeleton({ from, until, className }: { from: number; until: number; cla
   );
 }
 
-const SMS_CODE = "000000";
+const SMS_CODE = "481937";
 
 function SmsForm() {
   return (

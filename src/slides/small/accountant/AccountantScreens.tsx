@@ -90,8 +90,8 @@ export function AccountantZoom({ active, onDone }: SlideProps) {
     const abort = new AbortController();
     void playTapChain(
       [
-        { targets: () => find("[data-role-button]"), onPress: () => setPressed(true) },
-        { targets: () => find('[data-role="Предприниматель"]') },
+        { targets: () => find("[data-role-button]"), onPress: () => setPressed(true), say: "Сменим вид главной" },
+        { targets: () => find('[data-role="Предприниматель"]'), say: "Главная под вас ✨" },
       ],
       abort.signal,
     ).then(() => {

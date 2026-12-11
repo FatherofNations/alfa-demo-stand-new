@@ -71,7 +71,14 @@ function busy(slide: HTMLElement) {
  * `auto` — слайд проигрывается сам: после всех анимаций и паузы `auto` мс плеер сам жмёт
  * «Далее» (с имитацией клика, если у слайда есть `tap`); до этого кнопка заблокирована.
  */
-function useSlideLock(root: RefObject<HTMLDivElement | null>, gen: number, auto: number | undefined, advance: () => void) {
+function useSlideLock(
+  root: RefObject<HTMLDivElement | null>,
+  gen: number,
+  auto: number | undefined,
+  advance: () => void,
+  /** auto отсчитывается от открытия слайда, а не от конца анимаций */
+  fromOpen = false,
+) {
   const advanceRef = useRef(advance);
   useEffect(() => {
     advanceRef.current = advance;
@@ -102,7 +109,7 @@ function useSlideLock(root: RefObject<HTMLDivElement | null>, gen: number, auto:
       timer = setTimeout(() => {
         setSlideAnimating(false);
         advanceRef.current();
-      }, auto);
+      }, fromOpen ? Math.max(0, auto - (now - start)) : auto);
     };
     const id = setInterval(check, 50);
     return () => {
@@ -110,7 +117,7 @@ function useSlideLock(root: RefObject<HTMLDivElement | null>, gen: number, auto:
       clearTimeout(timer);
       setSlideAnimating(false);
     };
-  }, [root, gen, auto]);
+  }, [root, gen, auto, fromOpen]);
 }
 
 /**
@@ -203,8 +210,9 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
 
   const root = useRef<HTMLDivElement>(null);
   // запись курсора: слайд с кликом не листается сам — ждёт клика ведущего по цели
-  const auto = isRecording() && currentSlide?.tap ? undefined : currentSlide?.auto;
-  useSlideLock(root, current.gen, auto, onNext);
+  const own = currentSlide?.autoAt ?? currentSlide?.auto;
+  const auto = isRecording() && currentSlide?.tap ? undefined : own;
+  useSlideLock(root, current.gen, auto, onNext, currentSlide?.autoAt !== undefined);
 
   const layers = view.leaving ? [view.leaving, view.current] : [view.current];
 

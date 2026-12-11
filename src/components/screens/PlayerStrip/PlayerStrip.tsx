@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useNavLocked, useTapNext } from "@/components/TapCue/tapCue";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
-import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { asset } from "@/lib/basePath";
 import { usePageFit } from "@/lib/usePageFit";
 import { keepsCursor, type Scenario } from "@/scenarios";
 import styles from "./PlayerStrip.module.css";
+
+/** Через сколько мс без нажатия на первом экране кнопка «вперёд» начинает пульсировать */
+const HINT_DELAY = 5000;
 
 type PlayerStripProps = {
   scenario: Scenario;
@@ -30,7 +32,8 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
   const screen = useRef<HTMLDivElement>(null);
   usePageFit(screen);
 
-  const next = useTapNext(onNext, scenario.slides[index]?.tap, keepsCursor(scenario.slides, index));
+  const slide = scenario.slides[index];
+  const next = useTapNext(onNext, slide?.tap, keepsCursor(scenario.slides, index), slide?.say);
   const locked = useNavLocked();
   const prev = useCallback(() => {
     if (!isTapping()) onPrev();
@@ -55,6 +58,17 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
   const isFirst = index === 0;
   const isLast = index === scenario.slides.length - 1;
 
+  // первый экран (вход с Face ID): ведущий 5 с не жмёт «вперёд» — кнопка пульсирует, подсказывает
+  // каждое попадание на первый экран — новый отсчёт (вернулись назад — снова ждём 5 с)
+  const visit = useMemo(() => ({ first: isFirst, scenario }), [isFirst, scenario]);
+  const [hintFor, setHintFor] = useState<object | null>(null);
+  useEffect(() => {
+    if (!visit.first) return;
+    const id = setTimeout(() => setHintFor(visit), HINT_DELAY);
+    return () => clearTimeout(id);
+  }, [visit]);
+  const hint = isFirst && hintFor === visit;
+
   return (
     <div className={styles.root}>
       <div ref={screen} className={styles.screen}>
@@ -69,8 +83,6 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
       </div>
 
       <div className={styles.bar}>
-        {/* статус функционала текущего подсценария — по центру полосы */}
-        <StatusBadge status={scenario.slides[index]?.status ?? "done"} className={styles.status} />
         <div className={styles.group}>
           <button
             type="button"
@@ -94,6 +106,7 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
           <button
             type="button"
             className={`${styles.button} ${styles.solid}`}
+            data-hint={hint || undefined}
             onClick={next}
             disabled={locked}
             aria-label={isLast ? "Завершить" : "Следующий экран"}

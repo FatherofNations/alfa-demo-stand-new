@@ -2,11 +2,12 @@
   position: relative;
   overflow: hidden;
   touch-action: pan-y;
-  cursor: grab;
+  cursor: default;
 }
 
-.viewport:active {
-  cursor: grabbing;
+/* страницы — картинка интерфейса, а не живые кнопки: везде обычная стрелка, без «руки» */
+.viewport * {
+  cursor: default !important;
 }
 
 /* Уходящий слайд лежит снизу и не меняется; новый проявляется поверх */

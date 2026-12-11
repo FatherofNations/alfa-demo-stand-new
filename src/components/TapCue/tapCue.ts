@@ -328,7 +328,16 @@ export function cursorElement({ down, mirror }: CursorPose) {
   // слева в пилюле — «глаза» Альфа-Интеллекта (Lottie), кадры рисует cursorVisual
   const eyes = eyesElement();
   const label = document.createElement("div");
-  label.append(eyes.svg, document.createTextNode(CURSOR_NAME));
+  // имя и реплика лежат друг на друге; ширину коробки анимирует say()
+  const text = document.createElement("span");
+  const name = document.createElement("span");
+  const phrase = document.createElement("span");
+  name.textContent = CURSOR_NAME;
+  Object.assign(text.style, { display: "grid", overflow: "hidden" } satisfies Partial<CSSStyleDeclaration>);
+  for (const el of [name, phrase]) Object.assign(el.style, { gridArea: "1 / 1", justifySelf: "start" });
+  phrase.style.opacity = "0";
+  text.append(name, phrase);
+  label.append(eyes.svg, text);
   Object.assign(label.style, {
     position: "absolute",
     top: "0",
@@ -356,7 +365,58 @@ export function cursorElement({ down, mirror }: CursorPose) {
   Object.assign(travel.style, { position: "absolute", left: "0", top: "0", willChange: "transform" });
   travel.append(ripple, body);
   root.append(travel);
-  return { root, travel, body, ripple, arrow, label, blinkEyes: eyes.blink };
+  return { root, travel, body, ripple, arrow, label, text, name, phrase, blinkEyes: eyes.blink };
+}
+
+/**
+ * Реплика курсора: плашка раскрывается из имени в фразу, держит её `hold` мс и сворачивается
+ * обратно. Всё — WAAPI-анимации с задержкой `delay` (их можно перенастроить, как остальные кадры
+ * курсора). Узел курсора должен быть в документе — меряем ширину текста.
+ */
+export function say(
+  parts: { text: HTMLElement; name: HTMLElement; phrase: HTMLElement },
+  words: string,
+  delay: number,
+  hold: number,
+) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+  parts.phrase.textContent = words;
+  const a = parts.name.offsetWidth / rem;
+  const b = parts.phrase.offsetWidth / rem;
+  const m = CURSOR.say.morph;
+  const total = m + hold + m;
+  const at = (ms: number) => ms / total;
+  const opt: KeyframeAnimationOptions = { delay, duration: total, fill: "both" };
+  parts.text.animate(
+    [
+      { offset: 0, width: `${a}rem`, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+      { offset: at(m), width: `${b}rem` },
+      { offset: at(m + hold), width: `${b}rem`, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+      { offset: 1, width: `${a}rem` },
+    ],
+    opt,
+  );
+  parts.name.animate(
+    [
+      { offset: 0, opacity: 1 },
+      { offset: at(m * 0.5), opacity: 0 },
+      { offset: at(m + hold + m * 0.5), opacity: 0 },
+      { offset: 1, opacity: 1 },
+    ],
+    opt,
+  );
+  parts.phrase.animate(
+    [
+      { offset: 0, opacity: 0 },
+      { offset: at(m * 0.4), opacity: 0 },
+      { offset: at(m), opacity: 1 },
+      { offset: at(m + hold), opacity: 1 },
+      { offset: at(m + hold + m * 0.5), opacity: 0 },
+      { offset: 1, opacity: 0 },
+    ],
+    opt,
+  );
+  return total;
 }
 
 type Point = { x: number; y: number };
@@ -458,7 +518,17 @@ export function parkKeptCursor(avoid: HTMLElement, gap = 24) {
 /** Проиграть касание по элементам; промис — когда пора листать */
 export function playTap(
   targets: HTMLElement[],
-  { keep = false, key }: { keep?: boolean; /** ключ записанного пути (cursorRecord) */ key?: string } = {},
+  {
+    keep = false,
+    key,
+    words,
+  }: {
+    keep?: boolean;
+    /** ключ записанного пути (cursorRecord) */
+    key?: string;
+    /** реплика курсора перед нажатием */
+    words?: string;
+  } = {},
 ): Promise<void> {
   const page = targets[0]?.closest<HTMLElement>("[data-page-frame]");
   if (!page) return Promise.resolve();
@@ -515,6 +585,7 @@ export function playTap(
           delay: pause,
           keep,
           pose,
+          words,
           path: key ? { key, box: rectAround(page, start.a, start) } : undefined,
         })
       : ringVisual(page);
@@ -634,6 +705,7 @@ export function cursorVisual(
     pose: given,
     hold = C_HOLD,
     path,
+    words,
   }: {
     /** Откуда ехать (локальные px страницы) и в какой позе курсор был; нет — подлёт сбоку */
     from?: CursorSpot;
@@ -647,6 +719,8 @@ export function cursorVisual(
     pose?: CursorPose;
     /** Сколько держать нажатым, мс (перетаскивание — дольше обычного клика) */
     hold?: number;
+    /** Реплика: долетев, курсор «говорит» её, жмёт и потом сворачивает плашку (CURSOR.say) */
+    words?: string;
     /**
      * Записанный путь (cursorRecord): ключ клика и рамка цели в дизайн-px относительно (x, y).
      * Есть запись — курсор едет по ней, нет — по-старому.
@@ -661,7 +735,7 @@ export function cursorVisual(
   const W = page.offsetWidth / rem;
   const H = page.offsetHeight / rem;
   const pose = given ?? poseToward(W, H, from ? { x: from.x / rem, y: from.y / rem, pose: from.pose } : null, x, y);
-  const { root, travel, body, ripple, arrow, label, blinkEyes } = cursorElement(pose);
+  const { root, travel, body, ripple, arrow, label, text, name, phrase, blinkEyes } = cursorElement(pose);
   /** Ширина пилюли — по настоящему тексту: на миг кладём курсор на страницу */
   const measure = () => {
     page.append(root);
@@ -671,9 +745,18 @@ export function cursorVisual(
   };
 
   const flightStart = visible ? delay : C_FLIGHT_START;
-  const pressAt = flightStart + C_MOVE + CURSOR.settle;
+  const lead = words ? CURSOR.say.lead : 0;
+  const pressAt = flightStart + C_MOVE + CURSOR.settle + lead;
   const released = pressAt + C_PRESS + hold + C_RELEASE;
-  const total = keep ? released : released + C_LINGER + C_FADE;
+  // с репликой курсор не гаснет, пока плашка не свернулась обратно
+  const linger = words ? Math.max(C_LINGER, CURSOR.say.tail - (C_PRESS + hold + C_RELEASE) + CURSOR.say.morph) : C_LINGER;
+  const total = keep ? released : released + linger + C_FADE;
+  if (words) {
+    // плашка раскрывается, когда курсор почти долетел, и сворачивается после нажатия
+    page.append(root);
+    say({ text, name, phrase }, words, Math.max(0, pressAt - lead - CURSOR.say.morph * 0.5), lead + C_PRESS + hold + CURSOR.say.tail - CURSOR.say.morph);
+    root.remove();
+  }
   const shown = visible ? 1 : 0;
   const at = (ms: number) => ms / total;
 
@@ -724,7 +807,7 @@ export function cursorVisual(
       ...(keep
         ? []
         : [
-            { offset: at(released + C_LINGER), opacity: 1, transform: scale(1), easing: "ease-in" },
+            { offset: at(released + linger), opacity: 1, transform: scale(1), easing: "ease-in" },
             // гаснет на месте: при памяти позиции следующий клик начнётся отсюда же
             { offset: 1, opacity: 0, transform: scale(1) },
           ]),
@@ -843,6 +926,8 @@ export function useTapNext(
   selector?: string,
   /** Не прятать курсор после клика: следующий слайд сам продолжит кликать (auto + tap) */
   keep = false,
+  /** Реплика курсора перед этим кликом */
+  words?: string,
 ) {
   // Режим записи: курсора нет — листает клик ведущего по самой цели, путь мыши сохраняется
   useEffect(() => {
@@ -885,11 +970,11 @@ export function useTapNext(
       return;
     }
     setBusy(true);
-    void playTap(targets, { keep, key: `${activeScope()}#next` }).then(() => {
+    void playTap(targets, { keep, key: `${activeScope()}#next`, words }).then(() => {
       setBusy(false);
       onNext();
     });
-  }, [onNext, selector, keep]);
+  }, [onNext, selector, keep, words]);
 }
 
 export const isTapping = () => busy;

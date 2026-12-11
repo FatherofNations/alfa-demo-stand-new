@@ -81,8 +81,8 @@ export function BossZoom({ active, onDone }: SlideProps) {
     const abort = new AbortController();
     void playTapChain(
       [
-        { targets: () => find("[data-role-button]"), onPress: () => setPressed(true) },
-        { targets: () => find('[data-mode="expert"]') },
+        { targets: () => find("[data-role-button]"), onPress: () => setPressed(true), say: "Сменим вид главной" },
+        { targets: () => find('[data-mode="expert"]'), say: "Теперь — финансы" },
       ],
       abort.signal,
     ).then(() => {

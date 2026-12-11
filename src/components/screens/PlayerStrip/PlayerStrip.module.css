@@ -49,15 +49,6 @@
   animation: bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
-/* Badge в макете — по центру кадра, по вертикали вровень с кнопками */
-.status {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
 @keyframes bar-in {
   from {
     opacity: 0;
@@ -124,6 +115,35 @@
 
 .solid {
   background: #fff;
+}
+
+/* подсказка на первом экране: ведущий долго не жмёт «вперёд» — кнопка мягко пульсирует */
+.solid[data-hint]:not(:disabled) {
+  animation: hint-pulse 1.4s ease-out infinite;
+}
+
+@keyframes hint-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 55%);
+    scale: 1;
+  }
+  30% {
+    scale: 1.08;
+  }
+  60% {
+    scale: 1;
+  }
+  100% {
+    box-shadow: 0 0 0 calc(22 * var(--u)) rgb(255 255 255 / 0%);
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solid[data-hint]:not(:disabled) {
+    animation: none;
+    box-shadow: 0 0 0 calc(6 * var(--u)) rgb(255 255 255 / 35%);
+  }
 }
 
 @media (hover: hover) {

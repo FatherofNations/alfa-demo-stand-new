@@ -9,6 +9,7 @@ import {
   cursorMemory,
   dropKeptCursor,
   pillWidth,
+  say,
   swapPose,
   poseToward,
   rememberCursor,
@@ -29,6 +30,8 @@ export type TapStep = {
   targets: () => HTMLElement[];
   /** В самой нажатой точке */
   onPress?: () => void;
+  /** Реплика курсора: долетел — «говорит», жмёт, потом сворачивает плашку */
+  say?: string;
 };
 
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
@@ -197,6 +200,12 @@ export function playTapChain(
       await path.finished.catch(() => undefined);
       if (signal?.aborted) return;
       if (CURSOR.settle) await sleep(CURSOR.settle);
+      if (step.say) {
+        const { lead, tail, morph } = CURSOR.say;
+        say(parts, step.say, 0, lead - morph + press + tail);
+        await sleep(lead);
+        if (signal?.aborted) return;
+      }
 
       // нажатие: курсор проседает, цель отвечает, всплеск под остриём
       pressTargets(targets);
@@ -225,7 +234,9 @@ export function playTapChain(
         await sleep(pauses[i] ?? CURSOR.chain.gap);
       }
     }
-    await sleep(CURSOR.linger);
+    // последняя реплика ещё не свернулась — курсор не гаснет раньше неё
+    const lastSay = steps[steps.length - 1]?.say;
+    await sleep(lastSay ? Math.max(CURSOR.linger, CURSOR.say.tail + CURSOR.say.morph - press) : CURSOR.linger);
     await parts.body
       .animate([{ opacity: 1 }, { opacity: 0 }], { duration: CURSOR.fade, easing: "ease-in", fill: "forwards" })
       .finished.catch(() => undefined);

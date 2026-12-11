@@ -69,16 +69,19 @@ export type Slide = {
    * жмёт «Далее» (с касанием по `tap`, если он задан). Ведущий до этого «Далее» нажать не может.
    */
   auto?: number;
-  /** Плашка под плеером: функционал уже в проде («Сделано») или запланирован («В 2027 году») */
-  status?: SlideStatus;
+  /**
+   * То же, что `auto`, но отсчёт — от открытия слайда, а не от конца его анимаций: через `autoAt` мс
+   * после появления плеер сам жмёт «Далее» (если анимации идут дольше — сразу после них)
+   */
+  autoAt?: number;
+  /** Реплика курсора перед кликом по `tap`: плашка с именем на миг раскрывается в эту фразу */
+  say?: string;
   /**
    * Ключ слайда для записанных путей курсора (TapCue/cursorRecord): сценарий/глава/номер в главе —
    * не сбивается, когда в другие главы добавляют экраны
    */
   cue?: string;
 };
-
-export type SlideStatus = "done" | "2027";
 
 export type Persona = {
   title: string;
@@ -92,7 +95,7 @@ export type Persona = {
  */
 export const keepsCursor = (slides: Slide[], index: number) => {
   const next = slides[index + 1];
-  return next?.auto !== undefined && !!next.tap;
+  return (next?.auto ?? next?.autoAt) !== undefined && !!next?.tap;
 };
 
 /** Что подгрузить заранее для слайда */
@@ -123,7 +126,7 @@ const KSB_ONBOARDING = assetsIn("onboarding-ksb");
 const BOSS = assetsIn("ksb-boss");
 const EXPERT = assetsIn("ksb-expert");
 
-type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton" | "status" | "auto">;
+type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton" | "auto" | "autoAt" | "say">;
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
@@ -143,7 +146,7 @@ type Chapter = [title: string, slides: Live[]];
 
 /** Общее начало обоих сценариев: Альфа ID → Face ID */
 const START: Live[] = [
-  { component: LoginIntro, preload: LOGIN, tap: "[data-login-action]" },
+  { component: LoginIntro, preload: LOGIN, tap: "[data-login-action]", say: "Привет! Я покажу 👋" },
   { component: LoginFaceId, preload: LOGIN },
 ];
 
@@ -175,22 +178,25 @@ const SMALL: Chapter[] = [
     "Как менять баллы на рубли",
     [
       // после выбора «Предприниматель» сразу дашборд — без ролика смены персоны
-      { component: still(HomeDashboard), preload: HOME, tap: "[data-notice-action]", persona: PERSONAS.entrepreneur },
-      { component: PointsScreen, preload: [...HOME, ...ASSISTANT], tap: '[data-link="benefits"]' },
+      { component: still(HomeDashboard), preload: HOME, tap: "[data-notice-action]", say: "О, тут для вас кое-что", persona: PERSONAS.entrepreneur },
+      { component: PointsScreen, preload: [...HOME, ...ASSISTANT], tap: '[data-link="benefits"]', say: "Сейчас покажу где" },
       {
         component: BenefitsScreen,
         preload: [...ASSISTANT, ...BENEFITS],
         tap: '[data-benefits="get-rubles"]',
+        say: "Меняем баллы!",
+        // через 2 с после открытия «Альфа-Выгодно» курсор сам жмёт «Получить рубли»
+        autoAt: 2000,
       },
       // после «Получить рубли» обмен проигрывается сам: курсор жмёт «Получить», затем «На Главную»
       { component: RublesForm, preload: BENEFITS, tap: '[data-rubles="submit"]', auto: 700 },
-      { component: RublesDone, preload: BENEFITS, tap: '[data-rubles="all"]', auto: 1200 },
+      { component: RublesDone, preload: BENEFITS, tap: '[data-rubles="all"]', auto: 1200, say: "Ого, +3 000 ₽ 🎉" },
     ],
   ],
   [
     "Оставить отзыв",
     [
-      { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]' },
+      { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]', say: "Честно-честно?" },
       // звёзды загорелись — примерно через секунду (400 мс тишины + 600) карточка сама морфится в ответ
       { component: FeedbackStars, preload: FEEDBACK, auto: 600 },
       // карточка сама морфится в ответ — без растворения слайда поверх старой карточки
@@ -231,9 +237,9 @@ const LARGE: Chapter[] = [
     "Мультибанк",
     [
       // после выбора «Финансовый эксперт» сразу дашборд — без ролика смены персоны
-      { component: still(ExpertDashboard), preload: EXPERT, tap: "[data-bank-tab]", persona: PERSONAS.expert },
-      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200 },
-      { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]" },
+      { component: still(ExpertDashboard), preload: EXPERT, tap: "[data-bank-tab]", say: "А если все банки сразу?", persona: PERSONAS.expert },
+      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!" },
+      { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
     ],
   ],
@@ -268,22 +274,6 @@ const LARGE: Chapter[] = [
   ],
 ];
 
-/**
- * Плашка «Сделано» / «В 2027 году» по подсценариям (Figma 6953:179626, Badge).
- * ПОКА РАССТАВЛЕНО НАУГАД — точный список даст заказчик. Слайд может переопределить через `status`.
- */
-const CHAPTER_STATUS: Record<string, SlideStatus> = {
-  "Вход": "done",
-  "Как менять баллы на рубли": "done",
-  "Оставить отзыв": "2027",
-  "Предложение о ЗП": "2027",
-  "Фантех в ленте": "done",
-  "Мультибанк": "done",
-  "Узнать сколько денег на счетах": "2027",
-  "Прогноз": "2027",
-  "Увидеть риск по зарплатному счёту": "done",
-};
-
 const build = (prefix: ScenarioId, chapters: Chapter[]): Slide[] => {
   let persona: Persona | undefined;
   return chapters
@@ -294,7 +284,6 @@ const build = (prefix: ScenarioId, chapters: Chapter[]): Slide[] => {
         id: `${prefix}-${String(i + 1).padStart(2, "0")}`,
         chapter,
         alt: `${chapter}, экран ${i + 1}`,
-        status: CHAPTER_STATUS[chapter] ?? "done",
         cue: `${prefix}/${chapter}/${n + 1}`,
         ...live,
         persona,
