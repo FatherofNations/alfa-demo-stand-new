@@ -170,6 +170,63 @@
   transform: rotate(180deg);
 }
 
+/* «вперёд»: круг со стрелкой; на последнем экране плавно раскрывается в пилюлю «Завершить» */
+.next {
+  overflow: hidden;
+  border-radius: calc(35 * var(--u));
+  transition:
+    width 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    transform 150ms ease,
+    opacity 200ms ease;
+}
+
+.next[data-finish] {
+  width: calc(196 * var(--u));
+}
+
+.nextArrow,
+.finish {
+  grid-area: 1 / 1;
+  transition:
+    opacity 260ms ease,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.finish {
+  /* поверх кнопки, а не в её сетке: иначе ширина текста раздвигает ячейку и стрелка съезжает */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #000;
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(calc(-12 * var(--u)));
+}
+
+.next[data-finish] .nextArrow {
+  opacity: 0;
+  transform: translateX(calc(24 * var(--u)));
+}
+
+.next[data-finish] .finish {
+  opacity: 1;
+  transform: none;
+  transition-delay: 120ms, 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next,
+  .nextArrow,
+  .finish {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screen,
   .bar {

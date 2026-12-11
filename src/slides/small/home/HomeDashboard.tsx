@@ -369,7 +369,7 @@ function LapasContent() {
         <h2><Picture name="home/lapas-logo" className={s.lapasLogo} />LAPA’S</h2>
         <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
         <div className={s.lapasCategory} data-lapas="category">
-          <span className={s.lapasCategoryBadge}><Icon name="trophy" size={12} />#2</span>
+          <span className={s.lapasCategoryBadge}><Icon name="trophy" size={12} />#1</span>
           <span>товары для животных</span>
         </div>
       </div>
@@ -386,8 +386,8 @@ function LapasOverlay() {
 }
 
 const rating = [
-  { place: 1, title: "ООО «Стая»", score: "92.4", logo: "rating-staya" },
-  { place: 2, title: "ИП Царева Кристина Дмитриевна", score: "91.7", logo: "lapas-logo" },
+  { place: 1, title: "ИП Царева Кристина Дмитриевна", score: "92.4", logo: "lapas-logo" },
+  { place: 2, title: "ООО «Стая»", score: "91.7", logo: "rating-staya" },
   { place: 3, title: "ООО «ТЕМП»", score: "90.8", logo: "rating-temp" },
   { place: 4, title: "ООО «Стрелка»", score: "87.9", logo: "rating-strelka" },
   { place: 5, title: "ООО «Гравити Шлейки»", score: "82.7", logo: "rating-gravity" },
@@ -400,7 +400,7 @@ function RatingContent() {
       <h2>Москва <span>· Товары для животных</span></h2>
       <ol>
         {rating.map(({ place, title, score, logo }) => (
-          <li key={place} data-rating={place === 2 ? "tsareva" : undefined}>
+          <li key={place} data-rating={place === 1 ? "tsareva" : undefined}>
             <span className={s.rank} data-place={place}>
               {place <= 3 && <Icon name="trophy" size={12} />}
               {place}
@@ -408,7 +408,7 @@ function RatingContent() {
             <Picture name={`home/${logo}`} className={s.ratingLogo} />
             <div>
               <p>{title}</p>
-              {place === 2 && <small>В <span>топ-14%</span> магазинов для животных в Москве</small>}
+              {place === 1 && <small>Вы в <span>топ-14%</span> магазинов для животных в Москве</small>}
             </div>
             <span className={s.score}>{score}</span>
           </li>

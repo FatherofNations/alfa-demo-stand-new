@@ -216,28 +216,32 @@ const stories = [
   { image: "ksb-boss/story-credit", label: <>Льготный кредит<br />с господдержкой 💸</> },
 ] as const;
 
+/**
+ * Остатки по компаниям: рубли в сумме дают остаток наверху (49 870 321,50 ₽), валюта — просто
+ * для живости, в сумму не входит
+ */
 const companyBalances = [
-  ["ООО «АНАЛИТИК РЕСЕЧ ГРУП»", "ksb-boss/company-1"],
-  ["ООО «АУДИТОРСКИЕ РЕШЕНИЯ»", "ksb-boss/company-2"],
-  ["ООО «ПРАВОВАЯ ПОДДЕРЖКА»", "ksb-boss/company-3"],
-  ["ООО «УЧЕТ И ОТЧЕТНОСТЬ»", "ksb-boss/company-4"],
-  ["ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", "ksb-boss/company-5"],
-  ["ООО «БИЗНЕС ПОДДЕРЖКА»", "ksb-boss/company-6"],
-  ["ООО «ЭКСПЕРТНЫЙ ЦЕНТР»", "ksb-boss/company-7"],
-  ["ООО «КОРПОРАТИВНЫЕ КОНСУЛЬТАЦИИНТР»", "ksb-boss/company-8"],
+  { name: "ООО «АНАЛИТИК РЕСЕЧ ГРУП»", icon: "ksb-boss/company-1", accounts: "7 счетов", rub: "12 480 215,40 RUB", fx: "315 400,00 USD" },
+  { name: "ООО «АУДИТОРСКИЕ РЕШЕНИЯ»", icon: "ksb-boss/company-2", accounts: "5 счетов", rub: "9 315 760,25 RUB", fx: "128 950,00 EUR" },
+  { name: "ООО «ПРАВОВАЯ ПОДДЕРЖКА»", icon: "ksb-boss/company-3", accounts: "4 счёта", rub: "7 842 130,00 RUB", fx: "1 240 000,00 CNY" },
+  { name: "ООО «УЧЕТ И ОТЧЕТНОСТЬ»", icon: "ksb-boss/company-4", accounts: "6 счетов", rub: "6 205 480,75 RUB", fx: "86 300,00 USD" },
+  { name: "ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", icon: "ksb-boss/company-5", accounts: "3 счёта", rub: "5 118 904,30 RUB", fx: "54 720,00 EUR" },
+  { name: "ООО «БИЗНЕС ПОДДЕРЖКА»", icon: "ksb-boss/company-6", accounts: "5 счетов", rub: "4 367 250,00 RUB", fx: "412 800,00 CNY" },
+  { name: "ООО «ЭКСПЕРТНЫЙ ЦЕНТР»", icon: "ksb-boss/company-7", accounts: "2 счёта", rub: "2 954 318,60 RUB", fx: "21 650,00 USD" },
+  { name: "ООО «КОРПОРАТИВНЫЕ КОНСУЛЬТАЦИИНТР»", icon: "ksb-boss/company-8", accounts: "3 счёта", rub: "1 586 262,20 RUB", fx: "9 480,00 EUR" },
 ] as const;
 
 function Companies() {
   return (
     <div className={s.companyGrid} data-node-id="7266:455128">
-      {companyBalances.map(([company, icon]) => (
-        <article className={s.companyCard} key={company}>
+      {companyBalances.map(({ name, icon, accounts, rub, fx }) => (
+        <article className={s.companyCard} key={name}>
           <div className={s.companyCardHeading}>
-            <div><h3 title={company}>{company}</h3><p>5 счетов</p></div>
+            <div><h3 title={name}>{name}</h3><p>{accounts}</p></div>
             <Picture name={icon} className={s.companyCardIcon} />
           </div>
-          <strong>2 000 000,00 RUB</strong>
-          <p>450 000,00 USD</p>
+          <strong>{rub}</strong>
+          <p>{fx}</p>
         </article>
       ))}
     </div>

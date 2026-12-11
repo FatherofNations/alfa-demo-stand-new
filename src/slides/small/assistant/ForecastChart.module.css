@@ -1,0 +1,124 @@
+/* «Прогноз остатка» (Figma 7320:154779): шапка 48, через 20 — график 126, оси 18, через 12 — итог */
+/* до графика 28 от текста, после — 12 до следующего абзаца (как в кадре 20) */
+.chart {
+  width: 502px;
+  margin-top: 16px;
+  margin-bottom: -14px;
+}
+
+.title {
+  font: 700 18px / 22px var(--font-ui);
+  letter-spacing: 0.38px;
+  color: #212124;
+}
+
+.period {
+  margin-top: 2px;
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.plot {
+  position: relative;
+  height: 126px;
+  margin-top: 20px;
+}
+
+.plot > * {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* вторник ниже нуля — бледно-красная полоса дня */
+.negative {
+  top: 74px;
+  left: 55.92px;
+  width: 66.12px;
+  height: 48px;
+  background: rgba(224, 69, 56, 0.08);
+}
+
+.zero {
+  top: 73.25px;
+  left: -0.85px;
+  width: 502px;
+  height: 1.5px;
+}
+
+.zeroLabel {
+  top: 53px;
+  right: 1px;
+  font: 400 13px / 16px var(--font-ui);
+  color: #8a8b91;
+}
+
+/* прогноз: 413×94 от x 88.5, y 20 (картинка с запасом 1.86% сверху и снизу под толщину линии) */
+.forecast {
+  top: calc(20px - 94px * 0.0186);
+  left: 88.5px;
+  width: 413px;
+  height: calc(94px * 1.0372);
+}
+
+/* факт: 80.6×100 от x 8.43, y 14 (запас: сверху 1.74%, справа 1.99%, снизу 0.7%, слева 0.17%) */
+.actual {
+  top: calc(14px - 100px * 0.0174);
+  left: calc(8.43px - 80.6px * 0.0017);
+  width: calc(80.6px * 1.0216);
+  height: calc(100px * 1.0244);
+}
+
+/* точка вторника: красный круг 15 с белой обводкой 3 */
+.point {
+  top: 105px;
+  left: 79.48px;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #ec2d20;
+}
+
+.days {
+  display: flex;
+  justify-content: space-between;
+  height: 18px;
+  margin-top: 6px;
+  padding-right: 12px;
+  font: 400 13px / 18px var(--font-ui);
+  color: #85868c;
+}
+
+.days span {
+  width: 18px;
+  text-align: center;
+}
+
+.days span:first-child {
+  text-align: left;
+}
+
+.days span:last-child {
+  text-align: right;
+}
+
+.days span[data-low] {
+  color: #ec2d20;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font: 400 16px / 24px var(--font-ui);
+  letter-spacing: -0.24px;
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.footer b {
+  font-weight: 500;
+  letter-spacing: -0.05px;
+  color: #ec2d20;
+}

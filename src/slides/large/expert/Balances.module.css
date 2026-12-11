@@ -221,6 +221,41 @@
     transform 0.5s var(--ease-ios);
 }
 
+/* ── Файл выписки в ответе (Figma 7376:161273) ── */
+.file {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 16px;
+  background: #f2f3f5;
+}
+
+.fileIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e6e8ec;
+}
+
+.fileText {
+  display: flex;
+  flex-direction: column;
+}
+
+.fileName {
+  font: 400 16px / 20px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.fileSize {
+  font: 400 14px / 20px var(--font-ui);
+  color: rgba(4, 4, 19, 0.55);
+}
+
 /* ── Отзыв: дашборд, шарик и карточка-«стекло» (как в отзыве ММБ) ── */
 .page {
   position: absolute;
@@ -450,6 +485,65 @@
   100% {
     transform: none;
   }
+}
+
+/* ── «Альфа-Интеллект готов помочь» (Figma 7332:173009: 409×228, кнопка 361×48) ──
+ * выезжает из шарика, когда туда сложилась карточка отзыва */
+.help {
+  bottom: 116px;
+  width: 409px;
+  height: 228px;
+  background: radial-gradient(ellipse 479.65px 219.76px at 93.57px 120.26px, white, rgba(255, 255, 255, 0.4));
+}
+
+.help .cardTitle {
+  top: 22px;
+  width: 330px;
+  font-weight: 600;
+}
+
+.help .close {
+  left: 359px;
+  top: 22px;
+}
+
+.help .cardText {
+  top: 58px;
+}
+
+.help[data-in] {
+  animation-delay: 0.42s, 0.42s;
+}
+
+.help[data-in] .cardTitle {
+  animation-delay: 0.6s;
+}
+
+.help[data-in] .close {
+  animation-delay: 0.66s;
+}
+
+.help[data-in] .cardText {
+  animation-delay: 0.68s;
+}
+
+.help[data-in] .helpButton {
+  animation: content-in 0.6s var(--ease-out) 0.76s both;
+}
+
+.helpButton {
+  position: absolute;
+  left: 22px;
+  top: 154px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 361px;
+  height: 48px;
+  border-radius: 12px;
+  background: #212124;
+  font: 500 16px / 20px var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 /* ── «Расскажите подробнее»: появляется, пока карточка растёт ── */

@@ -7,6 +7,7 @@ import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { AccountsAnswer, KSB_ACCOUNTS_QUESTION } from "@/slides/large/chat/AccountsAnswer";
 import { RiskAnswer } from "@/slides/large/chat/RiskAnswer";
+import { DepositChatDone } from "./Balances";
 import { ExpertDashboard } from "./ExpertDashboard";
 import s from "./ExpertScreens.module.css";
 
@@ -33,8 +34,13 @@ const RISK: ChatStep[] = [
   { kind: "suggestions", items: ["Какие ещё поступления ожидаются?", "Какой остаток будет после выплаты?"] },
 ];
 
-export function ExpertDeposit() {
-  return <ExpertDashboard summary="deposit" view="banks" />;
+/** «Прогноз» (Figma 7278:467347): чат с выпиской закрывается — на дашборде сводка ИИ про депозит */
+export function ExpertDeposit({ active }: SlideProps) {
+  return (
+    <AssistantRise reverse active={active} from={<ExpertDashboard summary="deposit" view="banks" />}>
+      <DepositChatDone />
+    </AssistantRise>
+  );
 }
 
 export function AccountsChat({ active }: SlideProps) {

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent, ty
 import { Picture } from "@/components/Picture/Picture";
 import { PageFrame } from "@/components/PageFrame/PageFrame";
 import { SkeletonCurtain } from "@/components/Skeleton/SkeletonCurtain";
-import { setSlideAnimating } from "@/components/TapCue/tapCue";
+import { hideKeptCursor, restKeptCursor, setSlideAnimating } from "@/components/TapCue/tapCue";
 import type { Slide } from "@/scenarios";
 import styles from "./SlideViewport.module.css";
 
@@ -78,6 +78,8 @@ function useSlideLock(
   advance: () => void,
   /** auto отсчитывается от открытия слайда, а не от конца анимаций */
   fromOpen = false,
+  /** спрятать оставленный курсор до подлёта к следующей цели */
+  hideCursor = false,
 ) {
   const advanceRef = useRef(advance);
   useEffect(() => {
@@ -90,6 +92,15 @@ function useSlideLock(
     let quietSince = -1;
     let fired = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let unrest = () => {};
+    // слайд сам перелистнётся через auto мс от открытия: курсор с прошлого клика не висит
+    // неподвижно всё это время — прячется и проявляется перед подлётом к следующей цели
+    const rest =
+      fromOpen && auto !== undefined ? setTimeout(() => (unrest = restKeptCursor(auto - 100)), 100) : undefined;
+    // или прячется сразу и проявляется, когда до подлёта остаётся ~0.7 с
+    let hidden: ReturnType<typeof hideKeptCursor> = null;
+    const hideAt = hideCursor && !fromOpen ? setTimeout(() => (hidden = hideKeptCursor()), 100) : undefined;
+    let showAt: ReturnType<typeof setTimeout> | undefined;
     setSlideAnimating(true);
     const check = () => {
       if (fired) return;
@@ -106,18 +117,25 @@ function useSlideLock(
         return;
       }
       fired = true;
+      const wait = fromOpen ? Math.max(0, auto - (now - start)) : auto;
+      showAt = setTimeout(() => hidden?.show(), Math.max(0, wait - 700));
       timer = setTimeout(() => {
         setSlideAnimating(false);
         advanceRef.current();
-      }, fromOpen ? Math.max(0, auto - (now - start)) : auto);
+      }, wait);
     };
     const id = setInterval(check, 50);
     return () => {
       clearInterval(id);
       clearTimeout(timer);
+      clearTimeout(rest);
+      unrest();
+      clearTimeout(hideAt);
+      clearTimeout(showAt);
+      hidden?.cancel();
       setSlideAnimating(false);
     };
-  }, [root, gen, auto, fromOpen]);
+  }, [root, gen, auto, fromOpen, hideCursor]);
 }
 
 /**
@@ -212,7 +230,7 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
   // запись курсора: слайд с кликом не листается сам — ждёт клика ведущего по цели
   const own = currentSlide?.autoAt ?? currentSlide?.auto;
   const auto = isRecording() && currentSlide?.tap ? undefined : own;
-  useSlideLock(root, current.gen, auto, onNext, currentSlide?.autoAt !== undefined);
+  useSlideLock(root, current.gen, auto, onNext, currentSlide?.autoAt !== undefined, !!currentSlide?.hideCursor);
 
   const layers = view.leaving ? [view.leaving, view.current] : [view.current];
 

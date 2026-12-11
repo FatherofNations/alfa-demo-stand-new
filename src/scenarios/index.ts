@@ -9,18 +9,21 @@ import { FeedLapas, FeedRating } from "@/slides/small/home/HomeScreens";
 import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
-import { SalaryChat } from "@/slides/small/assistant/BusinessScreens";
-import { FeedbackRate, FeedbackStars, FeedbackThanks } from "@/slides/small/feedback/FeedbackScreens";
+import { SalaryChat, SalaryDone, SalarySteps, SalaryTransfer } from "@/slides/small/assistant/BusinessScreens";
+import { FeedbackComment, FeedbackRate, FeedbackSent } from "@/slides/small/feedback/FeedbackScreens";
 import { KsbIntroScene } from "@/slides/large/onboarding/KsbIntroScene";
 import { BossScreen, BossScroll, BossZoom } from "@/slides/large/boss/BossScreens";
 import { ExpertDashboard } from "@/slides/large/expert/ExpertDashboard";
-import { AccountsChat, ExpertDeposit, ExpertSalary, RiskChat } from "@/slides/large/expert/ExpertScreens";
+import { AccountsChat, ExpertDeposit } from "@/slides/large/expert/ExpertScreens";
 import { MultibankByBank, MultibankConnected, MultibankDialog } from "@/slides/large/expert/Multibank";
 import {
   BalancesChat,
   BalancesComment,
   BalancesFeedback,
-  BalancesSent,
+  BalancesHelp,
+  DepositChat,
+  DepositReady,
+  DepositSteps,
   StatementAsk,
   StatementFormat,
   StatementReady,
@@ -74,6 +77,8 @@ export type Slide = {
    * после появления плеер сам жмёт «Далее» (если анимации идут дольше — сразу после них)
    */
   autoAt?: number;
+  /** Курсор с прошлого клика не висит на экране, пока ждёт `auto`: гаснет и проявляется перед подлётом */
+  hideCursor?: boolean;
   /** Реплика курсора перед кликом по `tap`: плашка с именем на миг раскрывается в эту фразу */
   say?: string;
   /**
@@ -126,7 +131,7 @@ const KSB_ONBOARDING = assetsIn("onboarding-ksb");
 const BOSS = assetsIn("ksb-boss");
 const EXPERT = assetsIn("ksb-expert");
 
-type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton" | "auto" | "autoAt" | "say">;
+type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "skeleton" | "auto" | "autoAt" | "say" | "hideCursor">;
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
@@ -146,7 +151,7 @@ type Chapter = [title: string, slides: Live[]];
 
 /** Общее начало обоих сценариев: Альфа ID → Face ID */
 const START: Live[] = [
-  { component: LoginIntro, preload: LOGIN, tap: "[data-login-action]", say: "Привет! Я покажу 👋" },
+  { component: LoginIntro, preload: LOGIN, tap: "[data-login-action]" },
   { component: LoginFaceId, preload: LOGIN },
 ];
 
@@ -178,36 +183,41 @@ const SMALL: Chapter[] = [
     "Как менять баллы на рубли",
     [
       // после выбора «Предприниматель» сразу дашборд — без ролика смены персоны
-      { component: still(HomeDashboard), preload: HOME, tap: "[data-notice-action]", say: "О, тут для вас кое-что", persona: PERSONAS.entrepreneur },
-      { component: PointsScreen, preload: [...HOME, ...ASSISTANT], tap: '[data-link="benefits"]', say: "Сейчас покажу где" },
+      { component: still(HomeDashboard), preload: HOME, skeleton: true, tap: "[data-notice-action]", persona: PERSONAS.entrepreneur },
+      { component: PointsScreen, preload: [...HOME, ...ASSISTANT], tap: '[data-link="benefits"]' },
       {
         component: BenefitsScreen,
         preload: [...ASSISTANT, ...BENEFITS],
         tap: '[data-benefits="get-rubles"]',
         say: "Меняем баллы!",
-        // через 2 с после открытия «Альфа-Выгодно» курсор сам жмёт «Получить рубли»
-        autoAt: 2000,
+        // через 4 с после открытия «Альфа-Выгодно» курсор сам жмёт «Получить рубли» (успеть прочитать)
+        autoAt: 4000,
       },
-      // после «Получить рубли» обмен проигрывается сам: курсор жмёт «Получить», затем «На Главную»
-      { component: RublesForm, preload: BENEFITS, tap: '[data-rubles="submit"]', auto: 700 },
-      { component: RublesDone, preload: BENEFITS, tap: '[data-rubles="all"]', auto: 1200, say: "Ого, +3 000 ₽ 🎉" },
+      // после «Получить рубли» обмен проигрывается сам: курсор жмёт «Получить», затем «На Главную»;
+      // паузы вдвое длиннее — успеть рассмотреть панель и успешный экран
+      { component: RublesForm, preload: BENEFITS, tap: '[data-rubles="submit"]', auto: 2800 },
+      { component: RublesDone, preload: BENEFITS, tap: '[data-rubles="all"]', auto: 4800 },
     ],
   ],
   [
     "Оставить отзыв",
     [
       { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]', say: "Честно-честно?" },
-      // звёзды загорелись — примерно через секунду (400 мс тишины + 600) карточка сама морфится в ответ
-      { component: FeedbackStars, preload: FEEDBACK, auto: 600 },
-      // карточка сама морфится в ответ — без растворения слайда поверх старой карточки
-      // под карточкой уже уведомление о зарплате — курсор жмёт его, и сразу открывается разбор ЗП
-      { component: FeedbackThanks, preload: [...FEEDBACK, ...ASSISTANT], enter: "cut", tap: "[data-notice-action]" },
+      // звёзды загораются, карточка растёт, комментарий набирается — курсор жмёт «Отправить»
+      { component: FeedbackComment, preload: FEEDBACK, enter: "cut", tap: "[data-fb-send]" },
+      // карточка складывается в шарик, на главной приходит уведомление о зарплате — курсор жмёт его
+      { component: FeedbackSent, preload: [...FEEDBACK, ...ASSISTANT], enter: "cut", tap: "[data-notice-action]" },
     ],
   ],
   [
     "Предложение о ЗП",
     [
-      { component: SalaryChat, preload: [...HOME, ...ASSISTANT] },
+      { component: SalaryChat, preload: [...HOME, ...ASSISTANT], tap: '[data-suggestion="0"]' },
+      // вопрос уходит в ленту, поле вырастает в форму
+      { component: SalaryTransfer, preload: ASSISTANT, enter: "cut" },
+      // форма заполняется сама, без курсора: банк → счёт → сумма → «Отправить»
+      { component: SalarySteps, preload: ASSISTANT, enter: "cut" },
+      { component: SalaryDone, preload: ASSISTANT, enter: "cut" },
     ],
   ],
   [
@@ -237,8 +247,9 @@ const LARGE: Chapter[] = [
     "Мультибанк",
     [
       // после выбора «Финансовый эксперт» сразу дашборд — без ролика смены персоны
-      { component: still(ExpertDashboard), preload: EXPERT, tap: "[data-bank-tab]", say: "А если все банки сразу?", persona: PERSONAS.expert },
-      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!" },
+      { component: still(ExpertDashboard), preload: EXPERT, skeleton: true, tap: "[data-bank-tab]", say: "А если все банки сразу?", persona: PERSONAS.expert },
+      // пока открывается окно мультибанка, курсора нет — проявляется перед «Подключить банки»
+      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!", hideCursor: true },
       { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
     ],
@@ -251,25 +262,25 @@ const LARGE: Chapter[] = [
       // подсказка «Скачать выписку…»: поле ввода вырастает в форму, курсор выбирает PDF и жмёт «Сформировать»
       { component: StatementAsk, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-format="PDF"]' },
       { component: StatementFormat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-statement-submit]", auto: 700 },
-      { component: StatementReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-control="close"]' },
+      // ответ дочитали — чат закрывается сам, без клика по крестику
+      { component: StatementReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 1800 },
       // чат закрылся — из шарика выезжает опрос; две звезды, комментарий, «Отправить»
       { component: BalancesFeedback, preload: EXPERT, enter: "cut", tap: '[data-fb-star="2"]' },
       { component: BalancesComment, preload: EXPERT, enter: "cut", tap: "[data-fb-send]", auto: 700 },
-      { component: BalancesSent, preload: EXPERT, enter: "cut", auto: 900 },
+      // «Отправить»: отзыв уходит в шарик, из него — «Альфа-Интеллект готов помочь»; курсор жмёт «Перейти в чат»
+      { component: BalancesHelp, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-help-chat]" },
+      // новый чат про депозит: форма из трёх шагов заполняется сама, без курсора; ассистент присылает файл
+      { component: DepositChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
+      { component: DepositSteps, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
+      // файл пришёл — чат закрывается сам, без клика по крестику
+      { component: DepositReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 1800 },
     ],
   ],
   [
     "Прогноз",
     [
-      { component: ExpertDeposit, preload: [...EXPERT, ...ASSISTANT], tap: "[data-summary]" },
-      { component: AccountsChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-control="close"]' },
-    ],
-  ],
-  [
-    "Увидеть риск по зарплатному счёту",
-    [
-      { component: ExpertSalary, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-summary]" },
-      { component: RiskChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
+      { component: ExpertDeposit, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-summary]" },
+      { component: AccountsChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
     ],
   ],
 ];

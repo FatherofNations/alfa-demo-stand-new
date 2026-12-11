@@ -6,8 +6,10 @@ import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
+import { ChatWizard, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
 import { LiveAssistant } from "@/components/AssistantCharacter/LiveAssistant";
 import { useLater } from "@/components/motion/Camera";
+import { nudgeKeptCursor } from "@/components/TapCue/tapCue";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
 import { BalancesAnswer, KSB_BALANCES_QUESTION, KSB_STATEMENT_SUGGESTION } from "@/slides/large/chat/BalancesAnswer";
@@ -51,7 +53,7 @@ const ASK: ChatStep[] = [
   { kind: "user", text: <>Скачать выписку за месяц<br />по всем счетам</>, time: "12:30", width: 336 },
   {
     kind: "assistant",
-    content: "Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее — и я сразу сформирую выписку!",
+    content: "Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее",
   },
 ];
 
@@ -153,6 +155,192 @@ function FormatForm({ state, picked = false }: { state: "closed" | "open" | "clo
   );
 }
 
+/* ── Выписка по депозиту (Figma 7376:157676 … 7376:160900) ──
+ * «Перейти в чат»: новый чат, вопрос про депозит, поле ввода вырастает в форму из трёх шагов
+ * (счёт → период → формат). Курсор проходит её целиком, форма складывается, ассистент думает
+ * и присылает файл выписки.
+ */
+
+const DEPOSIT_THREADS = [{ title: "Выписка по депозиту", active: true }, { title: "Остатки на счетах" }];
+const depositShell = { ...shellProps, threads: DEPOSIT_THREADS };
+
+const DEPOSIT_ASK: ChatStep[] = [
+  { kind: "tag", text: "Сегодня" },
+  { kind: "user", text: "Помоги сформировать выписку с операциями по депозитному счёту.", time: "12:30", width: 336 },
+];
+
+const DEPOSIT_READY: ChatStep[] = [
+  {
+    kind: "user",
+    time: "12:30",
+    text: (
+      <>
+        Счёт
+        <br />
+        Депозитный счёт ••9090 — 405 550,25 ₽
+        <br />
+        <br />
+        Период
+        <br />
+        Этот месяц (1-11 ноября)
+        <br />
+        <br />
+        Формат
+        <br />
+        PDF
+      </>
+    ),
+  },
+  { kind: "assistant", thinking: "Думаю...", typingMs: 1800, content: <DepositAnswer />, actions: true },
+];
+
+const DEPOSIT_ALL = [...DEPOSIT_ASK, ...DEPOSIT_READY];
+
+function DepositAnswer() {
+  return (
+    <>
+      <p>
+        Выписка в PDF по счёту Депозитный счёт ••9090 за 1-11 ноября готова.
+        <br />
+        Если появятся вопросы — обращайтесь в любое время!
+      </p>
+      <div className={s.file}>
+        <span className={s.fileIcon}>
+          <img src={asset("/svg/ksb/document-pdf.svg")} alt="" width={16} height={20} draggable={false} />
+        </span>
+        <span className={s.fileText}>
+          <span className={s.fileName}>Выписка за ноябрь.pdf</span>
+          <span className={s.fileSize}>87 Кб</span>
+        </span>
+      </div>
+    </>
+  );
+}
+
+const WIZARD: WizardStep[] = [
+  {
+    label: "Уточняю данные",
+    back: true,
+    title: "Какой счёт проверить?",
+    options: [{ label: "Депозитный счёт ••9090 — 405 550,25 ₽" }, { label: "Депозитный счёт ••4723 — 540 500,38 ₽" }],
+    pick: 0,
+    submit: "Далее",
+  },
+  {
+    label: "Уточняю данные",
+    back: true,
+    title: "Укажите период",
+    options: [
+      { label: "Сегодня" },
+      { label: "Вчера" },
+      { label: "Этот месяц" },
+      { label: "Прошлый месяц" },
+      { label: "Этот год" },
+      { label: "Выбрать период", calendar: true },
+    ],
+    pick: 2,
+    submit: "Далее",
+  },
+  {
+    label: "Уточняю данные",
+    back: true,
+    title: "Укажите формат",
+    options: [{ label: "PDF" }, { label: "Excel" }, { label: "CSV" }, { label: "1С" }],
+    pick: 0,
+    submit: "Сформировать выписку",
+  },
+];
+
+/** «Перейти в чат»: чат поднимается над дашбордом, вопрос — и поле вырастает в форму, шаг 1 */
+export function DepositChat({ active }: SlideProps) {
+  const [opened, setOpened] = useState(false);
+  const [asked, setAsked] = useState(false);
+  return (
+    <AssistantRise active={active} from={<Dashboard />} onOpened={() => setOpened(true)}>
+      <AssistantShell
+        {...depositShell}
+        className={asked ? `${s.chat} ${wizardShell(WIZARD[0])}` : s.chat}
+        footer={<ChatWizard steps={WIZARD} state={asked ? "open" : "closed"} step={0} picked={false} />}
+      >
+        <AssistantChat steps={DEPOSIT_ASK} active={opened} startDelay={150} onDone={() => setAsked(true)} />
+      </AssistantShell>
+    </AssistantRise>
+  );
+}
+
+/** Форма заполняется сама, без курсора: счёт → «Далее» → период → «Далее» → формат → «Сформировать» */
+export function DepositSteps({ active, onDone }: SlideProps) {
+  const [step, setStep] = useState(0);
+  const [picked, setPicked] = useState(false);
+  const [busy, setBusy] = useState(true);
+  useEffect(() => {
+    if (!active) return;
+    if (reducedMotion()) {
+      const id = setTimeout(() => {
+        setStep(2);
+        setPicked(true);
+        onDone();
+      }, 600);
+      return () => clearTimeout(id);
+    }
+    const turn = (to: number) => () => {
+      setStep(to);
+      setPicked(false);
+    };
+    const pick = () => setPicked(true);
+    // выбор — время его увидеть; новый шаг — время прочитать вопрос
+    const plan: [number, () => void][] = [
+      [600, pick],
+      [1600, turn(1)],
+      [2700, pick],
+      [3700, turn(2)],
+      [4800, pick],
+      [5800, () => setBusy(false)],
+      [5900, onDone],
+    ];
+    const ids = plan.map(([t, fn]) => setTimeout(fn, t));
+    return () => ids.forEach(clearTimeout);
+  }, [active, onDone]);
+  return (
+    <AssistantShell
+      {...depositShell}
+      className={`${s.chat} ${wizardShell(WIZARD[step])}`}
+      footer={
+        <>
+          {/* пока форма заполняется, слайд занят — «Далее» ждёт */}
+          {active && busy && <span data-cue-busy="" hidden />}
+          <ChatWizard steps={WIZARD} state="open" step={step} picked={picked} />
+        </>
+      }
+    >
+      <AssistantChat history={DEPOSIT_ASK} steps={[]} active={false} />
+    </AssistantShell>
+  );
+}
+
+/** «Сформировать выписку»: форма складывается в поле, параметры уходят сообщением, ассистент думает и присылает файл */
+export function DepositReady({ active }: SlideProps) {
+  const closing = useLater(active, 60);
+  return (
+    <AssistantShell
+      {...depositShell}
+      className={closing ? s.chat : `${s.chat} ${wizardShell(WIZARD[2])}`}
+      footer={<ChatWizard steps={WIZARD} state={closing ? "closing" : "open"} step={2} picked />}
+    >
+      <AssistantChat history={DEPOSIT_ASK} steps={DEPOSIT_READY} active={active} startDelay={520} />
+    </AssistantShell>
+  );
+}
+
+/** Чат с готовой выпиской — для перехода к «Прогнозу» (закрывается обратно в дашборд) */
+export function DepositChatDone() {
+  return (
+    <AssistantShell {...depositShell} className={s.chat}>
+      <AssistantChat history={DEPOSIT_ALL} steps={[]} active={false} />
+    </AssistantShell>
+  );
+}
+
 /* ── Отзыв ── */
 
 /** Чат закрывается обратно в дашборд, из шарика выезжает опрос */
@@ -181,15 +369,32 @@ export function BalancesComment({ active }: SlideProps) {
   );
 }
 
-/** «Отправить»: карточка складывается обратно в шарик, шарик уходит за край */
-export function BalancesSent({ active }: SlideProps) {
+/**
+ * «Отправить» (Figma 7332:172643): карточка отзыва складывается обратно в шарик, и из него же
+ * выезжает уведомление «Альфа-Интеллект готов помочь» с кнопкой «Перейти в чат».
+ */
+export function BalancesHelp({ active }: SlideProps) {
   const gone = useLater(active, 60);
   return (
     <div className={s.page}>
       <Dashboard />
       <FeedbackCard stage="comment" active={false} done gone={gone} />
-      <Orb gone={gone} />
+      <HelpCard show={gone} />
+      <Orb />
     </div>
+  );
+}
+
+function HelpCard({ show }: { show: boolean }) {
+  return (
+    <section className={`${s.card} ${s.help}`} data-in={show || undefined} hidden={!show} aria-label="Альфа-Интеллект готов помочь">
+      <h2 className={s.cardTitle}>Альфа-Интеллект готов помочь</h2>
+      <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
+      <p className={s.cardText}>Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку.</p>
+      <span className={s.helpButton} data-help-chat="">
+        Перейти в чат
+      </span>
+    </section>
   );
 }
 
@@ -237,6 +442,13 @@ function FeedbackCard({
   gone?: boolean;
 }) {
   const step = useSteps(stage === "comment" && active, COMMENT_TIMES);
+  // карточка растёт вверх, и поле комментария встаёт туда, где был курсор после клика по звезде —
+  // вместе с ростом курсор одним плавным движением съезжает ниже, к «Отправить», чтобы не закрывать текст
+  useEffect(() => {
+    if (stage !== "comment" || !active || reducedMotion()) return;
+    const id = setTimeout(() => nudgeKeptCursor(52, 800), GROW_AT);
+    return () => clearTimeout(id);
+  }, [stage, active]);
   const filled = stage === "rate" ? 0 : done ? RATING : Math.min(step, RATING);
   const open = done || step > STAR_TIMES.length;
   const typed = done ? COMMENT.length : Math.max(0, step - STAR_TIMES.length - 1);

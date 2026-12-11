@@ -105,13 +105,16 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
           </button>
           <button
             type="button"
-            className={`${styles.button} ${styles.solid}`}
+            className={`${styles.button} ${styles.solid} ${styles.next}`}
             data-hint={hint || undefined}
+            data-finish={isLast || undefined}
             onClick={next}
             disabled={locked}
             aria-label={isLast ? "Завершить" : "Следующий экран"}
           >
-            <ArrowRightIcon color="#000" className={styles.arrow} />
+            {/* на последнем экране кнопка плавно раскрывается из стрелки в «Завершить» */}
+            <ArrowRightIcon color="#000" className={`${styles.arrow} ${styles.nextArrow}`} />
+            <span className={styles.finish} aria-hidden="true">Завершить</span>
           </button>
         </div>
       </div>

@@ -11,6 +11,7 @@
   --spring: linear(0, 0.0162, 0.0599, 0.1239, 0.202, 0.2889, 0.38, 0.4716, 0.5607, 0.645, 0.723, 0.7935, 0.8558, 0.9097, 0.9552, 0.9927, 1.0226, 1.0456, 1.0625, 1.0738, 1.0805, 1.0833, 1.083, 1.08, 1.0752, 1.0691, 1.062, 1.0545, 1.0468, 1.0393, 1.0321, 1.0254, 1.0193, 1.0138, 1.0091, 1.005, 1.0016, 0.9989, 0.9968, 0.9952, 1);
   --spring-soft: linear(0, 0.0158, 0.0568, 0.115, 0.1838, 0.2584, 0.3348, 0.4104, 0.483, 0.5513, 0.6145, 0.672, 0.7236, 0.7694, 0.8097, 0.8447, 0.8748, 0.9004, 0.922, 0.9401, 0.955, 0.9672, 0.9771, 0.9849, 0.9911, 0.9959, 0.9994, 1.0021, 1.0039, 1.0051, 1.0059, 1.0062, 1.0063, 1.0061, 1.0059, 1.0055, 1.005, 1.0046, 1.0041, 1.0036, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
 
   position: absolute;
   inset: 0;
@@ -72,9 +73,8 @@
   }
 }
 
-/* Стекло карточки оценки сохраняется на всём протяжении морфа. */
-.card,
-.morph {
+/* стекло карточки оценки */
+.card {
   position: absolute;
   /* Figma: x 112, низ 73; сдвинута вслед за шариком на 15 px вправо-вверх */
   left: 127px;
@@ -96,8 +96,15 @@
 .card {
   width: 393px;
   height: 256px;
+  overflow: hidden;
   /* растём из шарика: точка — над ним, у левого нижнего угла */
   transform-origin: 0% 100%;
+  /* растёт вверх: низ прибит над шариком (Figma 7050:143548 — 393×462) */
+  transition: height 0.8s var(--spring-soft);
+}
+
+.card[data-open] {
+  height: 462px;
 }
 
 .cardTitle {
@@ -247,82 +254,131 @@
   }
 }
 
-/* Морф к ответу: размер меняется вокруг левого нижнего угла. */
-.morph {
-  --morph-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  width: 374px;
-  height: 178px;
-  overflow: hidden;
-  animation: morph-size 0.95s var(--morph-ease) 0.15s both;
+/* текст карточки меняется, пока она растёт: «обменом баллов» → «сервисом» (Figma 16 → 18) */
+.cardText[data-swap] {
+  opacity: 0;
 }
 
-@keyframes morph-size {
-  from {
-    width: 393px;
-    height: 256px;
+.card[data-open] .cardText {
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 0.25s ease-in,
+    filter 0.25s ease-in;
+}
+
+.card[data-open] .cardText[data-swap] {
+  opacity: 1;
+  filter: none;
+  transition:
+    opacity 0.4s ease-out 0.2s,
+    filter 0.45s var(--ease-out) 0.2s;
+}
+
+/* «Расскажите подробнее»: появляется, пока карточка растёт */
+.more {
+  position: absolute;
+  left: 22px;
+  top: 254px;
+  width: 345px;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px);
+}
+
+.card[data-open] .more {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 0.4s ease-out 0.18s,
+    filter 0.45s var(--ease-out) 0.18s,
+    transform 0.7s var(--spring-soft) 0.12s;
+}
+
+.moreTitle {
+  font: 400 16px / 24px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+/* поле: фон rgba(15, 25, 55, 0.1), радиус 10, 345×68 */
+.comment {
+  display: flex;
+  flex-direction: column;
+  height: 68px;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(15, 25, 55, 0.1);
+}
+
+.commentLabel {
+  font: 400 14px / 20px var(--font-ui);
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.commentValue {
+  white-space: pre-line;
+  font: 400 16px / 20px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 18px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: #ef3124;
+  animation: blink 0.9s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
-/* содержимое прибито к левому нижнему углу — пока форма меняется, оно не «едет» */
-.morphFrom,
-.morphTo {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 24px;
+  border-radius: 10px;
+  background: #212124;
+  font: 500 16px / 20px var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
 }
 
-.morphFrom {
-  width: 393px;
-  height: 256px;
-  transform-origin: 30% 60%;
-  animation: morph-out 0.42s cubic-bezier(0.4, 0, 0.6, 1) 0.15s both;
+/* «Отправить»: карточка складывается обратно в шарик, шарик и подсветка уходят за край */
+.card[data-gone] {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate(-36px, 48px) scale(0.42);
+  transition:
+    transform 0.5s var(--ease-ios),
+    filter 0.4s ease-in,
+    opacity 0.3s ease-in 0.12s;
 }
 
-/* звёзды уже горят — не подпрыгивают заново */
-.morphFrom .star svg,
-.morphFrom .star b {
+/* после «Отправить» звёзды уже горят — без повторного прыжка */
+.card[data-gone] .star svg,
+.card[data-gone] .star b {
   animation: none;
 }
 
-.morphTo {
-  width: 374px;
-  height: 178px;
-  padding: 32px;
-  transform-origin: 30% 60%;
-  animation: morph-in 0.7s var(--morph-ease) 0.38s both;
+.orb[data-gone] {
+  opacity: 0;
+  transform: translate(-28px, 40px) scale(0.3);
+  transition:
+    transform 0.55s var(--ease-ios) 0.32s,
+    opacity 0.3s ease-in 0.4s;
 }
 
-/* iOS-замена текста: старый уплывает вверх и тает в размытии, новый всплывает снизу из размытия */
-@keyframes morph-out {
-  to {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.98);
-    filter: blur(10px);
-  }
-}
-
-@keyframes morph-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-    filter: blur(10px);
-  }
-}
-
-.thanksTitle {
-  position: relative;
-  font: 700 22px / 26px var(--font-ui);
-  letter-spacing: 0.2px;
-  color: rgba(3, 3, 6, 0.88);
-}
-
-.thanksText {
-  position: relative;
-  margin-top: 16px;
-  font: 400 16px / 24px var(--font-ui);
-  letter-spacing: -0.24px;
-  color: rgba(3, 3, 6, 0.88);
+.wash[data-gone] {
+  opacity: 0;
+  transition: opacity 0.6s ease-out 0.3s;
 }
 
 @keyframes fade {
@@ -337,9 +393,5 @@
   .page *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .morphFrom {
-    opacity: 0;
   }
 }

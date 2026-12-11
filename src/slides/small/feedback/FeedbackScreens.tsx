@@ -12,20 +12,30 @@ import { asset } from "@/lib/basePath";
 import s from "./FeedbackScreens.module.css";
 
 /**
- * «Оставить отзыв» (Figma, секция «Оставить отзыв»: кадры 16 → 17 → 18).
+ * «Оставить отзыв» (Figma, секция 7417:223619: кадры 16 → 17 → 18 → 19).
  * Поверх главной у шарика Альфа-Интеллекта в левом нижнем углу:
  *  16 (6848:509142) — шарик «надувается», из него пружиной выезжает карточка «Ваше мнение – это важно»
  *     с пятью звёздами-цифрами; курсор нажимает тройку (tap в сценарии);
  *  17 (7050:139192) — звёзды 1…3 загораются по очереди;
- *  18 (7050:143548) — та же карточка морфится в подсказку «Благодарим за честность»: форма
- *     плавно меняет размер и фон, содержимое растворяется и подменяется (как лидерборд в «Фантехе»).
+ *  18 (7050:143548) — карточка растёт вверх: «Расскажите подробнее», комментарий набирается, «Отправить»;
+ *  19 (6854:661745) — карточка складывается обратно в шарик, шарик уходит за край, на главной
+ *     приходит уведомление о зарплате.
  * Движение — в духе iOS: пружины (linear()-кривые в CSS), масштаб от точки, где живёт шарик,
  * лёгкое размытие на входе/выходе и каскад содержимого.
  */
 
-type Stage = "rate" | "stars" | "thanks";
+type Stage = "rate" | "comment" | "sent";
 
 const RATING = 3;
+// «на рубли» — принудительно на второй строке, без висячего предлога
+const COMMENT = "Не сразу поняла, как обменять баллы\nна рубли";
+
+/** Звёзды по очереди, затем карточка растёт, затем комментарий набирается по буквам */
+const STAR_TIMES = [120, 230, 340];
+const GROW_AT = 630;
+const TYPE_FROM = 1260;
+const TYPE_STEP = 28;
+const COMMENT_TIMES = [...STAR_TIMES, GROW_AT, ...Array.from(COMMENT, (_, i) => TYPE_FROM + i * TYPE_STEP)];
 
 /** Шаги по таймерам, пока слайд активен; при reduced motion — сразу последний */
 function useSteps(active: boolean, times: number[]) {
@@ -46,10 +56,13 @@ function useSteps(active: boolean, times: number[]) {
 
 function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   const first = stage === "rate";
+  const sent = stage === "sent";
+  // «Отправить» нажат — карточка уходит в шарик сразу после входа на слайд
+  const gone = useSteps(sent && active, [60]) > 0;
   return (
     <div className={s.page} data-stage={stage}>
-      {/* под опросом — главная (после «На Главную») уже с уведомлением о зарплате: следующий
-          шаг — нажать его прямо отсюда; на первом экране блоки мягко подъезжают */}
+      {/* под опросом — главная уже с уведомлением о зарплате (подводка к следующей главе):
+          после отправки курсор нажимает его; на первом экране блоки мягко подъезжают */}
       {first ? (
         <Entrance>
           <HomeDashboard notice={HOME_SALARY} />
@@ -57,13 +70,11 @@ function Screen({ stage, active }: { stage: Stage; active: boolean }) {
       ) : (
         <HomeDashboard notice={HOME_SALARY} />
       )}
-      <div className={s.wash} data-in={first || undefined}>
+      <div className={s.wash} data-in={first || undefined} data-gone={gone || undefined}>
         <Picture name="feedback/wash" className={s.washImg} />
       </div>
-      {stage === "rate" && <RateCard filled={0} enter />}
-      {stage === "stars" && <StarsStage active={active} />}
-      {stage === "thanks" && <MorphThanks />}
-      <Orb enter={first} />
+      <FeedbackCard stage={stage} active={active} gone={gone} />
+      <Orb enter={first} gone={gone} />
     </div>
   );
 }
@@ -72,9 +83,9 @@ function Screen({ stage, active }: { stage: Stage; active: boolean }) {
  * Шарик Альфа-Интеллекта (Figma «Шарик», 149×149), наполовину за нижним краем — тот же живой
  * шарик с глазами, что в первом входе; смотрит вверх-вправо, на карточку отзыва
  */
-function Orb({ enter }: { enter: boolean }) {
+function Orb({ enter, gone }: { enter: boolean; gone: boolean }) {
   return (
-    <div className={s.orb} data-in={enter || undefined} aria-hidden>
+    <div className={s.orb} data-in={enter || undefined} data-gone={gone || undefined} aria-hidden>
       <LiveAssistant className={s.orbLive} gaze={[14, -10]} />
     </div>
   );
@@ -105,56 +116,50 @@ function Stars({ filled }: { filled: number }) {
   );
 }
 
-/** Карточка «Ваше мнение – это важно» (Figma «Уведомление», 393×256) */
-function RateCard({ filled, enter }: { filled: number; enter?: boolean }) {
+/** Карточка «Ваше мнение – это важно» (Figma «Уведомление», 393×256 → 393×462 с комментарием) */
+function FeedbackCard({ stage, active, gone }: { stage: Stage; active: boolean; gone: boolean }) {
+  const step = useSteps(stage === "comment" && active, COMMENT_TIMES);
+  const done = stage === "sent";
+  const filled = stage === "rate" ? 0 : done ? RATING : Math.min(step, RATING);
+  const open = done || step > STAR_TIMES.length;
+  const typed = done ? COMMENT.length : Math.max(0, step - STAR_TIMES.length - 1);
   return (
-    <section className={s.card} data-in={enter || undefined} aria-label="Оценка">
-      <RateContent filled={filled} />
-    </section>
-  );
-}
-
-function RateContent({ filled }: { filled: number }) {
-  return (
-    <>
+    <section
+      className={s.card}
+      data-in={stage === "rate" || undefined}
+      data-open={open || undefined}
+      data-gone={gone || undefined}
+      aria-label="Оценка"
+    >
       <h2 className={s.cardTitle}>Ваше мнение – это важно</h2>
       <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
-      <p className={s.cardText}>
+      <p className={s.cardText} aria-hidden={open || undefined}>
         Поделитесь, насколько вы довольны обменом баллов на рубли. Ваши отзывы помогают нам улучшать удобство
         <br />и функциональность для вас
       </p>
+      <p className={s.cardText} data-swap="" aria-hidden={!open || undefined}>
+        Поделитесь, насколько вы довольны сервисом. Ваши отзывы помогают нам улучшать удобство, функциональность
+        и безопасность для вас
+      </p>
       <Stars filled={filled} />
-    </>
-  );
-}
-
-/** 17: после нажатия на тройку звёзды загораются слева направо */
-function StarsStage({ active }: { active: boolean }) {
-  const filled = useSteps(active, [120, 230, 340]);
-  return <RateCard filled={filled} />;
-}
-
-/**
- * 18: карточка оценки морфится в подсказку «Благодарим за честность» (Figma «Onboarding Tooltip» 7050:144467, 374×178).
- * Стеклянная карточка меняет размер с 393×256 на 374×178.
- * Оценка со звёздами растворяется, ответ проявляется на её месте.
- */
-function MorphThanks() {
-  return (
-    <section className={s.morph} aria-label="Ответ Альфа-Интеллекта">
-      <div className={s.morphFrom} aria-hidden>
-        <RateContent filled={RATING} />
-      </div>
-      <div className={s.morphTo}>
-        <h2 className={s.thanksTitle}>Благодарим за честность</h2>
-        <p className={s.thanksText}>
-          Наши разработчики уже работают над решением. Мы обязательно сообщим вам о результате.
-        </p>
+      <div className={s.more} aria-hidden={!open || undefined}>
+        <p className={s.moreTitle}>Расскажите подробнее</p>
+        {/* пока комментарий набирается, плеер не жмёт «Отправить» сам (см. SlideViewport) */}
+        <div className={s.comment} data-cue-busy={(stage === "comment" && active && typed < COMMENT.length) || undefined}>
+          <span className={s.commentLabel}>Комментарий</span>
+          <span className={s.commentValue}>
+            {COMMENT.slice(0, typed)}
+            {!done && typed > 0 && typed < COMMENT.length && <i className={s.caret} />}
+          </span>
+        </div>
+        <span className={s.send} data-fb-send="">
+          Отправить
+        </span>
       </div>
     </section>
   );
 }
 
 export const FeedbackRate = ({ active }: SlideProps) => <Screen stage="rate" active={active} />;
-export const FeedbackStars = ({ active }: SlideProps) => <Screen stage="stars" active={active} />;
-export const FeedbackThanks = ({ active }: SlideProps) => <Screen stage="thanks" active={active} />;
+export const FeedbackComment = ({ active }: SlideProps) => <Screen stage="comment" active={active} />;
+export const FeedbackSent = ({ active }: SlideProps) => <Screen stage="sent" active={active} />;

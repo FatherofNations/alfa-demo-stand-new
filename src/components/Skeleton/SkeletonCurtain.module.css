@@ -18,18 +18,18 @@
   height: 100%;
 }
 
-/* заливка как у Skeleton в core-components: нейтральная полупрозрачная, мягко «дышит» */
+/* заливка — neutral-translucent/100 из библиотеки в Figma (светлая тема); едва заметно «дышит» */
 .base {
-  fill: rgb(15 25 55 / 10%);
-  animation: skeleton-pulse 0.5s ease-in-out infinite alternate;
+  fill: rgba(38, 55, 88, 0.06);
+  animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
 }
 
 @keyframes skeleton-pulse {
   from {
-    opacity: 0.7;
+    opacity: 0.85;
   }
   to {
-    opacity: 0.9;
+    opacity: 1;
   }
 }
 

@@ -11,7 +11,9 @@ import s from "./SkeletonCurtain.module.css";
  *
  * Кладётся последним ребёнком в контейнер страницы и закрывает его: блоки скелета снимаются
  * с настоящей вёрстки (меню, шапка, карточки контента) — крупно, без отдельной разметки на каждую
- * страницу. Анимации входа страницы на это время ставятся на паузу и стартуют, когда скелет уходит.
+ * страницу. Анимации входа страницы сразу доводятся до конца: под скелетом страница уже стоит
+ * в конечном виде, и когда он растворяется, ничего не подъезжает и не скачет — блоки встают
+ * ровно туда, где были их заглушки.
  */
 
 /** Сколько держим скелет и сколько он растворяется, мс */
@@ -23,12 +25,34 @@ const ROOTS = '[data-part="sidebar"], [data-part="topbar"], [data-part="content"
 /** Блок крупнее этого (дизайн-px) — дробим на детей */
 const SPLIT_W = 900;
 const SPLIT_H = 360;
-const MAX_BLOCKS = 90;
+const MAX_BLOCKS = 400;
+/** В меню дробим всё выше одной строки — заглушка на каждый пункт */
+const SIDEBAR_SPLIT = { w: 400, h: 60 };
 
 type Block = { x: number; y: number; w: number; h: number; r: number };
 
 const hasOwnText = (el: Element) =>
   Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+
+/** Непрозрачность цвета из getComputedStyle */
+const alpha = (c: string) => {
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (!m) return c === "transparent" ? 0 : 1;
+  const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+  return parts.length > 3 ? parseFloat(parts[3]) : 1;
+};
+
+/** У элемента своя «коробка»: фон, картинка-фон, рамка или тень — в скелете он целым блоком */
+const boxed = (el: Element) => {
+  if (el instanceof SVGElement || el instanceof HTMLImageElement || el instanceof HTMLVideoElement || el instanceof HTMLCanvasElement || el.tagName === "PICTURE") return true;
+  const cs = getComputedStyle(el);
+  return (
+    alpha(cs.backgroundColor) > 0.02 ||
+    cs.backgroundImage !== "none" ||
+    parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.borderLeftWidth) > 0 ||
+    cs.boxShadow !== "none"
+  );
+};
 
 const visible = (el: Element) => {
   const cs = getComputedStyle(el);
@@ -50,12 +74,11 @@ export function SkeletonCurtain({ onDone }: { onDone?: () => void }) {
     const box = host.getBoundingClientRect();
     const scale = box.width / host.offsetWidth || 1;
 
-    // анимации входа: на замер — в конечное положение, на время скелета — в начало и на паузу
-    const anims = host.getAnimations({ subtree: true }).filter((a) => {
+    // анимации входа — сразу в конечное положение и там остаются: замер = итоговая вёрстка
+    host.getAnimations({ subtree: true }).forEach((a) => {
       const end = Number(a.effect?.getComputedTiming().endTime);
-      return Number.isFinite(end) && end > 0;
+      if (Number.isFinite(end) && end > 0) a.finish();
     });
-    for (const a of anims) a.currentTime = Number(a.effect!.getComputedTiming().endTime);
 
     const found: Block[] = [];
     const add = (r: DOMRect, radius: number) => {
@@ -75,50 +98,76 @@ export function SkeletonCurtain({ onDone }: { onDone?: () => void }) {
       const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) / (box.width / host.offsetWidth || 1);
       return Number.isFinite(r) && r > 0 ? Math.max(8, r) : 8;
     };
-    const walk = (el: Element, depth: number) => {
+    /** Рамка текста элемента: собственные текстовые узлы (без детей) — по самим буквам */
+    const addOwnText = (el: Element) => {
+      for (const node of Array.from(el.childNodes)) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        add(range.getBoundingClientRect(), 8);
+      }
+    };
+    /**
+     * Блоки скелета — по настоящей вёрстке, один в один:
+     * - крупный контейнер (больше split) — дробим на детей;
+     * - «коробка» (фон, рамка, тень: карточка, кнопка, плашка) — одним блоком её размера;
+     * - без коробки (строка меню, подпись, группа) — по содержимому: иконки и картинки —
+     *   своими рамками, текст — по буквам.
+     */
+    const walk = (el: Element, depth: number, split = { w: SPLIT_W, h: SPLIT_H }) => {
       if (found.length >= MAX_BLOCKS || !visible(el)) return;
       const r = el.getBoundingClientRect();
       if (r.width < 4 || r.height < 4) return;
       const kids = Array.from(el.children).filter((c) => !(c instanceof SVGElement && depth > 0));
-      const big = r.width / scale > SPLIT_W || r.height / scale > SPLIT_H;
-      if (depth < 5 && big && kids.length && !hasOwnText(el)) {
-        kids.forEach((c) => walk(c, depth + 1));
+      const big = r.width / scale > split.w || r.height / scale > split.h;
+      if (depth < 6 && big && kids.length && !hasOwnText(el)) {
+        kids.forEach((c) => walk(c, depth + 1, split));
         return;
       }
-      // строка текста — по самому тексту, а не по всей ширине колонки
-      if (hasOwnText(el) && !kids.length) {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        add(range.getBoundingClientRect(), 8);
+      if (boxed(el) || depth >= 14) {
+        add(r, radiusOf(el));
         return;
       }
-      add(r, radiusOf(el));
+      if (!kids.length) {
+        if (hasOwnText(el)) addOwnText(el);
+        else add(r, radiusOf(el));
+        return;
+      }
+      kids.forEach((c) => walk(c, depth + 1, split));
+      addOwnText(el);
     };
     host.querySelectorAll(ROOTS).forEach((el) => {
       if (curtain.contains(el)) return;
-      // меню и шапка — их строки по отдельности; контент — карточками
+      // меню — по пунктам (строки ~48 px); шапка и контент — карточками
       if (el.matches('[data-part="sidebar"]')) {
-        Array.from(el.children).forEach((c) => walk(c, 1));
+        Array.from(el.children).forEach((c) => walk(c, 1, SIDEBAR_SPLIT));
       } else {
         walk(el, 0);
       }
     });
 
-    for (const a of anims) {
-      a.currentTime = 0;
-      a.pause();
+    // фон — как у загруженной страницы: берём самый глубокий слой, который закрывает почти весь
+    // экран и залит цветом (у финэксперта внешняя подложка серее, а видна внутренняя рамка)
+    const hostBox = host.getBoundingClientRect();
+    const area = hostBox.width * hostBox.height;
+    let color = "";
+    let el = host.firstElementChild;
+    while (el && !curtain.contains(el)) {
+      const box = el.getBoundingClientRect();
+      const visible =
+        Math.max(0, Math.min(box.right, hostBox.right) - Math.max(box.left, hostBox.left)) *
+        Math.max(0, Math.min(box.bottom, hostBox.bottom) - Math.max(box.top, hostBox.top));
+      if (visible < area * 0.85) break;
+      const c = getComputedStyle(el).backgroundColor;
+      if (alpha(c) > 0.98) color = c;
+      el = Array.from(el.children).find((c) => !curtain.contains(c)) ?? null;
     }
-    const page = host.firstElementChild;
-    const color = page ? getComputedStyle(page).backgroundColor : "";
-    if (color && color !== "rgba(0, 0, 0, 0)") setBg(color);
+    if (color) setBg(color);
     setSize({ w: host.offsetWidth, h: host.offsetHeight });
     setBlocks(found);
 
     const quick = reducedMotion();
-    const t1 = window.setTimeout(() => {
-      setLeaving(true);
-      anims.forEach((a) => a.play());
-    }, quick ? 600 : HOLD_MS);
+    const t1 = window.setTimeout(() => setLeaving(true), quick ? 600 : HOLD_MS);
     const t2 = window.setTimeout(() => {
       setGone(true);
       onDone?.();
@@ -126,7 +175,6 @@ export function SkeletonCurtain({ onDone }: { onDone?: () => void }) {
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      anims.forEach((a) => a.playState === "paused" && a.play());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- один раз при показе
   }, []);
@@ -138,6 +186,8 @@ export function SkeletonCurtain({ onDone }: { onDone?: () => void }) {
       ref={root}
       className={s.curtain}
       data-leaving={leaving || undefined}
+      // пока скелет на экране, слайд занят — «Далее» ждёт загрузки
+      data-cue-busy=""
       style={{ background: bg, transitionDuration: `${FADE_MS}ms` }}
       aria-hidden
     >
@@ -146,15 +196,19 @@ export function SkeletonCurtain({ onDone }: { onDone?: () => void }) {
           <defs>
             {/* полоса блика поперёк диагонали; едет из левого верхнего угла в правый нижний */}
             <linearGradient id="skeleton-shine" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={w} y2={h}>
-              <stop offset="0.36" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#fff" stopOpacity="0.75" />
-              <stop offset="0.64" stopColor="#fff" stopOpacity="0" />
+              {/* широкая мягкая полоса: плавно нарастает и гаснет, без резкой кромки */}
+              <stop offset="0.28" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.4" stopColor="#fff" stopOpacity="0.22" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.5" />
+              <stop offset="0.6" stopColor="#fff" stopOpacity="0.22" />
+              <stop offset="0.72" stopColor="#fff" stopOpacity="0" />
+              {/* проход только по видимой части — без пустого хода за краями */}
               <animateTransform
                 attributeName="gradientTransform"
                 type="translate"
-                from={`${-w} ${-h}`}
-                to={`${w} ${h}`}
-                dur="1.5s"
+                from={`${-0.65 * w} ${-0.65 * h}`}
+                to={`${0.65 * w} ${0.65 * h}`}
+                dur="2.4s"
                 repeatCount="indefinite"
                 calcMode="spline"
                 keyTimes="0;1"

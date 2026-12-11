@@ -123,7 +123,7 @@ const TAP_STYLE: "cursor" | "ring" = "cursor";
  * Стрелка всегда под углом к пилюле: справа снизу от неё (остриё вниз-вправо, как в макете)
  * или справа сверху (у верхнего края — остриё вверх-вправо). Остриё — в точке касания.
  */
-const CURSOR_NAME = "Альфа-Интеллект";
+export const CURSOR_NAME = "Альфа-Интеллект";
 const CURSOR_GRADIENT = "linear-gradient(90deg, #F03637 0%, #E850A9 100%)";
 /** Дротик со скруглёнными углами, как в макете: остриё (TIP) смотрит вправо, в SVG с полем 2 под обводку */
 const DART_TIP = { x: 35.63, y: 20.24 };
@@ -328,7 +328,7 @@ export function cursorElement({ down, mirror }: CursorPose) {
   // слева в пилюле — «глаза» Альфа-Интеллекта (Lottie), кадры рисует cursorVisual
   const eyes = eyesElement();
   const label = document.createElement("div");
-  // имя и реплика лежат друг на друге; ширину коробки анимирует say()
+  // имя (или реплика) и следующая надпись лежат друг на друге; ширину коробки анимирует setLabel()
   const text = document.createElement("span");
   const name = document.createElement("span");
   const phrase = document.createElement("span");
@@ -369,54 +369,41 @@ export function cursorElement({ down, mirror }: CursorPose) {
 }
 
 /**
- * Реплика курсора: плашка раскрывается из имени в фразу, держит её `hold` мс и сворачивается
- * обратно. Всё — WAAPI-анимации с задержкой `delay` (их можно перенастроить, как остальные кадры
- * курсора). Узел курсора должен быть в документе — меряем ширину текста.
+ * Надпись в плашке курсора: имя «Альфа-Интеллект» или реплика — одно из двух, без возврата.
+ * Курсор ещё не виден (instant) — просто меняем текст; на экране — плашка плавно перетекает
+ * в новую ширину, текст сменяется на ходу. Узел курсора должен быть в документе.
  */
-export function say(
+export function setLabel(
   parts: { text: HTMLElement; name: HTMLElement; phrase: HTMLElement },
   words: string,
-  delay: number,
-  hold: number,
+  delay = 0,
+  instant = false,
 ) {
+  if (parts.name.textContent === words) return;
+  if (instant) {
+    parts.name.textContent = words;
+    return;
+  }
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
   parts.phrase.textContent = words;
   const a = parts.name.offsetWidth / rem;
   const b = parts.phrase.offsetWidth / rem;
-  const m = CURSOR.say.morph;
-  const total = m + hold + m;
-  const at = (ms: number) => ms / total;
-  const opt: KeyframeAnimationOptions = { delay, duration: total, fill: "both" };
-  parts.text.animate(
-    [
-      { offset: 0, width: `${a}rem`, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-      { offset: at(m), width: `${b}rem` },
-      { offset: at(m + hold), width: `${b}rem`, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
-      { offset: 1, width: `${a}rem` },
-    ],
+  const opt: KeyframeAnimationOptions = { delay, duration: CURSOR.say.morph, fill: "both" };
+  const grow = parts.text.animate(
+    [{ width: `${a}rem`, easing: "cubic-bezier(0.2, 0, 0, 1)" }, { width: `${b}rem` }],
     opt,
   );
-  parts.name.animate(
-    [
-      { offset: 0, opacity: 1 },
-      { offset: at(m * 0.5), opacity: 0 },
-      { offset: at(m + hold + m * 0.5), opacity: 0 },
-      { offset: 1, opacity: 1 },
-    ],
-    opt,
+  parts.name.animate([{ opacity: 1 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], opt);
+  parts.phrase.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], opt);
+  // доиграло — новая надпись становится основной, анимации больше не нужны
+  void grow.finished.then(
+    () => {
+      parts.name.textContent = words;
+      parts.phrase.textContent = "";
+      for (const el of [parts.text, parts.name, parts.phrase]) el.getAnimations().forEach((x) => x.cancel());
+    },
+    () => undefined,
   );
-  parts.phrase.animate(
-    [
-      { offset: 0, opacity: 0 },
-      { offset: at(m * 0.4), opacity: 0 },
-      { offset: at(m), opacity: 1 },
-      { offset: at(m + hold), opacity: 1 },
-      { offset: at(m + hold + m * 0.5), opacity: 0 },
-      { offset: 1, opacity: 0 },
-    ],
-    opt,
-  );
-  return total;
 }
 
 type Point = { x: number; y: number };
@@ -455,6 +442,76 @@ export function dropKeptCursor() {
   clearTimeout(kept.timer);
   kept.root.remove();
   kept = null;
+}
+
+/**
+ * Оставленный курсор долго ждёт следующего клика (слайд сам перелистнётся через `ms`) —
+ * не висеть неподвижно: вскоре гаснет и проявляется в той же точке незадолго до клика.
+ * Возвращает отмену (сразу показывает курсор обратно).
+ */
+export function restKeptCursor(ms: number) {
+  const SHOW_BEFORE = 700;
+  const HIDE_AFTER = 400;
+  // короткое ожидание (меньше ~1.5 с в тени) — не мигаем
+  if (!kept || ms < SHOW_BEFORE + HIDE_AFTER + 1500) return () => {};
+  const { root } = kept;
+  const opts = { fill: "forwards" as const, easing: "ease-in-out" };
+  const hide = root.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, duration: 250, delay: HIDE_AFTER });
+  let show: Animation | undefined;
+  const timer = window.setTimeout(() => {
+    show = root.animate([{ opacity: 0 }, { opacity: 1 }], { ...opts, duration: 300 });
+    show.onfinish = () => {
+      hide.cancel();
+      show?.cancel();
+    };
+  }, ms - SHOW_BEFORE);
+  return () => {
+    clearTimeout(timer);
+    hide.cancel();
+    show?.cancel();
+  };
+}
+
+/**
+ * Оставленный курсор прячется до следующего клика: гаснет вскоре после входа на слайд,
+ * `show()` — плавно проявляется в той же точке перед подлётом к цели.
+ */
+export function hideKeptCursor() {
+  if (!kept) return null;
+  const { root } = kept;
+  const opts = { fill: "forwards" as const, easing: "ease-in-out" };
+  const hide = root.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, duration: 250, delay: 400 });
+  let show: Animation | undefined;
+  return {
+    show() {
+      if (show) return;
+      const from = getComputedStyle(root).opacity;
+      show = root.animate([{ opacity: from }, { opacity: 1 }], { ...opts, duration: 300 });
+      show.onfinish = () => {
+        hide.cancel();
+        show?.cancel();
+      };
+    },
+    cancel() {
+      hide.cancel();
+      show?.cancel();
+    },
+  };
+}
+
+/** Оставленный курсор одним плавным движением съезжает на `dy` px страницы (вниз — плюс) */
+export function nudgeKeptCursor(dy: number, duration = 700) {
+  if (!kept) return;
+  const { root } = kept;
+  if (!root.isConnected) return;
+  const k = parseFloat(root.style.transform.match(/scale\(([^)]+)\)/)?.[1] ?? "1") || 1;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+  const y = parseFloat(root.style.top) + dy * rem * k;
+  root.animate([{ top: root.style.top }, { top: `${y}px` }], { duration, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+  root.style.top = `${y}px`;
+  const spot = { ...kept.spot, y: kept.spot.y + dy * rem };
+  kept.spot = spot;
+  rememberCursor(spot);
 }
 
 /** Курсор из страницы — в фиксированный слой поверх плеера, в той же точке экрана */
@@ -745,17 +802,14 @@ export function cursorVisual(
   };
 
   const flightStart = visible ? delay : C_FLIGHT_START;
-  const lead = words ? CURSOR.say.lead : 0;
-  const pressAt = flightStart + C_MOVE + CURSOR.settle + lead;
+  const pressAt = flightStart + C_MOVE + CURSOR.settle;
   const released = pressAt + C_PRESS + hold + C_RELEASE;
   // с репликой курсор не гаснет, пока плашка не свернулась обратно
   const linger = words ? Math.max(C_LINGER, CURSOR.say.tail - (C_PRESS + hold + C_RELEASE) + CURSOR.say.morph) : C_LINGER;
   const total = keep ? released : released + linger + C_FADE;
   if (words) {
-    // плашка раскрывается, когда курсор почти долетел, и сворачивается после нажатия
-    page.append(root);
-    say({ text, name, phrase }, words, Math.max(0, pressAt - lead - CURSOR.say.morph * 0.5), lead + C_PRESS + hold + CURSOR.say.tail - CURSOR.say.morph);
-    root.remove();
+    // с репликой в плашке сразу фраза — без имени и без возврата к нему
+    setLabel({ text, name, phrase }, words, 0, true);
   }
   const shown = visible ? 1 : 0;
   const at = (ms: number) => ms / total;

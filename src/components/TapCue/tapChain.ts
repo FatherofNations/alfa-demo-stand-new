@@ -9,7 +9,8 @@ import {
   cursorMemory,
   dropKeptCursor,
   pillWidth,
-  say,
+  setLabel,
+  CURSOR_NAME,
   swapPose,
   poseToward,
   rememberCursor,
@@ -156,6 +157,8 @@ export function playTapChain(
       }
       const flight = i === 0 ? CURSOR.flight : CURSOR.chain.flight;
       const timing: KeyframeAnimationOptions = { duration: flight, delay, fill: "both" };
+      // в плашке — реплика этого шага или имя; первый шаг ещё не виден — меняем сразу
+      setLabel(parts, step.say ?? CURSOR_NAME, delay, i === 0);
       // сменилось направление — пилюля остаётся на месте, стрелка перетекает на другой её угол
       const shift = origin
         ? swapPose(parts, origin.pose, target, delay, flight * CURSOR.pose.turn, pillWidth(parts.label))
@@ -200,12 +203,6 @@ export function playTapChain(
       await path.finished.catch(() => undefined);
       if (signal?.aborted) return;
       if (CURSOR.settle) await sleep(CURSOR.settle);
-      if (step.say) {
-        const { lead, tail, morph } = CURSOR.say;
-        say(parts, step.say, 0, lead - morph + press + tail);
-        await sleep(lead);
-        if (signal?.aborted) return;
-      }
 
       // нажатие: курсор проседает, цель отвечает, всплеск под остриём
       pressTargets(targets);

@@ -383,9 +383,9 @@
 }
 
 .confirmed {
-  /* залита цветом галки, сама галка — белая */
+  /* залита бирюзово-зелёным (Figma 7266:450292), галка — белая */
   color: #fff;
-  background: #19a44c;
+  background: #0d8970;
 }
 
 @keyframes spin {

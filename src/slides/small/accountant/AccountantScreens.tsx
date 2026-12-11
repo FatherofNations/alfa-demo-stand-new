@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { SlideProps } from "@/scenarios";
-import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
 import { playTapChain } from "@/components/TapCue/tapChain";
 import { reducedMotion } from "@/components/motion/reducedMotion";
@@ -14,12 +13,9 @@ const ROLE_FOCUS: [string, number] = ["100%", 0];
 const ROLE_ZOOM = 1.437;
 
 /** Дашборд бухгалтера после «Настраиваю главный экран…»: блоки подъезжают */
+/** Первый показ дашборда бухгалтера: только скелетная загрузка (SkeletonCurtain), без подъезда блоков */
 export function AccountantScreen() {
-  return (
-    <Entrance>
-      <AccountantDashboard />
-    </Entrance>
-  );
+  return <AccountantDashboard />;
 }
 
 /** Вкладка, на которой бухгалтер уходит с экрана 7 — с неё же начинается экран 8 */
@@ -71,10 +67,10 @@ export function AccountantScroll({ active }: SlideProps) {
  */
 export function AccountantZoom({ active, onDone }: SlideProps) {
   const top = useLater(active, 150);
-  // прокрутка (1.4 с, ease-in-out) к этому моменту почти закончилась
-  const on = useLater(active, 1350);
-  // камера почти доехала — курсор начинает подлёт к кнопке роли
-  const go = useLater(active, 1900);
+  // прокрутка (1.4 с) закончилась, пауза — камера приближает шапку
+  const on = useLater(active, 2550);
+  // камера доехала, пауза — курсор начинает подлёт к кнопке роли
+  const go = useLater(active, 3650);
   const [pressed, setPressed] = useState(false);
   useEffect(() => {
     if (!go) return;
@@ -88,16 +84,23 @@ export function AccountantZoom({ active, onDone }: SlideProps) {
       return () => clearTimeout(id);
     }
     const abort = new AbortController();
+    let later: ReturnType<typeof setTimeout> | undefined;
     void playTapChain(
       [
         { targets: () => find("[data-role-button]"), onPress: () => setPressed(true), say: "Сменим вид главной" },
         { targets: () => find('[data-role="Предприниматель"]'), say: "Главная под вас ✨" },
       ],
       abort.signal,
+      // окно ролей раскрылось — время его рассмотреть перед вторым кликом
+      { pauses: [1200] },
     ).then(() => {
-      if (!abort.signal.aborted) onDone();
+      // после выбора роли — пауза, и только потом смена экрана
+      if (!abort.signal.aborted) later = setTimeout(onDone, 600);
     });
-    return () => abort.abort();
+    return () => {
+      abort.abort();
+      clearTimeout(later);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- запускаем цепочку один раз за показ
   }, [go]);
   return (
