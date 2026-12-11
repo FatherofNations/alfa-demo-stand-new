@@ -1,5 +1,6 @@
 "use client";
 
+import { isRecording } from "@/components/TapCue/cursorRecord";
 import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent, type RefObject } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { PageFrame } from "@/components/PageFrame/PageFrame";
@@ -201,7 +202,9 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
   };
 
   const root = useRef<HTMLDivElement>(null);
-  useSlideLock(root, current.gen, currentSlide?.auto, onNext);
+  // запись курсора: слайд с кликом не листается сам — ждёт клика ведущего по цели
+  const auto = isRecording() && currentSlide?.tap ? undefined : currentSlide?.auto;
+  useSlideLock(root, current.gen, auto, onNext);
 
   const layers = view.leaving ? [view.leaving, view.current] : [view.current];
 
@@ -230,6 +233,7 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
             aria-hidden={!active}
             aria-roledescription="слайд"
             aria-label={`${shown.index + 1} из ${slides.length}`}
+            data-cue-scope={slide.cue}
           >
             {Component ? (
               <PageFrame>

@@ -9,7 +9,8 @@
  */
 .root {
   --u: clamp(0.62PX, min(100vw / 1728, 100dvh / 1084), 1.4PX);
-  --bar: calc(112 * var(--u));
+  /* целые пиксели: при дробной границе светлый фон .screen просвечивал полоской под тёмными экранами */
+  --bar: round(calc(112 * var(--u)), 1PX);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -154,4 +155,12 @@
   .bar {
     animation: none;
   }
+}
+
+/*
+ * Под тёмной страницей (первый вход КСБ) подложка тоже тёмная: масштабированная страница
+ * кончается на дробном пикселе, и светлая подложка проступала тонкой полосой над плеером.
+ */
+.screen:has([aria-roledescription="слайд"][data-active] [data-intro-scene="ksb"]) {
+  background: #000;
 }

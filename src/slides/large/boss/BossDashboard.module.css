@@ -628,13 +628,19 @@
   position: relative;
   height: 150px;
   margin: 0 -28px;
-  background: radial-gradient(ellipse 104px 56px at 50% 24px, rgba(255, 72, 56, 0.13), transparent);
 }
 
+/* svg 294×178 с полями под тени: верхняя точка дуги на y 21 — как прежде на 11 + 2 */
 .gaugeArc {
-  width: 294px;
-  height: 126px;
-  margin-top: 2px;
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  /* колонка уже 294 на узких экранах — дуга ужимается целиком, а не обрезается */
+  width: min(294px, 100%);
+  height: auto;
+  aspect-ratio: 294 / 178;
+  translate: -50% 0;
+  pointer-events: none;
 }
 
 .riskLevel {
@@ -678,14 +684,8 @@
   line-height: 20px;
 }
 
-.riskCriteria li:nth-child(-n+2) span {
-  color: #ff4838;
-}
-
-.riskCriteria span {
-  padding-right: 8px;
-  color: #ff9417;
-  font-weight: 700;
+.riskCriteria li img {
+  flex: none;
 }
 
 .stories {

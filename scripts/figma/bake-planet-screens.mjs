@@ -210,8 +210,9 @@ for (const variant of variants) {
   const m = screenModel(variant);
   await mkdir(path.join(ASSETS, name), { recursive: true });
 
-  // 1. Фон в 1/2. Глубоко внутри круга — цвет планеты (виден ниже резкого слоя в портрете),
-  //    у края — цвет снаружи, чтобы размытый край не просвечивал из-под резкого слоя.
+  // 1. Фон в 1/2. Внутри круга — цвет планеты только ниже резкого слоя (виден в портрете);
+  //    выше — цвет снаружи: пока резкий слой появляется (полупрозрачен), из-под него
+  //    просвечивала размытая копия сферы в 1/2 — «вторая планета» низкого качества.
   {
     const W = Math.round(bgArea.w * BG_SCALE);
     const H = Math.round(bgArea.h * BG_SCALE);
@@ -220,7 +221,7 @@ for (const variant of variants) {
       for (let i = 0; i < W; i++) {
         const x = bgArea.x + ((i + 0.5) * bgArea.w) / W;
         const y = bgArea.y + ((j + 0.5) * bgArea.h) / H;
-        const c = m.edge(x, y) < -12 ? m.inside(x, y) : m.outside(x, y);
+        const c = m.edge(x, y) < -12 && y > planetBottom - 2 ? m.inside(x, y) : m.outside(x, y);
         const o = (j * W + i) * 3;
         for (let ch = 0; ch < 3; ch++) buf[o + ch] = to8(c[ch]);
       }

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { SlideProps } from "@/scenarios";
-import { personaVideo } from "@/lib/personaVideo";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
 import { playTapChain } from "@/components/TapCue/tapChain";
@@ -68,11 +67,9 @@ export function AccountantScroll({ active }: SlideProps) {
  * Сначала дашборд прокручивается наверх, и только потом приближается целиком: если делать
  * это одновременно, карточки едут под шапкой, которая лишь масштабируется, — вёрстка «плывёт».
  * Дальше один курсор, не исчезая: жмёт «Бухгалтер» → окно ролей раскрывается → курсор
- * подлетает к «Предприниматель», жмёт — и слайд сам переходит к смене персоны (без «Далее»).
+ * подлетает к «Предприниматель», жмёт — и слайд сам переходит к дашборду (без «Далее»).
  */
 export function AccountantZoom({ active, onDone }: SlideProps) {
-  // ролик смены персоны грузим заранее — к нажатию на «Предприниматель» первый кадр уже готов
-  useEffect(() => void personaVideo(), []);
   const top = useLater(active, 150);
   // прокрутка (1.4 с, ease-in-out) к этому моменту почти закончилась
   const on = useLater(active, 1350);

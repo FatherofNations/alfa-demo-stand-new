@@ -192,13 +192,8 @@ function Risk() {
     <section className={s.risk} data-node-id="6853:207431">
       <h3 className={s.widgetHeading}>Индикатор риска <Icon name="chevron-right" /></h3>
       <div className={s.gauge}>
-        <svg viewBox="0 0 294 126" className={s.gaugeArc} aria-hidden="true">
-          <path d="M27 126a121 121 0 0 1 240 0" fill="none" stroke="#edeef1" strokeWidth="4" />
-          <path d="M27 126c8-65 59-115 120-115 41 0 73 18 98 50" fill="none" stroke="#ff4838" strokeWidth="4" strokeLinecap="round" />
-          {[[50, 61], [147, 11], [245, 61]].map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r="4.5" fill="#ff4838" stroke="white" strokeWidth="3" />
-          ))}
-        </svg>
+        {/* дуга из макета (6853:207436): сегменты с красными тенями, низ гаснет в белый */}
+        <Icon name="risk-gauge-high" size={294} className={s.gaugeArc} />
         <div className={s.riskLevel}>
           <Icon name="flame" size={24} />
           <strong>Высокий риск</strong>
@@ -207,7 +202,7 @@ function Risk() {
       </div>
       <ul className={s.riskCriteria}>
         {riskLabels.map((label, index) => (
-          <li key={label}>{label}{index < 3 && <span>{index < 2 ? "ϟ" : "!"}</span>}</li>
+          <li key={label}>{label}{index < 3 && <Icon name={index < 2 ? "risk-flash" : "risk-alert"} />}</li>
         ))}
       </ul>
     </section>

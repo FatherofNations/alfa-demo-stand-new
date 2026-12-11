@@ -138,9 +138,10 @@ function SmsForm() {
   return (
     <div className={styles.composer} data-in={SMS.form} data-out={SMS.hide} data-speed="0.18">
       <div className={`${styles.panel} ${styles.smsPanel}`}>
+        {/* у ячеек кода нет рамки «фокуса» (data-focus) — цифры просто проявляются */}
         <div className={styles.code} aria-label="Код из шести цифр">
           {Array.from(SMS_CODE, (digit, index) => (
-            <span className={styles.digit} key={index} data-focus={SMS.fill}>
+            <span className={styles.digit} key={index}>
               <span className={styles.digitValue} data-in={SMS.fill} data-paste>{digit}</span>
             </span>
           ))}

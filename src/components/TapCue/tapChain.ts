@@ -15,6 +15,7 @@ import {
   visible,
   type CursorPose,
 } from "./tapCue";
+import { isRecording, recordedFrames, recordedPath, rectAround, scopeOf, waitClick } from "./cursorRecord";
 
 /**
  * Несколько кликов одним курсором «Альфа-Интеллекта», не исчезая между ними: подлетает к первой
@@ -63,6 +64,7 @@ export function playTapChain(
     return Promise.resolve();
   }
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
+  const scope = scopeOf(page);
 
   /** Центр видимой части целей в локальных px страницы (до её scale) */
   const anchor = (targets: HTMLElement[]) => {
@@ -78,6 +80,8 @@ export function playTapChain(
   const H = page.offsetHeight / rem;
   const poseOf = (p: { x: number; y: number }, from: { x: number; y: number; pose: CursorPose } | null) =>
     poseToward(W, H, from && { x: from.x / rem, y: from.y / rem, pose: from.pose }, p.x / rem, p.y / rem);
+  if (isRecording()) return recordChain(steps, scope, signal);
+
   const start = anchor(first);
   // первый подлёт — от места, где курсор был в прошлый раз
   const memory = cursorMemory();
@@ -153,7 +157,19 @@ export function playTapChain(
       const shift = origin
         ? swapPose(parts, origin.pose, target, delay, flight * CURSOR.pose.turn, pillWidth(parts.label))
         : { x: 0, y: 0 };
-      const path = origin
+      const recorded = recordedPath(`${scope}#c${i}`);
+      const replay = recorded
+        ? recordedFrames(
+            recorded,
+            origin ? { x: (origin.x - p.x) / rem + shift.x, y: (origin.y - p.y) / rem + shift.y } : null,
+            rectAround(page, contentRect(targets), p),
+            "px",
+            rem,
+          )
+        : null;
+      const path = replay
+        ? parts.travel.animate(replay.frames, timing)
+        : origin
         ? parts.travel.animate(
             arcFrames(
               origin.x - p.x + shift.x * rem,
@@ -172,8 +188,9 @@ export function playTapChain(
           );
       pose = target;
       place(p);
-      at = p;
-      rememberCursor({ ...p, pose });
+      // по записи остриё встаёт в ту же точку цели, что при записи, — не обязательно в центр
+      at = replay ? { x: p.x + replay.end.x * rem, y: p.y + replay.end.y * rem } : p;
+      rememberCursor({ ...at, pose });
       if (appear) {
         parts.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: flight * CURSOR.fadeInPart, delay, fill: "both" });
       }
@@ -222,4 +239,19 @@ export function playTapChain(
     });
     void run(resolve);
   });
+}
+
+/** Режим записи: курсора нет — каждый шаг ждёт клика ведущего по цели, путь мыши сохраняется */
+async function recordChain(steps: TapStep[], scope: string, signal?: AbortSignal) {
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    const targets = () => step.targets().filter(visible);
+    // рамка — та же, в которую целится показ (contentRect), иначе точка клика в ней съедет
+    const ok = await waitClick(`${scope}#c${i}`, targets, signal, () => {
+      const list = targets();
+      return list.length ? contentRect(list) : null;
+    });
+    if (!ok || signal?.aborted) return;
+    step.onPress?.();
+  }
 }

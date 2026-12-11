@@ -729,16 +729,6 @@
     "height": 68,
     "alpha": true
   },
-  "persona/switch-first": {
-    "width": 960,
-    "height": 540,
-    "alpha": false
-  },
-  "persona/switch-ksb-first": {
-    "width": 960,
-    "height": 540,
-    "alpha": false
-  },
   "player/background": {
     "width": 340,
     "height": 400,

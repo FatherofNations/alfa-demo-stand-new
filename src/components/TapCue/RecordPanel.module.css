@@ -1,0 +1,86 @@
+/* Панель режима записи курсора — служебная, вне дизайна страниц: в px экрана */
+/* на чёрной полосе плеера, правее кнопки «заново» — не закрывает цели на странице */
+.panel {
+  position: fixed;
+  bottom: 10PX;
+  left: 120PX;
+  z-index: 100001;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2PX 16PX;
+  max-width: min(560PX, calc(50vw - 200PX));
+  padding: 8PX 12PX;
+  border-radius: 14PX;
+  background: rgba(20, 20, 24, 0.88);
+  color: #fff;
+  font: 500 13PX/18PX var(--font-ui), system-ui, sans-serif;
+  -webkit-backdrop-filter: blur(12PX);
+  backdrop-filter: blur(12PX);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8PX;
+  font-weight: 600;
+}
+
+.dot {
+  width: 10PX;
+  height: 10PX;
+  border-radius: 50%;
+  background: #ef3124;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.scope {
+  grid-column: 1;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12PX;
+  word-break: break-word;
+}
+
+.list {
+  grid-column: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.done {
+  color: #7ee0a1;
+}
+
+.muted {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.buttons {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6PX;
+}
+
+.buttons button {
+  padding: 5PX 10PX;
+  border: 0;
+  border-radius: 8PX;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

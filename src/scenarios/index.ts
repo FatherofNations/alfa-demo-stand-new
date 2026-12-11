@@ -4,7 +4,6 @@ import manifest from "@/lib/assets-manifest.json";
 import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
 import { IntroScene } from "@/slides/small/onboarding/IntroScene";
 import { IntroVideo } from "@/slides/small/onboarding/IntroVideo";
-import { PersonaSwitchVideo } from "@/slides/small/persona/PersonaSwitchVideo";
 import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/small/accountant/AccountantScreens";
 import { FeedLapas, FeedRating } from "@/slides/small/home/HomeScreens";
 import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
@@ -14,7 +13,6 @@ import { SalaryChat } from "@/slides/small/assistant/BusinessScreens";
 import { FeedbackRate, FeedbackStars, FeedbackThanks } from "@/slides/small/feedback/FeedbackScreens";
 import { KsbIntroScene } from "@/slides/large/onboarding/KsbIntroScene";
 import { BossScreen, BossScroll, BossZoom } from "@/slides/large/boss/BossScreens";
-import { ExpertSwitch } from "@/slides/large/expert/ExpertSwitch";
 import { ExpertDashboard } from "@/slides/large/expert/ExpertDashboard";
 import { AccountsChat, ExpertDeposit, ExpertSalary, RiskChat } from "@/slides/large/expert/ExpertScreens";
 import { MultibankByBank, MultibankConnected, MultibankDialog } from "@/slides/large/expert/Multibank";
@@ -73,6 +71,11 @@ export type Slide = {
   auto?: number;
   /** Плашка под плеером: функционал уже в проде («Сделано») или запланирован («В 2027 году») */
   status?: SlideStatus;
+  /**
+   * Ключ слайда для записанных путей курсора (TapCue/cursorRecord): сценарий/глава/номер в главе —
+   * не сбивается, когда в другие главы добавляют экраны
+   */
+  cue?: string;
 };
 
 export type SlideStatus = "done" | "2027";
@@ -164,17 +167,15 @@ const SMALL: Chapter[] = [
       },
       { component: AccountantScreen, preload: ACCOUNTANT, skeleton: true },
       { component: AccountantScroll, preload: ACCOUNTANT },
-      // курсор жмёт «Бухгалтер», затем «Предприниматель» в «Вид главной» — слайд сам уходит в смену персоны
+      // курсор жмёт «Бухгалтер», затем «Предприниматель» в «Вид главной» — слайд сам переходит к дашборду
       { component: AccountantZoom, preload: [...ACCOUNTANT, ...HOME] },
-      // смена персоны: аватарка «Предприниматель» раскрывается в ролик, ролик сворачивается в аватар дашборда
-      { component: PersonaSwitchVideo, preload: [...HOME, "persona/switch-first"], enter: "cut" },
     ],
   ],
   [
     "Как менять баллы на рубли",
     [
-      // дашборд уже собран под роликом — без повторного въезда
-      { component: still(HomeDashboard), preload: HOME, tap: "[data-notice-action]", persona: PERSONAS.entrepreneur, enter: "cut" },
+      // после выбора «Предприниматель» сразу дашборд — без ролика смены персоны
+      { component: still(HomeDashboard), preload: HOME, tap: "[data-notice-action]", persona: PERSONAS.entrepreneur },
       { component: PointsScreen, preload: [...HOME, ...ASSISTANT], tap: '[data-link="benefits"]' },
       {
         component: BenefitsScreen,
@@ -222,17 +223,15 @@ const LARGE: Chapter[] = [
       { component: KsbIntroScene, preload: KSB_ONBOARDING, persona: PERSONAS.boss },
       { component: BossScreen, preload: BOSS, skeleton: true },
       { component: BossScroll, preload: BOSS },
-      // как у МСБ: курсор жмёт «Альфа-Босс», затем «Финансовый эксперт» — слайд сам уходит в смену персоны
-      { component: BossZoom, preload: [...BOSS, ...EXPERT, "persona/switch-ksb-first"] },
-      // смена персоны: портрет «Финансовый эксперт» раскрывается в кадр, кадр сворачивается в аватар дашборда
-      { component: ExpertSwitch, preload: [...EXPERT, "persona/switch-ksb-first"], enter: "cut" },
+      // как у МСБ: курсор жмёт «Альфа-Босс», затем «Финансовый эксперт» — слайд сам переходит к дашборду
+      { component: BossZoom, preload: [...BOSS, ...EXPERT] },
     ],
   ],
   [
     "Мультибанк",
     [
-      // дашборд уже собран под переходом — без повторного въезда
-      { component: still(ExpertDashboard), preload: EXPERT, tap: "[data-bank-tab]", persona: PERSONAS.expert, enter: "cut" },
+      // после выбора «Финансовый эксперт» сразу дашборд — без ролика смены персоны
+      { component: still(ExpertDashboard), preload: EXPERT, tap: "[data-bank-tab]", persona: PERSONAS.expert },
       { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200 },
       { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
@@ -288,14 +287,15 @@ const CHAPTER_STATUS: Record<string, SlideStatus> = {
 const build = (prefix: ScenarioId, chapters: Chapter[]): Slide[] => {
   let persona: Persona | undefined;
   return chapters
-    .flatMap(([chapter, slides]) => slides.map((live) => ({ chapter, live })))
-    .map(({ chapter, live }, i) => {
+    .flatMap(([chapter, slides]) => slides.map((live, n) => ({ chapter, live, n })))
+    .map(({ chapter, live, n }, i) => {
       persona = live.persona ?? persona;
       return {
         id: `${prefix}-${String(i + 1).padStart(2, "0")}`,
         chapter,
         alt: `${chapter}, экран ${i + 1}`,
         status: CHAPTER_STATUS[chapter] ?? "done",
+        cue: `${prefix}/${chapter}/${n + 1}`,
         ...live,
         persona,
       };

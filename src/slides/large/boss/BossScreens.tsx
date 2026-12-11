@@ -7,7 +7,6 @@ import { Scroll, Zoom, useLater } from "@/components/motion/Camera";
 import { playTapChain } from "@/components/TapCue/tapChain";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
-import { expertVideo } from "@/lib/personaVideo";
 import { BOSS_FEED_SCROLL, BossDashboard } from "./BossDashboard";
 
 /** Figma 6853:229026: шапка ×2, привязана к правому верхнему углу (страница бывает шире 1600) */
@@ -60,11 +59,9 @@ export function BossScroll({ active }: SlideProps) {
  * Как у бухгалтера МСБ: сначала дашборд прокручивается наверх (вкладка остаётся та же),
  * и только потом камера приближает шапку — иначе карточки едут под масштабируемой шапкой.
  * Дальше один курсор, не исчезая: жмёт «Альфа-Босс» → открывается «Режим главной» →
- * курсор подлетает к «Финансовый эксперт», жмёт — и слайд сам уходит в смену персоны.
+ * курсор подлетает к «Финансовый эксперт», жмёт — и слайд сам переходит к дашборду.
  */
 export function BossZoom({ active, onDone }: SlideProps) {
-  // ролик смены персоны начинает грузиться заранее — к нажатию «Финансовый эксперт» он готов
-  useEffect(() => void expertVideo(), []);
   const top = useLater(active, 150);
   // прокрутка (1.4 с, ease-in-out) к этому моменту почти закончилась
   const on = useLater(active, 1350);

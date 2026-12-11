@@ -5,6 +5,7 @@ import { reducedMotion, scaleOf } from "@/components/motion/reducedMotion";
 import { eyesElement } from "./lottieEyes";
 import { CURSOR, FLIGHT_EASE } from "./cursorConfig";
 import { arcFrames } from "./cursorMotion";
+import { activeScope, expectClick, isRecording, recordedFrames, recordedPath, rectAround } from "./cursorRecord";
 
 /**
  * Имитация клика перед сменой слайда: к элементу подлетает курсор «Альфа-Интеллекта»
@@ -411,7 +412,10 @@ function liftCursor(root: HTMLElement, page: HTMLElement) {
 }
 
 /** Проиграть касание по элементам; промис — когда пора листать */
-export function playTap(targets: HTMLElement[], { keep = false }: { keep?: boolean } = {}): Promise<void> {
+export function playTap(
+  targets: HTMLElement[],
+  { keep = false, key }: { keep?: boolean; /** ключ записанного пути (cursorRecord) */ key?: string } = {},
+): Promise<void> {
   const page = targets[0]?.closest<HTMLElement>("[data-page-frame]");
   if (!page) return Promise.resolve();
   // Точка касания — центр видимой части элемента в локальных CSS px страницы (до её scale).
@@ -459,9 +463,17 @@ export function playTap(targets: HTMLElement[], { keep = false }: { keep?: boole
   }
   const visual =
     TAP_STYLE === "cursor"
-      ? cursorVisual(page, start.x, start.y, { from: previous ?? undefined, visible: continued, keep, pose })
+      ? cursorVisual(page, start.x, start.y, {
+          from: previous ?? undefined,
+          visible: continued,
+          keep,
+          pose,
+          path: key ? { key, box: rectAround(page, start.a, start) } : undefined,
+        })
       : ringVisual(page);
-  rememberCursor({ x: start.x, y: start.y, pose });
+  // запись могла кликнуть не в центр — следующий переезд начнётся оттуда, где остриё встало
+  const endOff = visual.end ?? { x: 0, y: 0 };
+  rememberCursor({ x: start.x + endOff.x, y: start.y + endOff.y, pose });
   let raf = 0;
   const t0 = performance.now();
   const place = () => {
@@ -521,7 +533,7 @@ export function playTap(targets: HTMLElement[], { keep = false }: { keep?: boole
       cancelAnimationFrame(raf);
       const root = visual.nodes[0];
       if (!root.isConnected) return;
-      const spot = { x: parseFloat(root.style.left), y: parseFloat(root.style.top), pose };
+      const spot = { x: parseFloat(root.style.left) + endOff.x, y: parseFloat(root.style.top) + endOff.y, pose };
       rememberCursor(spot);
       liftCursor(root, page);
       const until = performance.now() + (visual.total - visual.navigate);
@@ -558,6 +570,8 @@ type TapVisual = {
   total: number;
   /** покадровая анимация внутри курсора; ms — с момента появления */
   tick?: (ms: number) => void;
+  /** Где остриё остановилось относительно точки цели, px страницы (запись кликала не в центр) */
+  end?: { x: number; y: number };
 };
 
 /** Курсор «Альфа-Интеллекта»: подлетает к элементу (по дуге от прошлой точки или сбоку), кликает и пропадает */
@@ -571,6 +585,7 @@ export function cursorVisual(
     keep = false,
     pose: given,
     hold = C_HOLD,
+    path,
   }: {
     /** Откуда ехать (локальные px страницы) и в какой позе курсор был; нет — подлёт сбоку */
     from?: CursorSpot;
@@ -582,6 +597,11 @@ export function cursorVisual(
     pose?: CursorPose;
     /** Сколько держать нажатым, мс (перетаскивание — дольше обычного клика) */
     hold?: number;
+    /**
+     * Записанный путь (cursorRecord): ключ клика и рамка цели в дизайн-px относительно (x, y).
+     * Есть запись — курсор едет по ней, нет — по-старому.
+     */
+    path?: { key: string; box: { left: number; top: number; width: number; height: number } };
   } = {},
 ): TapVisual {
   // точка касания — в CSS px страницы, а размеры курсора — в rem (дизайн-px макета)
@@ -610,13 +630,27 @@ export function cursorVisual(
   // Путь: от прошлой точки — по дуге, выгнутой к центру страницы; иначе подлёт сбоку,
   // со стороны пилюли (она едет следом)
   const flight: KeyframeAnimationOptions = { delay: flightStart, duration: C_MOVE, fill: "both" };
-  if (from) {
+  const recorded = path ? recordedPath(path.key) : null;
+  // сменилось направление — пилюля остаётся на месте, стрелка перетекает на другой её угол
+  const shiftFrom = () =>
+    from && !samePose(from.pose, pose)
+      ? swapPose({ arrow, label, body }, from.pose, pose, flightStart, C_MOVE * CURSOR.pose.turn, measure())
+      : { x: 0, y: 0 };
+  const shift = recorded ? shiftFrom() : null;
+  const replay =
+    recorded && path && shift
+      ? recordedFrames(recorded, from ? { x: from.x / rem - x + shift.x, y: from.y / rem - y + shift.y } : null, path.box, "rem")
+      : null;
+  let end = { x: 0, y: 0 };
+  if (replay) {
+    // по записи руки: тот же разгон и торможение, конец — в ту же точку цели, что при записи
+    travel.animate(replay.frames, flight);
+    end = replay.end;
+  } else if (from) {
     // сменилось направление — пилюля остаётся на месте, стрелка перетекает на другой её угол
-    const shift = samePose(from.pose, pose)
-      ? { x: 0, y: 0 }
-      : swapPose({ arrow, label, body }, from.pose, pose, flightStart, C_MOVE * CURSOR.pose.turn, measure());
-    const fx = from.x / rem - x + shift.x;
-    const fy = from.y / rem - y + shift.y;
+    const s = shift ?? shiftFrom();
+    const fx = from.x / rem - x + s.x;
+    const fy = from.y / rem - y + s.y;
     travel.animate(arcFrames(fx, fy, { x: W / 2 - x, y: H / 2 - y }, "rem"), flight);
   } else {
     const fx = pose.mirror ? C_TRAVEL_X : -C_TRAVEL_X;
@@ -663,6 +697,7 @@ export function cursorVisual(
   return {
     nodes: [root],
     tick,
+    end: { x: end.x * rem, y: end.y * rem },
     pressAt,
     press: C_PRESS,
     hold,
@@ -759,8 +794,34 @@ export function useTapNext(
   /** Не прятать курсор после клика: следующий слайд сам продолжит кликать (auto + tap) */
   keep = false,
 ) {
+  // Режим записи: курсора нет — листает клик ведущего по самой цели, путь мыши сохраняется
+  useEffect(() => {
+    if (!isRecording() || !selector) return;
+    const targets = () => {
+      const slide = document.querySelector('[aria-roledescription="слайд"][data-active]');
+      return slide ? [...slide.querySelectorAll<HTMLElement>(selector)] : [];
+    };
+    return expectClick(
+      () => `${activeScope()}#next`,
+      targets,
+      () => {
+        if (!isNavLocked()) onNext();
+      },
+      false,
+      // та же рамка, в которую целится показ (playTap) — точка клика в ней совпадёт
+      () => {
+        const list = targets();
+        return list.length ? contentRect(list) : null;
+      },
+    );
+  }, [selector, onNext]);
+
   return useCallback(() => {
     if (isNavLocked()) return;
+    if (isRecording()) {
+      onNext();
+      return;
+    }
     const slide = document.querySelector(
       '[aria-roledescription="слайд"][data-active]',
     );
@@ -774,7 +835,7 @@ export function useTapNext(
       return;
     }
     setBusy(true);
-    void playTap(targets, { keep }).then(() => {
+    void playTap(targets, { keep, key: `${activeScope()}#next` }).then(() => {
       setBusy(false);
       onNext();
     });
@@ -796,6 +857,14 @@ export function useTapThen(when: boolean, selector: string) {
     const finish = () => alive && setDone(true);
     const slide = document.querySelector('[aria-roledescription="слайд"][data-active]');
     const targets = slide ? [...slide.querySelectorAll<HTMLElement>(selector)] : [];
+    const key = `${activeScope()}#then`;
+    if (isRecording() && targets.length) {
+      const cancel = expectClick(key, () => targets, finish, true, () => contentRect(targets));
+      return () => {
+        alive = false;
+        cancel();
+      };
+    }
     if (!targets.length || !targets.every(visible) || reducedMotion()) {
       const id = window.setTimeout(finish);
       return () => {
@@ -803,7 +872,7 @@ export function useTapThen(when: boolean, selector: string) {
         clearTimeout(id);
       };
     }
-    void playTap(targets).then(finish);
+    void playTap(targets, { key }).then(finish);
     return () => {
       alive = false;
     };
