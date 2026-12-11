@@ -1113,7 +1113,8 @@
   gap: 2px;
   padding: 5px 6px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #b4c5d6, #758385);
+  /* золотой кубок — как в макете (6884:677406) */
+  background: linear-gradient(111.8deg, rgb(245, 228, 159) 0%, rgb(186, 132, 38) 100%);
   color: white;
   font-size: 12px;
   line-height: 16px;

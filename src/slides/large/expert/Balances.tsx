@@ -9,6 +9,7 @@ import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { ChatWizard, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
 import { LiveAssistant } from "@/components/AssistantCharacter/LiveAssistant";
 import { useLater } from "@/components/motion/Camera";
+import { Picture } from "@/components/Picture/Picture";
 import { nudgeKeptCursor } from "@/components/TapCue/tapCue";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
@@ -352,6 +353,7 @@ export function BalancesFeedback({ active }: SlideProps) {
           <AssistantChat history={ALL} steps={[]} active={false} />
         </AssistantShell>
       </AssistantRise>
+      <Wash enter />
       <FeedbackCard stage="rate" active={active} />
       <Orb enter />
     </div>
@@ -363,6 +365,7 @@ export function BalancesComment({ active }: SlideProps) {
   return (
     <div className={s.page}>
       <Dashboard />
+      <Wash />
       <FeedbackCard stage="comment" active={active} />
       <Orb />
     </div>
@@ -378,6 +381,7 @@ export function BalancesHelp({ active }: SlideProps) {
   return (
     <div className={s.page}>
       <Dashboard />
+      <Wash />
       <FeedbackCard stage="comment" active={false} done gone={gone} />
       <HelpCard show={gone} />
       <Orb />
@@ -498,6 +502,15 @@ function Stars({ filled }: { filled: number }) {
           <b>{n}</b>
         </span>
       ))}
+    </div>
+  );
+}
+
+/** Светлое размытое пятно за шариком и карточкой — как в отзыве ММБ */
+function Wash({ enter = false }: { enter?: boolean }) {
+  return (
+    <div className={s.wash} data-in={enter || undefined} aria-hidden>
+      <Picture name="feedback/wash" className={s.washImg} />
     </div>
   );
 }
