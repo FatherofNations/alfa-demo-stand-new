@@ -383,8 +383,9 @@
 }
 
 .confirmed {
-  color: #19a44c;
-  background: #213a2f;
+  /* залита цветом галки, сама галка — белая */
+  color: #fff;
+  background: #19a44c;
 }
 
 @keyframes spin {
