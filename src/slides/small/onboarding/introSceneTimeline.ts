@@ -132,15 +132,7 @@ export function createIntroTimeline(
     }
   }
 
-  const cursorAnchor = find("cursor-anchor");
-  const cards = find("persona-cards");
-  cueCursor(
-    cursorAnchor,
-    find("accountant-card"),
-    cards.offsetLeft - cards.offsetWidth / 2 + cursorAnchor.offsetLeft,
-    cards.offsetTop + cursorAnchor.offsetTop,
-    PERSONA.select,
-  );
+  cueCursor(find("cursor-anchor"), find("accountant-card"), PERSONA.select);
 
   return play(36.8, drawAssistant, done);
 }

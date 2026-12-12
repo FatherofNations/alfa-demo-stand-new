@@ -2,16 +2,15 @@
 
 import bundled from "@/lib/cursorPaths.json";
 import { scaleOf } from "@/components/motion/reducedMotion";
-import { CURSOR } from "./cursorConfig";
 
 /**
  * Запись настоящих движений мыши для курсора «Альфа-Интеллекта».
  *
- * Режим записи — страница с `?record`: подсказок и нашего курсора нет, слайды листаются кликами
+ * Режим записи — страница с `?record`: слайды листаются кликами
  * ведущего по тем же элементам, по которым обычно кликает курсор. Мышь пишется непрерывно; путь
  * до каждого клика сохраняется под ключом этого клика (слайд + какой по счёту клик на нём).
  *
- * При показе курсор появляется и жмёт в прежние моменты (тайминги — в cursorConfig), но летит
+ * При показе симулятор ведёт курсор
  * по записанной траектории: её разгон и торможение растягиваются на время подлёта, а сама она
  * подгоняется под элементы — начало ставится туда, где курсор был, конец — в ту же точку
  * элемента, куда кликнули при записи (элемент мог сдвинуться или поменять размер).
@@ -286,29 +285,14 @@ function flash(x: number, y: number) {
 /* ── показ ── */
 
 /**
- * Кадры переезда по записи — сдвиги transform узла travel относительно точки цели (unit).
- *
- * Все величины — в дизайн-px страницы, поэтому запись не зависит от размера окна: и при записи,
- * и при показе страница одна и та же, меняются только её ширина/высота и адаптив, то есть
- * положение элементов. Поэтому путь привязан к элементам, а не к странице:
- *  - конец — та же точка цели, куда кликнули при записи (в долях её рамки — цель могла
- *    сдвинуться или стать шире);
- *  - весь путь переносится вместе с целью — форма движения (изгибы, разгон, торможение)
- *    повторяется один в один;
- *  - если курсор уже на экране (from) и стоит не там, где при записи начиналось движение,
- *    разница плавно убирается по ходу пути: в начале — вся, к клику — ноль. Без поворотов и
- *    растяжений — изгибы остаются такими же и направленными туда же.
- *
- * from — откуда курсор едет (сдвиг от точки цели); без него — с того же места относительно цели,
- * что при записи. target — рамка цели сейчас (дизайн-px относительно точки цели).
+ * Переносим запись в текущую рамку цели, сохраняя точку клика и форму движения.
+ * Возвращаем координаты руки в дизайн-px для пружины CursorSim.
  */
-export function recordedFrames(
+export function recordedRoute(
   path: RecordedPath,
-  from: { x: number; y: number } | null,
+  from: { x: number; y: number },
   target: { left: number; top: number; width: number; height: number },
-  unit: "px" | "rem",
-  scale = 1,
-): { frames: Keyframe[]; end: { x: number; y: number } } | null {
+) {
   const pts = path.pts;
   if (pts.length < 3) return null;
   const first = pts[0];
@@ -324,7 +308,7 @@ export function recordedFrames(
   const dx = end.x - last[1];
   const dy = end.y - last[2];
   // откуда курсор на самом деле стартует и сколько это от начала записи
-  const gap = from ? { x: from.x - (first[1] + dx), y: from.y - (first[2] + dy) } : { x: 0, y: 0 };
+  const gap = { x: from.x - (first[1] + dx), y: from.y - (first[2] + dy) };
 
   // доля пройденного пути (по длине) — по ней убирается разница старта
   const along = [0];
@@ -335,9 +319,9 @@ export function recordedFrames(
 
   // равномерно по времени: разгон и торможение — как у руки
   const T = last[0] || 1;
-  const n = CURSOR.arc.samples;
+  const n = 40;
   let j = 0;
-  const frames: Keyframe[] = [];
+  const route = [];
   for (let i = 0; i <= n; i++) {
     const t = (i / n) * T;
     while (j < pts.length - 2 && pts[j + 1][0] < t) j++;
@@ -349,9 +333,9 @@ export function recordedFrames(
     const k = 1 - smooth((along[j] + (along[Math.min(j + 1, pts.length - 1)] - along[j]) * f) / total);
     const mx = x + dx + gap.x * k;
     const my = y + dy + gap.y * k;
-    frames.push({ transform: `translate(${mx * scale}${unit}, ${my * scale}${unit})` });
+    route.push({ x: mx, y: my });
   }
-  return { frames, end };
+  return { route, end };
 }
 
 /** Плавная доля 0→1 без рывка на концах */
@@ -361,23 +345,6 @@ const smooth = (v: number) => {
 };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-
-/** Рамка видимой части целей в дизайн-px относительно точки (px страницы) */
-export function rectAround(
-  page: HTMLElement,
-  box: { left: number; top: number; width: number; height: number },
-  point: { x: number; y: number },
-) {
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
-  const k = scaleOf(page);
-  const p = page.getBoundingClientRect();
-  return {
-    left: ((box.left - p.left) / k - point.x) / rem,
-    top: ((box.top - p.top) / k - point.y) / rem,
-    width: box.width / k / rem,
-    height: box.height / k / rem,
-  };
-}
 
 /** Удалить записи одного слайда (перезаписать заново) */
 export function clearScope(scope: string) {

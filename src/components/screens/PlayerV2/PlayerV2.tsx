@@ -29,7 +29,7 @@ export function PlayerV2({ scenario, index, onNext, onPrev }: PlayerV2Props) {
   // Страница под экран: переменные читает PageFrame
   usePageFit(root);
 
-  const next = useTapNext(onNext, scenario.slides[index]?.tap, keepsCursor(scenario.slides, index));
+  const next = useTapNext(onNext, scenario.slides[index]?.tap, scenario.slides[index]?.say, keepsCursor(scenario.slides, index));
   const prev = useCallback(() => {
     if (!isTapping()) onPrev();
   }, [onPrev]);

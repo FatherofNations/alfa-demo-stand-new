@@ -1,5 +1,5 @@
-import { PRESS_EASE, SPRING_EASE } from "@/components/TapCue/cursorConfig";
-import { cursorVisual } from "@/components/TapCue/tapCue";
+import { CURSOR, PRESS_EASE, SPRING_EASE } from "@/components/TapCue/cursorConfig";
+import { prototypeCursor } from "@/components/TapCue/cursorMotion";
 import { expectClick, isRecording, scopeOf } from "@/components/TapCue/cursorRecord";
 import { scaleOf } from "@/components/motion/reducedMotion";
 
@@ -148,16 +148,16 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
     }
   }
 
-  const cursorAnchors: HTMLElement[] = [];
+  const abort = new AbortController();
   const cursorDraws: ((time: number) => void)[] = [];
 
   /** Курсор жмёт target; hold — удержание, мс (для перетаскивания). Возвращает момент, когда палец прижат (реальная шкала, с) */
   let cues = 0;
   const recordCancels: (() => void)[] = [];
-  function cueCursor(anchor: HTMLElement, target: HTMLElement, x: number, y: number, at: number, hold?: number) {
+  function cueCursor(anchor: HTMLElement, target: HTMLElement, at: number, hold: number = CURSOR.hold) {
     const key = `${scopeOf(stage)}#i${cues++}`;
     if (isRecording()) {
-      // запись: курсора нет, сцена идёт сама — ведущий кликает по цели, когда она на экране
+      // запись: сцена идёт сама — ведущий кликает по цели, когда она на экране
       // рамка — как при показе: размер вёрстки цели вокруг её центра (без анимаций масштаба)
       recordCancels.push(
         expectClick(key, () => [target], undefined, true, () => {
@@ -173,39 +173,40 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
       return warp(at);
     }
     if (reduced) return warp(at);
-    // рамка цели вокруг точки касания — по размерам вёрстки (на старте цель ещё может быть сжата анимацией)
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
-    const w = target.offsetWidth / rem;
-    const h = target.offsetHeight / rem;
-    const cursor = cursorVisual(stage, x, y, { hold, path: { key, box: { left: -w / 2, top: -h / 2, width: w, height: h } } });
-    cursorAnchors.push(anchor);
-    anchor.append(...cursor.nodes);
-    const cursorStart = warp(at) - cursor.navigate / 1000;
-    for (const node of cursor.nodes) {
-      for (const animation of node.getAnimations({ subtree: true })) {
-        const effect = animation.effect!;
-        const timing = effect.getTiming();
-        effect.updateTiming({
-          delay: cursorStart * 1000 + (timing.delay ?? 0),
-          fill: timing.duration === cursor.total ? "both" : timing.fill,
-        });
-        animations.push(animation);
-      }
-    }
+    const pressed = warp(at);
+    const press = pressed - CURSOR.press / 1000;
+    const release = pressed + hold / 1000;
+    // Якорь движется вместе с ползунком. Весь жест выполняет общий курсор поверх сцены.
+    const cue = {
+      key,
+      signal: abort.signal,
+      hold: hold / 1000,
+      box: () => {
+        const r = anchor.getBoundingClientRect();
+        const k = scaleOf(stage);
+        const width = target.offsetWidth * k, height = target.offsetHeight * k;
+        return { left: r.left - width / 2, top: r.top - height / 2, width, height };
+      },
+    };
+    let start: number | undefined;
+    let fired = false;
     cursorDraws.push((time) => {
-      const local = (time - cursorStart) * 1000;
-      if (local >= 0 && local < cursor.total) cursor.tick?.(local);
+      if (fired || time < pressed - 1.6) return;
+      const cursor = prototypeCursor();
+      if (!cursor) return;
+      // Выбор карточки и начало перетаскивания должны попасть в заданный кадр сцены.
+      start ??= pressed - cursor.timeToPress(cue);
+      if (time < start) return;
+      fired = true;
+      void cursor.tap(cue);
     });
-    const press = cursorStart + cursor.pressAt / 1000;
-    const pressed = press + cursor.press / 1000;
-    const release = pressed + cursor.hold / 1000;
     // нажатие — только масштаб: затемнение filter'ом делило карточку на серую и белую зоны
     // (фото и подложка карточки — разные слои)
     animate(target, [
       [press, { scale: "1", easing: PRESS_EASE }],
       [pressed, { scale: "0.96" }],
       [release, { scale: "0.96", easing: SPRING_EASE }],
-      [release + cursor.release / 1000, { scale: "1" }],
+      [release + CURSOR.release / 1000, { scale: "1" }],
     ], {}, true);
     return pressed;
   }
@@ -229,7 +230,7 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
     return () => {
       cancelAnimationFrame(raf);
       animations.forEach((animation) => animation.cancel());
-      cursorAnchors.forEach((anchor) => anchor.replaceChildren());
+      abort.abort();
       recordCancels.forEach((cancel) => cancel());
     };
   }

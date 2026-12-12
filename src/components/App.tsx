@@ -7,6 +7,7 @@ import { PlayerV2 } from "@/components/screens/PlayerV2/PlayerV2";
 import { PlayerStrip } from "@/components/screens/PlayerStrip/PlayerStrip";
 import { Final } from "@/components/screens/Final/Final";
 import { Fullscreen } from "@/components/Fullscreen/Fullscreen";
+import { PrototypeCursor } from "@/components/TapCue/PrototypeCursor";
 import { RecordPanel } from "@/components/TapCue/RecordPanel";
 import { useViewed } from "@/lib/viewed";
 import { assetUrl, currentAssetFormat, getAssetFormat } from "@/lib/assetFormat";
@@ -201,6 +202,7 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
       {/* кнопку «На весь экран» убрали везде — остаётся только подсказка «Esc», если режим включён */}
       <Fullscreen corner={false} />
       {/* ?record — запись движений мыши для курсора (TapCue/cursorRecord) */}
+      <PrototypeCursor screen={toHash(screen)} />
       <RecordPanel />
     </>
   );

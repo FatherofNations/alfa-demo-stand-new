@@ -99,12 +99,12 @@ export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, don
   // колонка диалога и прогресс стоят на месте на всех шагах — ничего не сдвигаем
 
   const roleAnchor = find("role-cursor");
-  cueCursor(roleAnchor, find("boss-card"), roleAnchor.offsetLeft, roleAnchor.offsetTop, ROLE.choose);
+  cueCursor(roleAnchor, find("boss-card"), ROLE.choose);
 
   // Курсор берётся за стрелку и тянет её вправо — подпись тает по мере хода
   const knob = find("enter-knob");
   const dragAnchor = find("benefits-cursor");
-  const grab = cueCursor(dragAnchor, knob, dragAnchor.offsetLeft, dragAnchor.offsetTop, BENEFITS.choose, DRAG_HOLD * 1000);
+  const grab = cueCursor(dragAnchor, knob, BENEFITS.choose, DRAG_HOLD * 1000);
   const slide = (x: number): Keyframe => ({ translate: `${x}rem 0`, easing: IN_OUT });
   if (!reduced) {
     for (const element of [knob, dragAnchor]) animate(element, [[grab, slide(0)], [grab + DRAG, slide(SLIDE)]], {}, true);

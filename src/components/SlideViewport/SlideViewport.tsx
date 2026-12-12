@@ -1,11 +1,12 @@
 "use client";
 
+import { prototypeCursor } from "@/components/TapCue/cursorMotion";
 import { isRecording } from "@/components/TapCue/cursorRecord";
 import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent, type RefObject } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { PageFrame } from "@/components/PageFrame/PageFrame";
 import { SkeletonCurtain } from "@/components/Skeleton/SkeletonCurtain";
-import { hideKeptCursor, restKeptCursor, setSlideAnimating } from "@/components/TapCue/tapCue";
+import { setSlideAnimating } from "@/components/TapCue/tapCue";
 import type { Slide } from "@/scenarios";
 import styles from "./SlideViewport.module.css";
 
@@ -92,14 +93,10 @@ function useSlideLock(
     let quietSince = -1;
     let fired = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let unrest = () => {};
-    // слайд сам перелистнётся через auto мс от открытия: курсор с прошлого клика не висит
-    // неподвижно всё это время — прячется и проявляется перед подлётом к следующей цели
-    const rest =
-      fromOpen && auto !== undefined ? setTimeout(() => (unrest = restKeptCursor(auto - 100)), 100) : undefined;
-    // или прячется сразу и проявляется, когда до подлёта остаётся ~0.7 с
-    let hidden: ReturnType<typeof hideKeptCursor> = null;
-    const hideAt = hideCursor && !fromOpen ? setTimeout(() => (hidden = hideKeptCursor()), 100) : undefined;
+    const cursor = prototypeCursor();
+    // В длинной паузе и при открытии Мультибанка стрелка уступает место содержимому.
+    const rest = cursor?.waiting && (hideCursor || (fromOpen && (auto ?? 0) >= 2700));
+    const hideAt = rest ? setTimeout(() => cursor.hide(250), 500) : undefined;
     let showAt: ReturnType<typeof setTimeout> | undefined;
     setSlideAnimating(true);
     const check = () => {
@@ -118,7 +115,7 @@ function useSlideLock(
       }
       fired = true;
       const wait = fromOpen ? Math.max(0, auto - (now - start)) : auto;
-      showAt = setTimeout(() => hidden?.show(), Math.max(0, wait - 700));
+      if (rest) showAt = setTimeout(() => cursor.show(300), Math.max(0, wait - 700));
       timer = setTimeout(() => {
         setSlideAnimating(false);
         advanceRef.current();
@@ -128,11 +125,8 @@ function useSlideLock(
     return () => {
       clearInterval(id);
       clearTimeout(timer);
-      clearTimeout(rest);
-      unrest();
       clearTimeout(hideAt);
       clearTimeout(showAt);
-      hidden?.cancel();
       setSlideAnimating(false);
     };
   }, [root, gen, auto, fromOpen, hideCursor]);

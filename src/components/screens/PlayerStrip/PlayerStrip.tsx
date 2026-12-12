@@ -33,7 +33,7 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
   usePageFit(screen);
 
   const slide = scenario.slides[index];
-  const next = useTapNext(onNext, slide?.tap, keepsCursor(scenario.slides, index), slide?.say);
+  const next = useTapNext(onNext, slide?.tap, slide?.say, keepsCursor(scenario.slides, index));
   const locked = useNavLocked();
   const prev = useCallback(() => {
     if (!isTapping()) onPrev();

@@ -34,7 +34,7 @@ function Background() {
 /** Figma 6583:22399 и 6779:198886 «Плеер» */
 export function Player({ scenario, index, onNext, onPrev, persona, onRestart }: PlayerProps) {
   // «Далее» от ведущего: если у слайда задан `tap` — сначала имитация касания
-  const next = useTapNext(onNext, scenario.slides[index]?.tap, keepsCursor(scenario.slides, index));
+  const next = useTapNext(onNext, scenario.slides[index]?.tap, scenario.slides[index]?.say, keepsCursor(scenario.slides, index));
   const locked = useNavLocked();
   const prev = useCallback(() => {
     if (!isTapping()) onPrev();
