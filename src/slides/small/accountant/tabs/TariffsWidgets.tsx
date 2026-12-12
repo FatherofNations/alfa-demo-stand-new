@@ -43,7 +43,7 @@ export function TariffsWidgets() {
       <article className={styles.card} data-node-id="7145:221135">
         <h2 className={styles.heading}>Комиссии</h2>
         <div className={styles.commissions}>
-          <p className={styles.muted}>Списано за май</p>
+          <p className={styles.muted}>Списано за декабрь</p>
           <p className={styles.amount}>3 148,99 ₽</p>
           <div className={styles.chart} aria-hidden="true" />
           <dl className={styles.legend}>

@@ -304,7 +304,7 @@
 
 .messages {
   position: absolute;
-  bottom: var(--ksb-chat-bottom, 156px);
+  bottom: var(--ksb-chat-bottom, 156rem);
   /* по центру колонки чата (в кадре 1600 — 256.5); страница бывает шире */
   left: calc(50% - 419.5px + var(--ksb-chat-offset, 0rem));
   z-index: 1;
@@ -313,7 +313,7 @@
   align-items: center;
   width: 824px;
   /* лента плавно поднимается/опускается, когда поле ввода вырастает в форму */
-  transition: bottom 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: bottom var(--chat-rise, 0.7s cubic-bezier(0.32, 0.72, 0, 1));
 }
 
 /* Нулевая позиция прокрутки показывает последние сообщения. */

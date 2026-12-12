@@ -7,7 +7,7 @@
  * Зачем: в макете фон — свечения в режимах normal + color-dodge поверх эллипса.
  * Safari рисует CSS color-dodge иначе, чем Figma/Chromium (пересвет и рябь от дизеринга),
  * поэтому смешиваем сами по формулам W3C Compositing (в sRGB) и отдаём готовый растр.
- * Деталей нет — хватает 1/4 разрешения макета, браузер растягивает плавно.
+ * Масштаб совпадает с фонами приветствия и финала.
  *
  * Картинка покрывает с запасом область вокруг холстов 1194×834 и 1920×1080: при любом соотношении
  * сторон (iPad портрет/ландшафт) фон не обрывается.
@@ -21,7 +21,7 @@ const OUT = path.join(ROOT, "assets-src/player/background.png");
 
 /** Область в координатах макета и масштаб растра (см. .player в Baked.module.css) */
 export const AREA = { x: -400, y: -1100, w: 2720, h: 3200 };
-const SCALE = 0.25;
+const SCALE = 0.5;
 const W = Math.round(AREA.w * SCALE);
 const H = Math.round(AREA.h * SCALE);
 
@@ -90,4 +90,4 @@ for (let j = 0; j < H; j++) {
   }
 }
 await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 9 }).toFile(OUT);
-console.log(`player/background.png ${W}×${H} (1/4 разрешения)`);
+console.log(`player/background.png ${W}×${H} (1/2 разрешения)`);

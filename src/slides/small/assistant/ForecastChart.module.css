@@ -1,4 +1,4 @@
-/* «Прогноз остатка» (Figma 7320:154779): шапка 48, через 20 — график 126, оси 18, через 12 — итог */
+/* «Прогноз остатка» (Figma 7320:154779): шапка 48, через 20 — график 126, оси 18 */
 /* до графика 28 от текста, после — 12 до следующего абзаца (как в кадре 20) */
 .chart {
   width: 502px;
@@ -45,13 +45,6 @@
   left: -0.85px;
   width: 502px;
   height: 1.5px;
-}
-
-.zeroLabel {
-  top: 53px;
-  right: 1px;
-  font: 400 13px / 16px var(--font-ui);
-  color: #8a8b91;
 }
 
 /* прогноз: 413×94 от x 88.5, y 20 (картинка с запасом 1.86% сверху и снизу под толщину линии) */
@@ -105,20 +98,5 @@
 }
 
 .days span[data-low] {
-  color: #ec2d20;
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
-  font: 400 16px / 24px var(--font-ui);
-  letter-spacing: -0.24px;
-  color: rgba(4, 4, 19, 0.55);
-}
-
-.footer b {
-  font-weight: 500;
-  letter-spacing: -0.05px;
   color: #ec2d20;
 }

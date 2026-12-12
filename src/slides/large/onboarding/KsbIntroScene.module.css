@@ -7,6 +7,7 @@
   --column: 612px;
   position: absolute;
   inset: 0;
+  container-type: size;
   isolation: isolate;
   overflow: hidden;
   color: var(--ink);
@@ -24,7 +25,6 @@
 .protectPosition,
 .benefits,
 .step,
-.facePosition,
 .orbLogo {
   position: absolute;
   inset: 0;

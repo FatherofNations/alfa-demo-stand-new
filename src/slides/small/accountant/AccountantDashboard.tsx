@@ -269,7 +269,7 @@ function RiskWidget() {
 
 function TurnoverWidget() {
   return (
-    <Widget title="Обороты за сентябрь">
+    <Widget title="Обороты за декабрь">
       <div className={styles.turnoverTotals}>
         {turnoverTotals.map(({ amount, label, color }) => (
           <div className={styles.metric} key={label}>
@@ -278,7 +278,7 @@ function TurnoverWidget() {
           </div>
         ))}
       </div>
-      <div className={styles.chart} aria-label="Обороты с 1 по 30 сентября, тыс. ₽">
+      <div className={styles.chart} aria-label="Обороты с 1 по 31 декабря, тыс. ₽">
         <span className={styles.chartUnit}>тыс ₽</span>
         <div className={styles.chartGrid}>
           {turnoverTicks.map((tick) => <div key={tick}><span>{tick}</span></div>)}
@@ -291,7 +291,7 @@ function TurnoverWidget() {
             </div>
           ))}
         </div>
-        <div className={styles.chartDates}><span>1 сен</span><span>30 сен</span></div>
+        <div className={styles.chartDates}><span>1 дек</span><span>31 дек</span></div>
       </div>
     </Widget>
   );
@@ -369,7 +369,7 @@ const feedRows: FeedRow[] = [
     amount: "−4 000,00 ₽",
     date: "11.12.2026",
     purpose:
-      "Платёж по счёту №1027 от 30.11.2026 за предоставленные услуги по доставке согласно договору №15 от 1 декабря 2025 года. НДС 22%",
+      "Платёж по счёту №1027 от 10.12.2026 за предоставленные услуги по доставке согласно договору №15 от 1 декабря 2026 года. НДС 22%",
   },
   {
     logo: "feed/corp",
@@ -378,7 +378,7 @@ const feedRows: FeedRow[] = [
     amount: "−8 990,00 ₽",
     date: "10.12.2026",
     purpose:
-      "Оплата услуг по проведению скоростного интернета в филиале №2 по договору № 123 от 03.02.2026 года. НДС 22%",
+      "Оплата услуг по проведению скоростного интернета в филиале №2 по договору № 123 от 03.12.2026 года. НДС 22%",
   },
   {
     logo: "feed/absolut",
@@ -386,7 +386,7 @@ const feedRows: FeedRow[] = [
     number: "381",
     amount: "−64 900,00 ₽",
     date: "09.12.2026",
-    purpose: "Платёж за поставку оборудования по договору №8451 от 17.11.2026 г. НДС 22%",
+    purpose: "Платёж за поставку оборудования по договору №8451 от 07.12.2026 г. НДС 22%",
   },
 ];
 

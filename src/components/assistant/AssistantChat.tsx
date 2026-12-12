@@ -171,7 +171,10 @@ export function AssistantChat({
   useEffect(() => {
     if (!active) return;
     if (reducedMotion()) {
-      const id = setTimeout(() => setFired(events.length));
+      const id = setTimeout(() => {
+        setFired(events.length);
+        if (events.length) doneRef.current?.();
+      });
       return () => clearTimeout(id);
     }
     const timers = events.map((e, i) => setTimeout(() => setFired((f) => Math.max(f, i + 1)), startDelay + e.at));

@@ -205,7 +205,7 @@ export function KsbIntroScene({ active, onDone }: SlideProps) {
         <div className={styles.orbLogo} data-track="orb-logo">
           <Picture name="onboarding-ksb/glass-orb" className={styles.background} priority />
         </div>
-        <div className={styles.facePosition} data-track="face-position"><AssistantFace /></div>
+        <AssistantFace />
       </div>
 
       <LetterTitle className={styles.welcomeTitle} from={WELCOME.title} until={WELCOME.until}>{`— Добро пожаловать, ${demoUser.firstName}`}</LetterTitle>

@@ -153,7 +153,7 @@ export function CursorLab() {
         <section className={s.toggleCard}>
           <div>
             <h2>Автопродление депозита</h2>
-            <p>{auto ? "Включено до 27 ноября" : "Выключено"}</p>
+            <p>{auto ? "Включено до 27 декабря" : "Выключено"}</p>
           </div>
           <span className={s.toggle} data-target="toggle" data-on={auto || undefined} />
         </section>

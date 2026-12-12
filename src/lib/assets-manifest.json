@@ -730,8 +730,8 @@
     "alpha": true
   },
   "player/background": {
-    "width": 340,
-    "height": 400,
+    "width": 680,
+    "height": 800,
     "alpha": false
   },
   "player/laptop": {

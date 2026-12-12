@@ -850,13 +850,13 @@
 }
 
 /* Форма логотипа — суперэллипс из макета (Figma 6854:650830), тот же, что у красной обводки LAPA'S */
-.operationLogo::before,
+.operationLogo[data-bank]::before,
 .operationLogo picture img {
   -webkit-mask: url("../../../../public/svg/home/squircle-52.svg") center / 100% 100% no-repeat;
   mask: url("../../../../public/svg/home/squircle-52.svg") center / 100% 100% no-repeat;
 }
 
-.operationLogo::before {
+.operationLogo[data-bank]::before {
   position: absolute;
   inset: 0;
   content: "";
@@ -1359,12 +1359,5 @@
 .rank[data-place="1"] img { filter: invert(70%) sepia(75%) saturate(599%) hue-rotate(2deg); }
 .rank[data-place="2"] img { filter: invert(59%) sepia(12%) saturate(356%) hue-rotate(142deg); }
 .rank[data-place="3"] img { filter: invert(50%) sepia(35%) saturate(741%) hue-rotate(342deg); }
-
-.rank[data-place="4"]::before {
-  content: "⌃";
-  position: absolute;
-  left: 10px;
-  color: #aaa;
-}
 
 .score { text-align: right; }

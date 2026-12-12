@@ -325,7 +325,7 @@ function Tasks() {
           по кредиту
         </p>
         <small>
-          от 04.06.26
+          от 04.12.26
           <br />
           32 000,00 ₽
         </small>
@@ -398,7 +398,7 @@ function Operations() {
         <div className={styles.operationsPeriod}>
           <span>
             <Icon name="operations/calendar" width={16} height={16} />
-            16.05.2024 – 28.05.2024
+            01.12.2026 – 12.12.2026
           </span>
           <span>
             <Icon

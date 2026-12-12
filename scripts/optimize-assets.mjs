@@ -19,6 +19,17 @@ const SRC = path.join(ROOT, "assets-src");
 const OUT = path.join(ROOT, "public/assets");
 const MANIFEST = path.join(ROOT, "src/lib/assets-manifest.json");
 const FORCE = process.argv.includes("--force");
+// На больших плавных заливках обычная фотокомпрессия даёт видимые блоки и полосы.
+// npm run assets -- --gradients пересобирает только эти слои из исходных PNG.
+const gradientsOnly = process.argv.includes("--gradients");
+const gradients = new Set([
+  "welcome/background", "welcome/background-desktop", "player/background",
+  "final/background", "final/background-desktop", "login/gradient",
+  "onboarding/bg-hello", "onboarding/bg-persona", "onboarding/bg-setup",
+  "onboarding-ksb/bg-orb-appear", "onboarding-ksb/bg-form",
+  "onboarding-ksb/bg-benefits", "onboarding-ksb/bg-setup",
+  "feedback/wash", "assistant/footer-bg", "ksb-boss/hero-background",
+]);
 const INPUT_EXT = new Set([".png", ".jpg", ".jpeg", ".webp"]);
 /** Плотность исходников: 2x → в манифест пишем размер / 2 */
 const DENSITY = 2;
@@ -61,11 +72,12 @@ for await (const file of walk(SRC)) {
 
   const avifOut = `${base}.avif`;
   const webpOut = `${base}.webp`;
-  if ((await isFresh(file, avifOut)) && (await isFresh(file, webpOut))) continue;
+  const gradient = gradients.has(key);
+  if (gradientsOnly ? !gradient : (await isFresh(file, avifOut)) && (await isFresh(file, webpOut))) continue;
 
   const [avif, webp] = await Promise.all([
-    img.clone().avif({ quality: 62, effort: 6, chromaSubsampling: "4:4:4" }).toFile(avifOut),
-    img.clone().webp({ quality: 82, effort: 6, alphaQuality: 90, smartSubsample: true }).toFile(webpOut),
+    img.clone().avif(gradient ? { lossless: true, effort: 4 } : { quality: 62, effort: 6, chromaSubsampling: "4:4:4" }).toFile(avifOut),
+    img.clone().webp(gradient ? { lossless: true, effort: 5 } : { quality: 82, effort: 6, alphaQuality: 90, smartSubsample: true }).toFile(webpOut),
   ]);
   const original = (await stat(file)).size;
   total += avif.size + webp.size;

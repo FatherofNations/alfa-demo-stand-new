@@ -50,6 +50,11 @@ export function smoothPath(poses: Pose[], style: (...values: number[]) => Keyfra
   return frames;
 }
 
+/** Опускание шара к центру одновременно с превращением глаз в звезду. */
+export function setupPoses(at: number, center: (time: number, yPercent: number) => Pose): Pose[] {
+  return [center(at, 43.2), center(at + 4.64, 43.2), center(at + 5.09, 45.3), center(at + 5.6, 49.7)];
+}
+
 type Insert = [at: number, extra: number];
 
 export function createSceneTimeline(stage: HTMLElement, reduced: boolean, inserts: readonly Insert[], focusColor = "rgb(3 3 6 / 0.75)") {

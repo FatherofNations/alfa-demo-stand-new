@@ -70,6 +70,20 @@
   white-space: nowrap;
 }
 
+.prompt[data-filled] {
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.prompt[data-filled]::after {
+  content: "";
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: 2px;
+  height: 19px;
+  margin-left: 2px;
+  background: currentColor;
+}
+
 .field:has(.clip) {
   padding-left: 12px;
 }

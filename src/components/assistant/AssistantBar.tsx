@@ -4,10 +4,12 @@ import styles from "./AssistantBar.module.css";
 
 export function AssistantBar({
   prompt = "Как открыть депозит",
+  value,
   attach = false,
   className,
 }: {
   prompt?: string;
+  value?: string;
   attach?: boolean;
   className?: string;
 }) {
@@ -18,9 +20,9 @@ export function AssistantBar({
         Альфа-Интеллект
       </div>
       <div className={styles.body}>
-        <div className={styles.field}>
+        <div className={styles.field} data-assistant-field="">
           {attach && <img className={styles.clip} src={asset("/svg/assistant/input-clip.svg")} alt="" width={24} height={24} draggable={false} />}
-          <span className={styles.prompt}>{prompt}</span>
+          <span className={styles.prompt} data-filled={value !== undefined || undefined}>{value ?? prompt}</span>
           <img className={styles.expand} src={asset("/svg/home/expand.svg")} alt="" width={20} height={20} draggable={false} />
         </div>
         <span className={styles.support}>

@@ -45,12 +45,12 @@ function BenefitsWidgets({ intro }: { intro: boolean }) {
           <h2>Кэшбэк</h2>
           <div className={s.cashbackMonth}>
             <div>
-              <p>В августе</p>
+              <p>В декабре</p>
               <p className={s.secondary}>4 категории</p>
             </div>
             <Icon name="plus-tile" width={40} />
           </div>
-          <p className={s.cashbackNote}>Кэшбэк на сентябрь можно<br />выбрать с 25 августа</p>
+          <p className={s.cashbackNote}>Кэшбэк на декабрь можно<br />выбрать с 1 декабря</p>
         </div>
         <div className={s.wheel}>
           Крутите колесо
@@ -68,15 +68,15 @@ function BenefitsWidgets({ intro }: { intro: boolean }) {
               <span><Icon name="dot-spent" width={8} />Потрачено</span>
             </div>
             <div className={s.chart} aria-hidden="true">
-              {["Мар", "Апр", "Май"].map((month) => (
-                <div key={month}><Icon name="bars" width={24} height={28} />{month}</div>
+              {["1 дек", "8 дек", "15 дек"].map((day) => (
+                <div key={day}><Icon name="bars" width={24} height={28} />{day}</div>
               ))}
             </div>
           </div>
         </section>
 
         <section className={s.smallWidget}>
-          <h2>Вызовы в сентябре <Icon name="chevron-right" width={16} /></h2>
+          <h2>Вызовы в декабре <Icon name="chevron-right" width={16} /></h2>
           <div className={s.challenge}>
             <div>
               <p className={s.secondary}>До конца</p>
@@ -186,7 +186,7 @@ function BenefitsAside() {
       <section className={s.level}>
         <div className={s.levelCard}>
           <h2>Серебряный <Icon name="chevron-right" width={16} /></h2>
-          <p className={s.secondary}>Уровень в сентябре</p>
+          <p className={s.secondary}>Уровень в декабре</p>
           <Picture name="benefits/coin-right" className={s.coinRight} />
           <Picture name="benefits/coin-left" className={s.coinLeft} />
           <Picture name="benefits/coin-lion" className={s.coinLion} />

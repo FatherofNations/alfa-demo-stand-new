@@ -179,7 +179,6 @@ function Deals() {
             </div>
           </div>
         ))}
-        <span className={s.dealNext}><Icon name="chevron-right" size={16} /></span>
       </div>
     </section>
   );
@@ -212,7 +211,7 @@ function Risk() {
 const stories = [
   { image: "ksb-boss/story-money", label: <>Как получить<br />деньги<br />на бизнес</> },
   { image: "ksb-boss/story-summit", alt: "Альфа-Саммит" },
-  { image: "ksb-boss/story-finance", label: <>Аналитика<br />финансов<br />в апреле</> },
+  { image: "ksb-boss/story-finance", label: <>Аналитика<br />финансов<br />в декабре</> },
   { image: "ksb-boss/story-credit", label: <>Льготный кредит<br />с господдержкой 💸</> },
 ] as const;
 
@@ -287,14 +286,14 @@ function Overview({ balances }: { balances: boolean }) {
 
 const advance = {
   title: "ООО «Центрсвет Бутово» → ООО «Умные и свободные»",
-  details: "Аванс по договору №51/9-12 от 27.07.2023",
+  details: "Аванс по договору №51/9-12 от 08.12.2026",
   amount: "−3 000,00 ₽",
   logo: "ksb-boss/logo-svet",
 } as const;
 
 const operationGroups = [
   {
-    date: "10 августа",
+    date: "10 декабря",
     rows: [
       { ...advance, status: "Исполнен", tone: "green", reference: "№63677, Т-Банк, ·· 9909" },
       {
@@ -308,7 +307,7 @@ const operationGroups = [
       },
       {
         title: "ООО «Центрсвет Бутово» → АО «Альфа-Банк»",
-        details: "Комиссия за SMS-оповещение за август 2025 Согласно тарифам Банка ИП Костин Иван Федорович",
+        details: "Комиссия за SMS-оповещение за декабрь 2026 Согласно тарифам Банка ИП Костин Иван Федорович",
         amount: "−1 000,00 ₽",
         logo: "ksb-boss/logo-alfa",
         status: "Отклонён",
@@ -318,7 +317,7 @@ const operationGroups = [
     ],
   },
   {
-    date: "9 августа",
+    date: "9 декабря",
     rows: [{ ...advance, status: "На подпись", tone: "blue", reference: "№ 105, Т-Банк, ·· 9909" }],
   },
 ] as const;

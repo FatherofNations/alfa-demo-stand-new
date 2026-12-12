@@ -11,7 +11,7 @@
   isolation: isolate;
   overflow: hidden;
   color: var(--text);
-  background: var(--surface);
+  background: #e7e8eb;
   font: 400 16px / 24px var(--font-ui);
 }
 
@@ -495,6 +495,7 @@
 }
 
 .deals {
+  position: relative;
   padding: 12px 28px 28px;
 }
 
@@ -575,17 +576,15 @@
 .dealStatus[data-tone="orange"] { background: #ff9417; }
 .dealStatus[data-tone="green"] { background: #31c46f; }
 
-.dealNext {
+.deals::after {
+  content: "";
   position: absolute;
-  top: 50%;
-  right: -9px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  transform: translateY(-50%);
-  background: white;
+  top: 60px;
+  right: 21px;
+  width: 76px;
+  height: 302px;
+  background: linear-gradient(to left, white, transparent);
+  pointer-events: none;
 }
 
 .dealCompany,
@@ -1003,7 +1002,8 @@
   position: absolute;
   inset: 0 0 66px;
   overflow: hidden;
-  border-radius: 0 0 20px 20px;
+  border-radius: 0 0 16px 16px;
+  background: var(--surface);
 }
 
 .heroArt {

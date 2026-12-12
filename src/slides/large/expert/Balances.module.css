@@ -13,7 +13,6 @@
 /* ── Чат: колонка 824 по центру (Figma [D] Body x 256.5), низ ленты — над полем ввода ── */
 .chat {
   --ksb-chat-offset: 0rem;
-  --ksb-chat-bottom: 156px;
   --assistant-message-bottom: 5px;
   --assistant-suggestions-gap: 0px;
 }

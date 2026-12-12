@@ -4,6 +4,7 @@ import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
+import { bankGroups, companies } from "./expertAccounts";
 import styles from "./ExpertDashboard.module.css";
 
 const productLinks = [
@@ -56,71 +57,6 @@ const groupLabels = { companies: "По компаниям", banks: "По бан�
 export type AccountView = "preview" | "connected" | "banks" | "salary";
 type Summary = "healthy" | "deposit" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
-
-type Account = { id: string; bank: string; yuan?: boolean; amounts: string[] };
-
-/** Компании филиала и их счета: «Доступно» по счетам складывается в сумму компании */
-type AccountGroup = { name: string; logo: string; total: string; accounts: Account[] };
-
-const companies: AccountGroup[] = [
-  {
-    name: "ООО «Ванкор-Н»",
-    logo: "expert-company",
-    total: "67 390 000,00 ₽  ·  4 330 000,00 ¥",
-    accounts: [
-      { id: "0025250", bank: "alfa", amounts: ["57 320 000", "40 460 000", "48 530 000", "49 250 000", "49 250 000"] },
-      { id: "0037184", bank: "vtb", amounts: ["12 840 500", "8 315 200", "6 490 700", "14 665 000", "14 665 000"] },
-      { id: "0048902", bank: "teal-bank", amounts: ["3 205 000", "1 480 000", "2 735 000", "1 950 000", "1 700 000"] },
-      { id: "0051376", bank: "alfa", amounts: ["890 000", "2 145 000", "1 260 000", "1 775 000", "1 775 000"] },
-      { id: "0063815", bank: "alfa", yuan: true, amounts: ["4 120 000", "2 860 000", "3 540 000", "3 440 000", "3 440 000"] },
-    ],
-  },
-  {
-    name: "ООО «Ванкор-Сервис»",
-    logo: "expert-company-service",
-    total: "27 920 000,00 ₽  ·  1 500 000,00 ¥",
-    accounts: [
-      { id: "0072418", bank: "alfa", amounts: ["18 450 000", "9 120 000", "11 870 000", "15 700 000", "15 700 000"] },
-      { id: "0079036", bank: "vtb", amounts: ["6 230 000", "3 940 000", "2 610 000", "7 560 000", "7 560 000"] },
-      { id: "0081154", bank: "teal-bank", amounts: ["2 115 000", "860 000", "1 340 000", "1 635 000", "1 480 000"] },
-      { id: "0082903", bank: "alfa", amounts: ["2 940 000", "1 715 000", "1 475 000", "3 180 000", "3 180 000"] },
-      { id: "0084627", bank: "alfa", yuan: true, amounts: ["1 260 000", "940 000", "700 000", "1 500 000", "1 500 000"] },
-    ],
-  },
-  {
-    name: "ООО «Северный терминал»",
-    logo: "expert-company-terminal",
-    total: "14 645 000,00 ₽",
-    accounts: [
-      { id: "0090315", bank: "alfa", amounts: ["9 870 000", "4 650 000", "5 320 000", "9 200 000", "9 200 000"] },
-      { id: "0093742", bank: "vtb", amounts: ["3 410 000", "1 275 000", "1 985 000", "2 700 000", "2 700 000"] },
-      { id: "0096208", bank: "alfa", amounts: ["540 000", "1 380 000", "815 000", "1 105 000", "1 105 000"] },
-      { id: "0098571", bank: "teal-bank", amounts: ["1 820 000", "590 000", "640 000", "1 770 000", "1 640 000"] },
-    ],
-  },
-];
-
-const [vankor] = companies;
-const bankGroups: AccountGroup[] = [
-  {
-    name: "Альфа-Банк",
-    logo: "expert-alfa",
-    total: "76 925 000,00 ₽  ·  5 345 000,00 ¥",
-    accounts: [
-      vankor.accounts[0],
-      vankor.accounts[3],
-      { id: "0086541", bank: "alfa", amounts: ["23 480 000", "15 920 000", "18 350 000", "21 050 000", "21 050 000"] },
-      { id: "0092768", bank: "alfa", amounts: ["6 715 000", "3 208 000", "4 923 000", "5 000 000", "4 850 000"] },
-      vankor.accounts[4],
-    ],
-  },
-  {
-    name: "ВТБ",
-    logo: "expert-vtb",
-    total: "24 925 000,00 ₽",
-    accounts: companies.flatMap(({ accounts }) => accounts.filter(({ bank }) => bank === "vtb")),
-  },
-];
 
 function Icon({
   name,
@@ -399,11 +335,13 @@ export function ExpertDashboard({
   className,
   summary = "healthy",
   view = "preview",
+  question,
   children,
 }: {
   className?: string;
   summary?: Summary;
   view?: AccountView;
+  question?: string;
   children?: ReactNode;
 }) {
   return (
@@ -420,7 +358,7 @@ export function ExpertDashboard({
           <Accounts view={view} />
         </main>
       </div>
-      <AssistantBar />
+      <AssistantBar value={question} />
       {children}
     </div>
   );

@@ -75,7 +75,7 @@ function RublesForm() {
         </div>
         <section className={s.amount} data-node-id="6848:511746">
           <h3 className={s.sectionTitle}>Сумма</h3>
-          <p className={s.limit}>В январе можно получить ещё <strong>4000 ₽</strong></p>
+          <p className={s.limit}>В декабре можно получить ещё <strong>4000 ₽</strong></p>
           <div className={s.field} data-node-id="6848:511751">
             <span>4&#8239;000</span>
             <span className={s.stepper} aria-hidden="true">

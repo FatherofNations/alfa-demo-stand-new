@@ -18,6 +18,7 @@ import { AccountsChat, ExpertDeposit } from "@/slides/large/expert/ExpertScreens
 import { MultibankByBank, MultibankConnected, MultibankDialog } from "@/slides/large/expert/Multibank";
 import {
   BalancesChat,
+  BalancesPrompt,
   BalancesComment,
   BalancesFeedback,
   BalancesHelp,
@@ -252,6 +253,7 @@ const LARGE: Chapter[] = [
       { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!", hideCursor: true },
       { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
+      { component: BalancesPrompt, preload: EXPERT, enter: "cut", tap: "[data-assistant-field]", auto: 0 },
     ],
   ],
   [
@@ -262,18 +264,18 @@ const LARGE: Chapter[] = [
       // подсказка «Скачать выписку…»: поле ввода вырастает в форму, курсор выбирает PDF и жмёт «Сформировать»
       { component: StatementAsk, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: '[data-format="PDF"]' },
       { component: StatementFormat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-statement-submit]", auto: 700 },
-      // ответ дочитали — чат закрывается сам, без клика по крестику
-      { component: StatementReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 1800 },
+      // после ответа о выписке ждём «Далее», чтобы закрыть чат
+      { component: StatementReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
       // чат закрылся — из шарика выезжает опрос; две звезды, комментарий, «Отправить»
       { component: BalancesFeedback, preload: EXPERT, enter: "cut", tap: '[data-fb-star="2"]' },
       { component: BalancesComment, preload: EXPERT, enter: "cut", tap: "[data-fb-send]", auto: 700 },
       // «Отправить»: отзыв уходит в шарик, из него — «Альфа-Интеллект готов помочь»; курсор жмёт «Перейти в чат»
       { component: BalancesHelp, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-help-chat]" },
       // новый чат про депозит: форма из трёх шагов заполняется сама, без курсора; ассистент присылает файл
-      { component: DepositChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
+      { component: DepositChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 0 },
       { component: DepositSteps, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
-      // файл пришёл — чат закрывается сам, без клика по крестику
-      { component: DepositReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 1800 },
+      // готовая выписка остаётся в чате до нажатия «Далее»
+      { component: DepositReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
     ],
   ],
   [

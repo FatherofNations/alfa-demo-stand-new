@@ -1,5 +1,6 @@
-import { createSceneTimeline, IN_OUT, move, set, smoothPath, type Pose } from "@/components/IntroPlayback/timeline";
-import { createSmallAssistantDraw } from "./introAssistant";
+import { createSceneTimeline, IN_OUT, move, set, setupPoses, smoothPath, type Pose } from "@/components/IntroPlayback/timeline";
+import { SETUP_DURATION } from "@/components/IntroPlayback/assistant";
+import { createSmallAssistantDraw, SETUP_AT } from "./introAssistant";
 
 // Сценарные моменты форм (на реальную шкалу их переводит warp, см. ниже)
 export const SMS = { form: 13.52, fill: 13.82, submit: 14.12, reply: 14.6, hide: 14.92 };
@@ -91,9 +92,7 @@ export function createIntroTimeline(
     track("orb", [
       ...beforeSetup,
       [liftStart, { ...pose, easing: IN_OUT }],
-      ...smoothPath([
-        center(30.48, 43.2), center(35.12, 43.2), center(35.57, 45.3), center(36.08, 49.7),
-      ], orbPose),
+      ...smoothPath(setupPoses(SETUP_AT, center), orbPose),
     ]);
   }
   track("orb-logo", [[3.52, { ...set(1), scale: "1" }], [3.89, { opacity: 0, scale: "0.85" }]]);
@@ -134,5 +133,5 @@ export function createIntroTimeline(
 
   cueCursor(find("cursor-anchor"), find("accountant-card"), PERSONA.select);
 
-  return play(36.8, drawAssistant, done);
+  return play(SETUP_AT + SETUP_DURATION, drawAssistant, done);
 }

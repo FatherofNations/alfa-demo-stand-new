@@ -10,11 +10,22 @@ export type AssistantChoreography = {
   rounded?: readonly number[];
   offscreen: number;
   reenter: number;
-  finish: number;
-  morphFrom: number;
-  morphUntil: number;
-  reducedMorphUntil: number;
+  setupAt: number;
 };
+
+export const neutral: Gaze = [0, 0, 0];
+export const straight: Gaze = [0, -4, 0];
+export const lookLeft: Gaze = [-24, 10, -8];
+export const lookRight: Gaze = [19, -6, -13];
+
+// Одинаковый финал обоих первых входов. Время от остановки шара над заголовком ММБ.
+const setupDown: Gaze = [12, 28, -12, 0.78];
+const setupLeft: Gaze = [-19, 13, -9];
+const setupGaze: GazeFrame[] = [
+  [0.25, straight], [0.77, setupDown], [1.25, setupDown], [1.62, straight],
+  [2.08, setupLeft], [4.62, setupLeft], [4.89, neutral],
+];
+export const SETUP_DURATION = 6.32;
 
 const mix = (from: number, to: number, progress: number) => from + (to - from) * progress;
 
@@ -46,7 +57,11 @@ function expressionAt(blinks: readonly number[], rounded: readonly number[], tim
 }
 
 export function createAssistantDraw(face: HTMLElement, reduced: boolean, choreography: AssistantChoreography) {
-  const { gazeFrames, blinks, rounded = [], offscreen, reenter, finish, morphFrom, morphUntil, reducedMorphUntil } = choreography;
+  const { rounded = [], offscreen, reenter, setupAt } = choreography;
+  const gazeFrames = [...choreography.gazeFrames, ...setupGaze.map(([t, gaze]): GazeFrame => [setupAt + t, gaze])];
+  const blinks = [...choreography.blinks, setupAt + 2.58];
+  const finish = setupAt + 4.68;
+  const morphFrom = finish + 0.2, morphUntil = finish + 0.28, reducedMorphUntil = finish + 0.21;
   const reenterEnd = reenter + durationOf(LOGO_TO_IDLE) / 1000;
   const eyes = face.querySelector<SVGGElement>("[data-projected-eyes]")!;
   const morph = face.querySelector<SVGSVGElement>("[data-logo-morph]")!;

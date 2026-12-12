@@ -1,5 +1,5 @@
-import { createAssistantDraw, type AssistantChoreography } from "@/components/IntroPlayback/assistant";
-import { createSceneTimeline, IN_OUT, move, set, smoothPath, type Pose } from "@/components/IntroPlayback/timeline";
+import { createAssistantDraw, lookLeft, lookRight, neutral, straight, SETUP_DURATION, type AssistantChoreography } from "@/components/IntroPlayback/assistant";
+import { createSceneTimeline, IN_OUT, move, set, setupPoses, smoothPath, type Pose } from "@/components/IntroPlayback/timeline";
 
 export const WELCOME = { title: 3.4, until: 6.15 };
 export const ROLE = { start: 6.9, title: 7.05, cards: 7.65, prompt: 7.72, choose: 10.1, reply: 10.78, until: 12.35 };
@@ -8,7 +8,7 @@ export const PROTECT = {
   reply: 16.06, confirmed: 16.65, until: 19.25,
 };
 export const BENEFITS = { start: 19.55, title: 19.75, cards: 20.25, button: 20.72, choose: 24.05, until: 24.65 };
-export const SETUP = { title: 25.45, until: 27.1, morph: 27.42, finish: 29.72 };
+export const SETUP = { at: 25.38, title: 25.92, until: 29.83 };
 
 /** Ползунок «Перейти в Альфа-Босс»: стрелка едет к правому краю (360 − 2×10 − 68), мс */
 const SLIDE = 272;
@@ -24,21 +24,24 @@ const INSERTS: [at: number, extra: number][] = [
 
 const choreography: AssistantChoreography = {
   gazeFrames: [
-    [6.65, [16, -24, -10]], [9.44, [16, -24, -10]], [10.1, [24, -18, -12]],
-    [11.45, [16, -24, -10]], [14.02, [16, -24, -10]], [14.5, [24, -14, -8]],
-    [15.35, [24, -14, -8]], [16.05, [16, -24, -10]], [19.25, [16, -24, -10]],
-    [24.9, [-16, -14, 0]], [26.9, [-16, -14, 0]], [27.67, [0, 0, 0]],
+    [2.15, neutral], [3.95, neutral], [7.23, straight],
+    [7.4, straight], [8.15, lookRight], [10.1, lookRight], [10.53, straight],
+    [13.5, straight], [13.96, lookLeft], [15.18, lookLeft], [15.69, straight],
   ],
-  blinks: [8.64, 11.59, 13.48, 17.73, 26.48],
-  offscreen: 5.85,
+  blinks: [8.64, 11.59, 16.35, 18.59],
+  rounded: [13.72],
+  offscreen: 4.5,
   reenter: 6.65,
-  finish: SETUP.morph,
-  morphFrom: 27.62,
-  morphUntil: 27.73,
-  reducedMorphUntil: 27.65,
+  setupAt: SETUP.at,
 };
 
-const orb = (x: number, y: number, scale: number, opacity: number): Keyframe => ({ ...move(x, y, scale), opacity });
+// Координаты от центра сцены. У нижнего края шар всегда виден на ту же высоту, что и в ММБ.
+const parked = (at: number, dy = -62, opacity = 1): Pose => [at, -507, 50, dy, 225, opacity];
+const center = (at: number, y: number): Pose => [at, 0, y - 50, 0, 225, 1];
+const orb = (x: number, y: number, dy: number, diameter: number, opacity: number): Keyframe => ({
+  transform: `translate(${x}rem, calc(${y}cqh + ${dy}rem)) scale(${diameter / 240})`,
+  opacity,
+});
 
 export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, done: () => void) {
   const { find, track, animate, cueCursor, play } = createSceneTimeline(stage, reduced, INSERTS, "rgb(255 255 255 / 0.45)");
@@ -60,36 +63,25 @@ export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, don
       [24.55, { ...move(0, 0), ...set(1) }], [25.2, { ...move(0, -138), ...set(0) }]]);
 
   const stillPoses: Pose[] = [
-    [0.35, 0, 0, 233 / 240, 0], [0.55, 0, 0, 233 / 240, 1],
-    [3.05, 0, 0, 233 / 240, 1], [3.25, 0, 0, 233 / 240, 0],
-    [6.65, -507, 395, 1, 0], [6.85, -507, 395, 1, 1],
-    [19.2, -507, 395, 1, 1], [19.4, -507, 395, 1, 0],
-    [24.95, 0, -55, 0.98, 0], [25.2, 0, -55, 0.98, 1],
-    [27.54, 0, -55, 0.98, 1], [27.55, 0, 0, 0.98, 1],
+    [0.35, 0, 0, 0, 233, 0], [0.55, 0, 0, 0, 233, 1],
+    [3.05, 0, 0, 0, 233, 1], [3.25, 0, 0, 0, 233, 0],
+    parked(6.65, -62, 0), parked(6.85), parked(19.2), parked(19.4, -62, 0),
+    [24.95, 0, -6.8, 0, 225, 0], center(25.2, 43.2),
   ];
   const movingPoses: Pose[] = [
-    [0.25, 0, 18, 0.62, 0], [0.78, 0, -4, 1.04, 1], [1.32, 0, 0, 233 / 240, 1],
-    [2.83, 0, 0, 233 / 240, 1], [4.28, 0, 651, 824 / 240, 1], [4.5, 0, 651, 824 / 240, 0],
-    [6.42, -532, 527, 1.15, 0], [7.23, -507, 389, 1, 1], [7.72, -507, 395, 1, 1],
-    [18.96, -507, 395, 1, 1], [19.67, -510, 555, 0.98, 0],
-    [24.65, 0, -560, 1.6, 0], [25.38, 0, -55, 0.98, 1],
-    [27.11, 0, -55, 0.98, 1], [28.13, 0, 0, 0.98, 1], [29.3, 0, 0, 0.98, 1],
-    [SETUP.finish, 0, 0, 1.08, 0.82],
+    [0.25, 0, 0, 18, 149, 0], [0.78, 0, 0, -4, 250, 1], [1.32, 0, 0, 0, 233, 1],
+    [2.83, 0, 0, 0, 233, 1], [4.28, 0, 0, 651, 824, 1], [4.5, 0, 0, 651, 824, 0],
+    parked(6.42, 150, 0), parked(7.23, -72), parked(7.95),
+    parked(18.96), parked(19.67, 150, 0),
+    [24.65, 0, -50, -110, 360, 0], ...setupPoses(SETUP.at, center),
   ];
   track("orb", reduced
-    ? stillPoses.map(([at, x, y, scale, opacity]) => [at, orb(x, y, scale, opacity)])
+    ? stillPoses.map(([at, x, y, dy, diameter, opacity]) => [at, orb(x, y, dy, diameter, opacity)])
     : smoothPath(movingPoses, orb));
-  track("orb-logo", [[3.17, set(1)], [3.65, set(0)]]);
-  track("assistant-face", [[6.68, set(0)], [6.96, set(1)]]);
-  // Лицо смещается относительно поверхности шара при переходе к настройке.
-  track("face-position", [
-    [0, { translate: "4rem -9rem", scale: "0.75" }],
-    [19.25, { translate: "4rem -9rem", scale: "0.75" }],
-    [24.75, { translate: "-7rem 3rem", scale: "0.79" }],
-    [SETUP.morph, { translate: "-7rem 3rem", scale: "0.79", easing: IN_OUT }],
-    // финальная звёздочка — по центру шара и того же размера, что у МСБ (≈0.49 диаметра шара)
-    [28.16, { translate: "0rem 0rem", scale: "0.98" }],
-  ]);
+  track("orb-logo", [[1.99, set(1)], [2.36, set(0)]]);
+  track("assistant-face", reduced
+    ? [[2.14, set(0)], [2.24, set(1)]]
+    : [[2.15, { ...set(0), scale: "0.68" }], [2.45, { ...set(1), scale: "1" }]]);
 
   const progress = (fraction: number): Keyframe => ({ transform: `scaleX(${fraction})`, easing: IN_OUT });
   track("progress-fill", [
@@ -114,5 +106,5 @@ export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, don
     ], {}, true);
   }
 
-  return play(SETUP.finish, createAssistantDraw(find("assistant-face"), reduced, choreography), done);
+  return play(SETUP.at + SETUP_DURATION, createAssistantDraw(find("assistant-face"), reduced, choreography), done);
 }

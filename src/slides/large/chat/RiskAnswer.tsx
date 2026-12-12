@@ -2,8 +2,8 @@ import styles from "./RiskAnswer.module.css";
 
 const payments = [
   ["Остаток на счёте ••1376", "1 775 000,00 ₽"],
-  ["Ведомость на 26 августа", "4 575 000,00 ₽"],
-  ["Выплата маркетплейса, 27 августа", "4 200 000,00 ₽"],
+  ["Ведомость на 23 декабря", "4 575 000,00 ₽"],
+  ["Выплата маркетплейса, 24 декабря", "4 200 000,00 ₽"],
 ] as const;
 
 const balances = [
@@ -48,7 +48,7 @@ function BalanceChart() {
 export function RiskAnswer() {
   return (
     <div className={styles.answer}>
-      <p className={styles.summary}>На зарплату 26 августа не хватает 2,8 млн ₽</p>
+      <p className={styles.summary}>На зарплату 23 декабря не хватает 2,8 млн ₽</p>
       <table className={styles.table}>
         <thead>
           <tr>

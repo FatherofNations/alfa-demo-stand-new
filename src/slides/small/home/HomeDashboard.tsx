@@ -182,7 +182,7 @@ function Onboarding() {
           <Icon name="loan-light" className={s.loanLight} />
           <span className={`${s.status} ${s.rejected}`}>Просрочено</span>
           <p>Платёж<br />по кредиту</p>
-          <small>от 04.06.26<br />32 000,00 ₽</small>
+          <small>от 04.12.26<br />32 000,00 ₽</small>
           <div className={s.taskFooter}>Ещё <span className={s.count}>2</span></div>
         </article>
         <article className={`${s.task} ${s.work}`}>
@@ -236,7 +236,7 @@ const advance: Operation = {
   id: "advance",
   logo: "feed/absolut",
   title: "ООО «Абсолют»",
-  description: "Аванс по договору №51/9-12 от 13.12.2026",
+  description: "Аванс по договору №51/9-12 от 08.12.2026",
   reference: "№63677, Т-Банк, ·· 9909",
   amount: "+240 870,00 ₽",
 };
@@ -264,7 +264,7 @@ const courier: Operation = {
   id: "courier",
   logo: "feed/courier",
   title: "ООО «Курьер Сервис»",
-  description: "Платёж по счёту №554 от 11.12.2026 за предоставленные услуги по доставке согласно договору №15 НДС 20%",
+  description: "Платёж по счёту №554 от 09.12.2026 за предоставленные услуги по доставке согласно договору №15 НДС 20%",
   reference: "№87896",
   amount: "−10 507,90 ₽",
   long: true,
@@ -274,7 +274,7 @@ const deposit: Operation = {
   id: "deposit",
   logo: "feed/moulin",
   title: "ООО «Моулин Роз»",
-  description: "Аванс по договору №51/9-12 от 10.12.2026",
+  description: "Аванс по договору №51/9-12 от 09.12.2026",
   reference: "№1015, ПСБ, ·· 9909",
   amount: "−52 990,00 ₽",
 };
@@ -293,7 +293,7 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
       data-positive={row.amount.startsWith("+") || undefined}
     >
       <span className={s.checkbox} aria-hidden="true" />
-      <div className={s.operationLogo}>
+      <div className={s.operationLogo} data-bank={row.logo === "bank" || undefined}>
         {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <Picture name={row.logo} />}
         {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
       </div>
@@ -313,15 +313,15 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
 
 function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean }) {
   const groups = [
-    { date: "10 августа", rows: feedRows[feed] },
-    { date: "9 августа", rows: [deposit] },
+    { date: "10 декабря", rows: feedRows[feed] },
+    { date: "9 декабря", rows: [deposit] },
   ];
 
   return (
     <section className={s.operations} data-feed={feed}>
       <SectionTitle>Лента операций</SectionTitle>
       <div className={s.feedToolbar}>
-        <span className={s.period}>Период: <strong>1 августа — 10 декабря</strong><Icon name="chevron-down" size={16} /></span>
+        <span className={s.period}>Период: <strong>1 декабря — 10 декабря</strong><Icon name="chevron-down" size={16} /></span>
         <span className={s.allFilters}>Все фильтры</span>
         <span className={s.search}><Icon name="search" size={16} />Контрагент, ИНН</span>
       </div>

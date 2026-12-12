@@ -73,10 +73,32 @@ const Dashboard = () => <ExpertDashboard summary="deposit" view="banks" />;
 
 /* ── Чат ── */
 
+/** Набираем вопрос в строке дашборда. Когда он дописан, плеер нажимает на поле. */
+export function BalancesPrompt({ active }: SlideProps) {
+  const [length, setLength] = useState(0);
+  const question = KSB_BALANCES_QUESTION;
+  useEffect(() => {
+    if (!active) return;
+    if (reducedMotion()) {
+      const id = setTimeout(() => setLength(question.length));
+      return () => clearTimeout(id);
+    }
+    const timers = Array.from(question, (_, i) => setTimeout(() => setLength(i + 1), 300 + i * 55));
+    return () => timers.forEach(clearTimeout);
+  }, [active, question]);
+
+  return (
+    <>
+      <ExpertDashboard view="banks" question={question.slice(0, length)} />
+      {length < question.length && <span data-cue-busy="" hidden />}
+    </>
+  );
+}
+
 export function BalancesChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <AssistantRise active={active} from={<ExpertDashboard view="banks" />} onOpened={() => setOpened(true)}>
+    <AssistantRise active={active} from={<ExpertDashboard view="banks" question={KSB_BALANCES_QUESTION} />} onOpened={() => setOpened(true)}>
       <AssistantShell {...shellProps} className={s.chat} footer={<FormatForm state="closed" />}>
         <AssistantChat steps={BALANCES} active={opened} startDelay={150} />
       </AssistantShell>
@@ -158,7 +180,7 @@ function FormatForm({ state, picked = false }: { state: "closed" | "open" | "clo
 
 /* ── Выписка по депозиту (Figma 7376:157676 … 7376:160900) ──
  * «Перейти в чат»: новый чат, вопрос про депозит, поле ввода вырастает в форму из трёх шагов
- * (счёт → период → формат). Курсор проходит её целиком, форма складывается, ассистент думает
+ * (счёт → период → формат). Шаги выбираются автоматически, форма складывается, ассистент думает
  * и присылает файл выписки.
  */
 
@@ -183,7 +205,7 @@ const DEPOSIT_READY: ChatStep[] = [
         <br />
         Период
         <br />
-        Этот месяц (1-11 ноября)
+        Этот месяц (1–11 декабря)
         <br />
         <br />
         Формат
@@ -201,7 +223,7 @@ function DepositAnswer() {
   return (
     <>
       <p>
-        Выписка в PDF по счёту Депозитный счёт ••9090 за 1-11 ноября готова.
+        Выписка в PDF по счёту Депозитный счёт ••9090 за 1–11 декабря готова.
         <br />
         Если появятся вопросы — обращайтесь в любое время!
       </p>
@@ -210,7 +232,7 @@ function DepositAnswer() {
           <img src={asset("/svg/ksb/document-pdf.svg")} alt="" width={16} height={20} draggable={false} />
         </span>
         <span className={s.fileText}>
-          <span className={s.fileName}>Выписка за ноябрь.pdf</span>
+          <span className={s.fileName}>Выписка за декабрь.pdf</span>
           <span className={s.fileSize}>87 Кб</span>
         </span>
       </div>
@@ -263,6 +285,7 @@ export function DepositChat({ active }: SlideProps) {
         className={asked ? `${s.chat} ${wizardShell(WIZARD[0])}` : s.chat}
         footer={<ChatWizard steps={WIZARD} state={asked ? "open" : "closed"} step={0} picked={false} />}
       >
+        {active && !asked && <span data-cue-busy="" hidden />}
         <AssistantChat steps={DEPOSIT_ASK} active={opened} startDelay={150} onDone={() => setAsked(true)} />
       </AssistantShell>
     </AssistantRise>
@@ -394,7 +417,7 @@ function HelpCard({ show }: { show: boolean }) {
     <section className={`${s.card} ${s.help}`} data-in={show || undefined} hidden={!show} aria-label="Альфа-Интеллект готов помочь">
       <h2 className={s.cardTitle}>Альфа-Интеллект готов помочь</h2>
       <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
-      <p className={s.cardText}>Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку.</p>
+      <p className={s.cardText}>Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку</p>
       <span className={s.helpButton} data-help-chat="">
         Перейти в чат
       </span>
