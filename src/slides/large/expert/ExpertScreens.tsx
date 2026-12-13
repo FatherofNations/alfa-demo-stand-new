@@ -43,7 +43,7 @@ const RISK: ChatStep[] = [
 /** «Прогноз» (Figma 7278:467347): чат с выпиской закрывается — на дашборде сводка ИИ про депозит */
 export function ExpertDeposit({ active }: SlideProps) {
   return (
-    <AssistantRise reverse active={active} from={<ExpertDashboard summary="deposit" view="banks" />}>
+    <AssistantRise reverse active={active} from={<ExpertDashboard view="banks" />}>
       <DepositChatDone />
     </AssistantRise>
   );
@@ -75,7 +75,7 @@ export function AccountsChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   const [answered, setAnswered] = useState(false);
   return (
-    <AssistantRise active={active} from={<ExpertDashboard summary="deposit" view="banks" />} onOpened={() => setOpened(true)}>
+    <AssistantRise active={active} from={<ExpertDashboard view="banks" />} onOpened={() => setOpened(true)}>
       <ForecastThread>
         {active && !answered && <span data-cue-busy="" hidden />}
         <AssistantChat steps={ACCOUNTS} active={active && opened} startDelay={150} onDone={() => setAnswered(true)} />
@@ -116,7 +116,7 @@ export function ReminderReady({ active }: SlideProps) {
 
 export function ExpertSalary({ active }: SlideProps) {
   return (
-    <AssistantRise reverse active={active} from={<ExpertDashboard summary="salary" view="salary" />}>
+    <AssistantRise reverse active={active} from={<ExpertDashboard view="salary" />}>
       <ForecastThread>
         <AssistantChat history={ACCOUNTS} steps={[]} active={false} />
       </ForecastThread>
@@ -127,7 +127,7 @@ export function ExpertSalary({ active }: SlideProps) {
 export function RiskChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <AssistantRise active={active} from={<ExpertDashboard summary="salary" view="salary" />} onOpened={() => setOpened(true)}>
+    <AssistantRise active={active} from={<ExpertDashboard view="salary" />} onOpened={() => setOpened(true)}>
       <AssistantShell
         threads={RISK_THREADS}
         account={EXPERT_ACCOUNT}

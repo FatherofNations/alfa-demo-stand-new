@@ -134,7 +134,10 @@ const KSB_ONBOARDING = assetsIn("onboarding-ksb").filter((key) =>
   !["onboarding-ksb/planet", "onboarding-ksb/assistant-glass", "onboarding-ksb/glass-orb"].includes(key),
 );
 const BOSS = assetsIn("ksb-boss");
-const EXPERT: AssetName[] = [...assetsIn("ksb-expert").filter((key) => key !== "ksb-expert/company-marks"), "ksb-boss/companies"];
+const EXPERT: AssetName[] = [
+  ...assetsIn("ksb-expert").filter((key) => !["ksb-expert/company-marks", "ksb-expert/summary-orb"].includes(key)),
+  "ksb-boss/companies",
+];
 
 type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "exitMs" | "skeleton" | "auto" | "autoAt" | "say" | "hideCursor">;
 

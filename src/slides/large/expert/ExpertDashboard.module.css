@@ -290,95 +290,12 @@
   line-height: 16px;
 }
 
-.summary {
-  background:
-    radial-gradient(ellipse 104px 100px at calc(100% + 15px) 25px, rgba(247, 88, 119, 0.3), transparent),
-    #e6e8ec;
-}
-
-.healthy {
-  background: rgba(38, 55, 88, 0.06);
-  text-align: center;
-}
-
-.summaryLabel {
-  color: #f23f58;
-  font: 500 13px / 16px var(--font-ui);
-}
-
-.healthy .summaryLabel {
-  margin-top: 4px;
-}
-
-.healthy h2 {
-  margin-top: 6px;
-  font: 700 16px / 24px var(--font-ui);
-  letter-spacing: 0.43px;
-}
-
-.healthy p {
-  margin-top: 6px;
-  color: var(--secondary);
-  font-size: 13px;
-  line-height: 16px;
-}
-
-.healthyOrb {
-  position: absolute;
-  top: 110px;
-  left: 39px;
-  width: 148px;
-  height: 82.5px;
-}
-
-.summary,
 .depositSummary {
   display: block;
-  border: 0;
-  color: var(--text);
-  font-family: inherit;
-  text-align: left;
-}
-
-.summary .summaryLabel {
-  position: absolute;
-  top: 16px;
-  left: 20px;
-}
-
-.summaryIcon {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-
-.summary strong,
-.depositSummary strong {
-  position: absolute;
-  left: 20px;
-  display: block;
-  font: 700 16px / 20px var(--font-ui);
-  letter-spacing: 0.43px;
-}
-
-.summary strong {
-  top: 67px;
-}
-
-.salaryNote,
-.depositSummary > span {
-  position: absolute;
-  top: 96px;
-  left: 20px;
-  max-width: 193px;
-  font: 400 14px / 20px var(--font-ui);
-  letter-spacing: -0.08px;
-}
-
-.depositSummary {
   flex-basis: 244px;
   background: url("../../../../public/svg/ksb/deposit-glow.svg") -92.22px -67.3px no-repeat, white;
   background-size: 486.221px 418.46px;
+  text-align: left;
 }
 
 .depositSummary img {
@@ -388,15 +305,20 @@
 }
 
 .depositSummary strong {
+  position: absolute;
   top: 72px;
-  font-weight: 500;
+  left: 20px;
+  font: 500 16px / 20px var(--font-ui);
   letter-spacing: 0.07px;
 }
 
 .depositSummary > span {
+  position: absolute;
   top: 120px;
-  font-size: 14.04px;
-  line-height: 17px;
+  left: 20px;
+  max-width: 193px;
+  font: 400 14.04px / 17px var(--font-ui);
+  letter-spacing: -0.08px;
 }
 
 .workList {

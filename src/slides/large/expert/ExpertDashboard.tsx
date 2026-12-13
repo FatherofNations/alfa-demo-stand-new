@@ -56,7 +56,6 @@ const balances = [
 const tabs = ["Счета", "Заявки", "Операции", "Кредиты"];
 const groupLabels = { companies: "По компаниям", banks: "По банкам", currencies: "По валютам" };
 export type AccountView = "preview" | "connected" | "banks" | "salary";
-type Summary = "healthy" | "deposit" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
 const bankTableStyle = {
   "--bank-rows": 1 + bankGroups.reduce((rows, bank) => rows + 1 + bank.accounts.length, 0),
@@ -140,38 +139,20 @@ function Sidebar({ settings }: { settings: boolean }) {
   );
 }
 
-function SummaryCard({ summary }: { summary: Summary }) {
-  if (summary === "healthy") {
-    return (
-      <article className={`${styles.widget} ${styles.healthy}`} data-node-id="7274:458305">
-        <div className={styles.summaryLabel}>Сводка от ИИ</div>
-        <h2>Дела идут хорошо</h2>
-        <p>на основе 15 критериев</p>
-        <Picture name="ksb-expert/summary-orb" className={styles.healthyOrb} />
-      </article>
-    );
-  }
-
-  return summary === "deposit" ? (
+function SummaryCard() {
+  return (
     <button type="button" className={`${styles.widget} ${styles.depositSummary}`} data-summary="" data-node-id="7278:469113">
       <Icon name="assistant" size={32} />
-      <strong>Через три дня<br />продлятся 23 млн ₽</strong>
-      <span>Рассчитал, как сохранить<br />деньги для погашения<br />кредита.</span>
-    </button>
-  ) : (
-    <button type="button" className={`${styles.widget} ${styles.summary}`} data-summary="">
-      <span className={styles.summaryLabel}>Сводка от ИИ</span>
-      <Icon name="assistant" size={32} className={styles.summaryIcon} />
-      <strong>Завтра зарплата</strong>
-      <span className={styles.salaryNote}>На зарплатном счёте<br />не хватает 2,8 млн ₽. Выплата маркетплейса ожидается позже</span>
+      <strong>Депозит на 23 млн ₽<br />продлится 27 декабря</strong>
+      <span>Покажу, как отложить<br />4,5 млн ₽ на платёж<br />по кредиту</span>
     </button>
   );
 }
 
-function Widgets({ summary }: { summary: Summary }) {
+function Widgets() {
   return (
     <div className={styles.widgets}>
-      <SummaryCard summary={summary} />
+      <SummaryCard />
       <article className={styles.widget}>
         <h2>Дела в работе</h2>
         <div className={styles.workList}>
@@ -337,21 +318,19 @@ function Accounts({ view }: { view: AccountView }) {
 
 export function ExpertDashboard({
   className,
-  summary = "healthy",
   view = "preview",
   bankFocus,
   question,
   children,
 }: {
   className?: string;
-  summary?: Summary;
   view?: AccountView;
   bankFocus?: "scroll" | "settled";
   question?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={`${styles.page} ${className ?? ""}`} data-account-view={view} data-expert-summary={summary}>
+    <div className={`${styles.page} ${className ?? ""}`} data-account-view={view} data-expert-summary="deposit">
       <div className={styles.frame} inert={!!children}>
         <Topbar />
         <Sidebar settings={view === "banks" || view === "salary"} />
@@ -361,7 +340,7 @@ export function ExpertDashboard({
               {actions.map(([label, icon]) => <span key={label}><Icon name={icon} size={18} />{label}</span>)}
               <span className={styles.more}>Ещё</span>
             </div>
-            <Widgets summary={summary} />
+            <Widgets />
             <Accounts view={view} />
           </div>
         </main>

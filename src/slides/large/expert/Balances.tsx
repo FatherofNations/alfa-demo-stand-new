@@ -69,8 +69,7 @@ const READY: ChatStep[] = [
 const AFTER_ASK = [...BALANCES, ...ASK];
 const ALL = [...AFTER_ASK, ...READY];
 
-/** Дашборд, на который возвращаемся из чата: сводка ИИ уже про депозит (как в «Прогнозе») */
-const Dashboard = () => <ExpertDashboard summary="deposit" view="banks" />;
+const Dashboard = () => <ExpertDashboard view="banks" />;
 
 /* ── Чат ── */
 
