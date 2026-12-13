@@ -20,12 +20,12 @@
 .balances {
   composes: chat;
   --account-row: 57px;
-  --accounts-min: calc(6 * var(--account-row));
-  /* Высота вне списка: оболочка 242, история 116, шапка 125, итог и действия 140. */
+  --accounts-height: calc(6 * var(--account-row));
+  /* Высота вне списка: оболочка 242, история 116, шапка 125, «Ещё» и действия 140. */
   --chat-space: 623px;
   /* На невысоком экране сохраняем «Сегодня» и шесть строк. Недостающее
      место берём из зазоров в чате, прежде всего над полем ввода. */
-  --trim: max(0rem, (var(--chat-space) + var(--accounts-min) - var(--page-h, 900rem)) / 6);
+  --trim: max(0rem, (var(--chat-space) + var(--accounts-height) - var(--page-h, 900rem)) / 6);
   --ksb-chat-bottom: calc(156px - 4 * var(--trim));
 }
 

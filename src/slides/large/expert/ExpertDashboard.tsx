@@ -5,6 +5,7 @@ import { BranchMarks } from "@/components/BranchMarks/BranchMarks";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
+import { AccountLogo } from "./AccountLogo";
 import { bankGroups, companies } from "./expertAccounts";
 import styles from "./ExpertDashboard.module.css";
 
@@ -57,8 +58,10 @@ const tabs = ["Счета", "Заявки", "Операции", "Кредиты"
 const groupLabels = { companies: "По компаниям", banks: "По банкам", currencies: "По валютам" };
 export type AccountView = "preview" | "connected" | "banks" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
+const bankAccounts = bankGroups.flatMap(({ accounts }) => accounts);
+const bankRowNumbers = new Map(bankAccounts.map(({ id }, index) => [id, index + 1]));
 const bankTableStyle = {
-  "--bank-rows": 1 + bankGroups.reduce((rows, bank) => rows + 1 + bank.accounts.length, 0),
+  "--bank-rows": 1 + bankGroups.length + bankAccounts.length,
 } as CSSProperties;
 
 function Icon({
@@ -292,18 +295,16 @@ function Accounts({ view }: { view: AccountView }) {
                   <td><Icon name="chevron-down" size={12} className={styles.darkIcon} /></td>
                   <th scope="rowgroup" colSpan={6}>
                     <span>
-                      {company.logo === "expert-alfa" ? (
-                        <span className={styles.alfaMark}><Icon name="hdr-logo-a" folder="assistant" size={16} /></span>
-                      ) : <Icon name={company.logo} size={24} />}
+                      <AccountLogo name={company.logo} size={24} />
                       <span className={styles.groupTitle}>{`${company.name}  ·  ${company.total}`}</span>
                     </span>
                   </th>
                 </tr>
                 {company.accounts.map(({ id, bank, yuan, amounts }, index) => (
                   <tr className={styles.accountRow} key={id}>
-                    <td>{index + 1}</td>
+                    <td>{active === "banks" ? bankRowNumbers.get(id) : index + 1}</td>
                     <th scope="row">
-                      <span>{view === "salary" && <Icon name={`expert-${bank}`} size={16} />}{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
+                      <span>{view === "salary" && <AccountLogo name={`expert-${bank}`} size={24} />}{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
                     </th>
                     {amounts.map((amount, column) => <td key={column}>{amount},00 {yuan ? "¥" : "₽"}</td>)}
                   </tr>

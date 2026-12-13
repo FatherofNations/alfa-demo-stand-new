@@ -1,0 +1,15 @@
+.logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.logo[width="20"] {
+  width: 20px;
+  height: 20px;
+}
+
+.logo[src$="/bank-alfa.png"] {
+  border-radius: 50%;
+}

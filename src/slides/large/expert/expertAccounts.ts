@@ -53,10 +53,20 @@ const groups: AccountGroup[] = [
 
 // Меняется только группировка. В чате и на обеих вкладках одни и те же счета и остатки.
 export const companies = groups.map(withTotal);
-const banks = { alfa: "Альфа-Банк", vtb: "ВТБ", "teal-bank": "Сбербанк" } satisfies Record<Account["bank"], string>;
+const banks = { alfa: "Альфа-Банк", vtb: "ВТБ", "teal-bank": "Сбер" } satisfies Record<Account["bank"], string>;
 const accounts = groups.flatMap((group) => group.accounts);
 export const bankGroups = Object.entries(banks).map(([bank, name]) => withTotal({
   name,
   logo: `expert-${bank}`,
   accounts: accounts.filter((account) => account.bank === bank),
 }));
+
+// В первых шести строках ответа показываем по два счёта каждого банка.
+export const balancePreviewSize = 6;
+const rublesByBank = bankGroups.map(({ name, logo, accounts }) => accounts
+  .filter(({ yuan }) => !yuan)
+  .map((account) => ({ id: account.id, bank: name, logo, balance: available(account) })));
+export const balanceRows = [
+  ...rublesByBank.flatMap((rows) => rows.slice(0, 2)),
+  ...rublesByBank.flatMap((rows) => rows.slice(2)),
+];

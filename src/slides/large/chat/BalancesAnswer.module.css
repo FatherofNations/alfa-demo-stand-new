@@ -8,12 +8,11 @@
 }
 
 .summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   margin: 0;
   padding-bottom: 12px;
-}
-
-.summary,
-.table tfoot {
   font-weight: 700;
   letter-spacing: 0.43px;
 }
@@ -35,23 +34,19 @@
 }
 
 .accounts {
-  max-height: var(--accounts-min);
-  max-height: max(var(--accounts-min), round(down, var(--page-h, 900rem) - var(--chat-space), var(--account-row)));
+  max-height: var(--accounts-height);
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
   scrollbar-width: none;
-}
-
-.table tr {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
-  align-items: start;
-  gap: 16px;
 }
 
 .table thead tr,
 .accounts tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 16px;
   height: var(--account-row);
   padding-block: 16px;
   box-shadow: inset 0 -1px rgba(15, 25, 55, 0.1);
@@ -70,11 +65,39 @@
   scroll-snap-align: start;
 }
 
+.accounts th {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary .balance,
 .table .balance {
   text-align: right;
   white-space: nowrap;
 }
 
-.table tfoot tr {
-  padding-block: 12px;
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0;
+  vertical-align: middle;
+  letter-spacing: inherit;
+}
+
+.more img {
+  width: 20px;
+  height: 20px;
+}
+
+.more img[data-up] {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more img {
+    transition: transform 220ms var(--ease-ios);
+  }
 }
