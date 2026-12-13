@@ -51,5 +51,5 @@ export function MultibankConnected({ active }: SlideProps) {
 
 export function MultibankByBank({ active }: SlideProps) {
   const selected = useLater(active, 70);
-  return <ExpertDashboard view={selected ? "banks" : "connected"} />;
+  return <ExpertDashboard view={selected ? "banks" : "connected"} bankFocus={selected ? "scroll" : undefined} />;
 }

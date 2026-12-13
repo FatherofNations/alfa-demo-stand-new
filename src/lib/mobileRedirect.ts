@@ -33,6 +33,8 @@ const FOLD_MAX_RATIO = 1.3;
 export function mobileRedirectScript(url: string) {
   if (!url) return "";
   return `(function(){try{
+// У отдельных 3D-сцен нет аналога на мобильном стенде.
+if(["/ice-3d","/ice-awards","/games","/offices"].some(function(p){return location.pathname.endsWith(p+"/")||location.pathname.endsWith(p)}))return;
 var KEY="demo-stand:desktop",q=location.search,n=navigator,ua=n.userAgent||"";
 if(/[?&]desktop=1(&|$)/.test(q)){try{localStorage.setItem(KEY,"1")}catch(e){}return}
 if(/[?&]desktop=0(&|$)/.test(q)){try{localStorage.removeItem(KEY)}catch(e){}}

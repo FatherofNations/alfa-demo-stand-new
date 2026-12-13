@@ -25,14 +25,14 @@
 .protectPosition,
 .benefits,
 .step,
-.orbLogo {
+.orbLight,
+.orbReflection {
   position: absolute;
   inset: 0;
 }
 
 .backdrop,
 .welcomeBackdrop,
-.planet,
 .benefitsOrb,
 .orb {
   opacity: 0;
@@ -55,7 +55,6 @@
     #1f0505;
 }
 
-.planet,
 .benefitsOrb,
 .orb,
 .welcomeTitle,
@@ -67,12 +66,6 @@
   translate: -50% 0;
 }
 
-.planet {
-  bottom: 0;
-  width: 821px;
-  height: 211px;
-}
-
 .benefitsOrb {
   top: 0;
   width: 696px;
@@ -81,10 +74,39 @@
 
 .orb {
   top: 50%;
-  width: 240px;
-  height: 240px;
+  width: 824px;
+  height: 824px;
   translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, transparent 70%, rgb(255 199 208 / 4%) 86%, rgb(255 206 213 / 15%) 100%),
+    radial-gradient(ellipse 32% 24% at 25% 0%, #7d1719, transparent),
+    radial-gradient(ellipse 50% 45% at 50% 85%, #590d15, transparent),
+    #380609;
   will-change: transform, opacity;
+}
+
+/* Тёплая кромка движется по одной сфере. Размеры света пропорциональны диаметру
+   и не зависят от того, какая часть шара сейчас скрыта за нижним краем. */
+.orbLight {
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 27% 3.2% at 56% -0.45%, #ffc58f 8%, #ffa19a 35%, rgb(255 135 137 / 52%) 65%, transparent),
+    radial-gradient(ellipse 42% 15% at 52% 0%, #d72c30, rgb(189 37 52 / 75%) 37%, rgb(174 31 51 / 20%) 77%, transparent),
+    radial-gradient(ellipse 35% 31% at 52% 4%, rgb(154 17 26 / 66%), transparent);
+}
+
+.orbReflection {
+  border-radius: inherit;
+  transform: rotate(25deg);
+  background: radial-gradient(ellipse 26% 10.5% at 50% 9%, rgb(255 239 231 / 37%), rgb(255 225 214 / 16%) 47%, rgb(255 214 210 / 3%) 80%, transparent);
+}
+
+.orbLogo {
+  position: absolute;
+  inset: 23.3%;
+  width: 53.4%;
+  height: 53.4%;
 }
 
 .welcomeTitle,

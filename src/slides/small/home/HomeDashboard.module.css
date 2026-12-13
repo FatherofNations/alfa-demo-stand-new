@@ -106,7 +106,7 @@
   height: 16px;
 }
 
-/* Суммы: 570 880,95 ₽ и кредит — как в макете меню предпринимателя */
+/* Остаток на счёте и предложение по тарифу */
 .balances {
   position: absolute;
   top: 87px;
@@ -125,8 +125,9 @@
   height: 46px;
 }
 
-.balance[data-balance="percent"] {
-  align-items: flex-start;
+.balance > div {
+  display: grid;
+  gap: 4px;
 }
 
 .balance dt {
@@ -138,7 +139,7 @@
 }
 
 .balance dd {
-  margin-top: 4px;
+  margin: 0;
   font-size: 14px;
   line-height: 18px;
   letter-spacing: -0.08px;

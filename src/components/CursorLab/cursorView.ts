@@ -50,16 +50,20 @@ export class CursorView {
   /** Замедление времени: 1 — как есть */
   timeScale = 1;
   showPath = false;
+  /** На маленьком холсте можно сохранить читаемый шаг и размер точек в CSS-пикселях. */
+  waveDotScale = 1;
   onPress: (target: CursorTarget) => void = () => {};
   onRest: () => void = () => {};
   beforeFrame?: (now: number) => void;
   bounds?: { w: number; h: number };
 
   private stage: HTMLElement;
+  private arrowAnchor: HTMLElement;
   readonly arrow: HTMLElement;
   private pressMix = 0;
   private shadow: HTMLElement;
   readonly pill: HTMLElement;
+  private pillSize: ResizeObserver;
   private label?: CursorLabel;
   private words?: HTMLElement;
   private overlay: HTMLCanvasElement;
@@ -72,7 +76,7 @@ export class CursorView {
   private animateUntil = 0;
   // плашка висит на хвосте: x, y — сдвиг от центра масс, на пружине — при развороте обтекает
   // стрелку, на скорости чуть отстаёт, но не отрывается
-  private say = { x: 0, y: 0, vx: 0, vy: 0, scale: 0, vs: 0, width: 0, until: 0 };
+  private say = { x: 0, y: 0, vx: 0, vy: 0, scale: 0, vs: 0, width: 0, until: 0, started: 0 };
   private marks: { x: number; y: number; press?: boolean }[] = [];
   private plan: { x: number; y: number }[] = [];
 
@@ -87,7 +91,9 @@ export class CursorView {
     const dart = { width: `${BOX.w * RASTER}rem`, height: `${BOX.h * RASTER}rem`, transformOrigin: "0 0", willChange: "transform" };
     this.shadow = layer({ ...dart, willChange: "transform, opacity", filter: `blur(${4 * RASTER}rem)` });
     this.shadow.append(layer({ inset: "0", background: "#5A1030", mask: ARROW, webkitMask: ARROW }));
+    this.arrowAnchor = layer(dart);
     this.arrow = layer({ ...dart, background: ARROW });
+    this.arrowAnchor.append(this.arrow);
     this.pill = label?.element ?? layer({
       display: "flex",
       alignItems: "center",
@@ -108,8 +114,13 @@ export class CursorView {
       this.words = document.createElement("span");
       this.pill.append(this.words);
     }
-    this.body.append(this.shadow, this.pill, this.arrow);
+    this.body.append(this.shadow, this.pill, this.arrowAnchor);
     stage.append(this.overlay, this.body);
+    // Шрифт и смена реплики меняют ширину. Не форсируем layout на каждом кадре полёта.
+    this.pillSize = new ResizeObserver(([entry]) => {
+      this.say.width = entry.borderBoxSize[0].inlineSize / rem();
+    });
+    this.pillSize.observe(this.pill, { box: "border-box" });
 
     this.sim.onPress = (at) => {
       const radius = this.sim.tuning.wave;
@@ -130,13 +141,14 @@ export class CursorView {
 
   destroy() {
     cancelAnimationFrame(this.raf);
+    this.pillSize.disconnect();
     this.overlay.remove();
     this.body.remove();
   }
 
-  /** Плашка, ожидающая ещё одного шага, не должна оставаться при выходе из цепочки. */
+  /** При досрочном скрытии сворачиваем реплику вместе со стрелкой. */
   endSequence() {
-    if (this.say.until === Infinity) this.say.until = 0;
+    this.say.until = 0;
   }
 
   /** В паузах стенда оставляем последний кадр без непрерывного пересчёта физики. */
@@ -157,11 +169,14 @@ export class CursorView {
     this.sim.go(goal);
     if (!this.label) this.plan = this.sim.path();
     if (target.say) {
-      if (this.label) this.label.setText(target.say, this.say.scale < 0.05);
+      const opening = this.say.scale < 0.05;
+      if (this.label) this.label.setText(target.say, opening);
       else if (this.words) this.words.textContent = target.say;
-      this.say.width = this.pill.offsetWidth / rem();
       // ещё не показана — появляется у хвоста, а не прилетает из прошлого места
-      if (this.say.scale < 0.05) Object.assign(this.say, this.pillSpot(), { vx: 0, vy: 0 });
+      if (opening) {
+        this.say.width = parseFloat(getComputedStyle(this.pill).width) / rem();
+        Object.assign(this.say, this.pillSpot(), { vx: 0, vy: 0, vs: 0, started: this.time });
+      }
       this.say.until = Infinity;
     } else this.say.until = 0;
   }
@@ -199,31 +214,29 @@ export class CursorView {
     // вкладка спала — не догоняем пропущенное
     const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) * this.timeScale : 0;
     this.last = now;
-    this.time += dt;
     this.beforeFrame?.(now);
-    this.sim.advance(dt);
-    // Плавно отдаляем камеру во время замаха, возвращаем при отпускании.
-    const { phase } = this.sim;
-    const pressing = phase === "windup" || phase === "dip" || phase === "hold";
-    this.pressMix = clamp(this.pressMix + (pressing ? 1 : -1) * dt / 0.06, 0, 1);
-    if (this.say.until > this.time || this.say.scale > 0.001 || Math.abs(this.say.vs) > 0.001) {
-      if (this.label) {
-        this.label.tick(now);
-        this.say.width = this.pill.offsetWidth / rem();
-      }
-      this.movePill(dt);
-    } else {
-      this.say.scale = this.say.vs = 0;
+    const speaking = this.say.until > this.time || this.say.scale > 0.001 || Math.abs(this.say.vs) > 0.001;
+    const bounds = speaking ? this.size() : null;
+    // В длинном кадре плашка проходит поворот вместе с хвостом, а не срезает его по прямой.
+    for (let left = dt; left > 0; left -= 1 / 240) {
+      const step = Math.min(left, 1 / 240);
+      this.time += step;
+      this.sim.advance(step);
+      const { phase } = this.sim;
+      const pressing = phase === "windup" || phase === "dip" || phase === "hold";
+      this.pressMix = clamp(this.pressMix + (pressing ? 1 : -1) * step / 0.06, 0, 1);
+      if (bounds) this.movePill(step, bounds);
     }
+    if (speaking) this.label?.tick((this.time - this.say.started) * 1000);
+    else this.say.scale = this.say.vs = 0;
     this.draw();
     const idle = this.sim.phase === "rest" && !this.waves.length && !this.say.scale && this.time >= this.animateUntil;
     this.raf = this.label && idle ? 0 : requestAnimationFrame(this.frame);
   };
 
   /** Центр плашки: позади хвоста, по ту сторону, откуда курсор летит; не вылезает за сцену */
-  private pillSpot() {
+  private pillSpot({ w, h } = this.size()) {
     const { sim, say } = this;
-    const { w, h } = this.size();
     const cos = Math.cos(sim.heading);
     const sin = Math.sin(sim.heading);
     const back = NOSE * sim.tuning.size * 0.5;
@@ -233,38 +246,35 @@ export class CursorView {
     const sx = -Math.tanh(cos * 2.4);
     let sy = -Math.tanh(sin * 2.4);
     const x = sim.pos.x - cos * back + sx * (hx + PILL_GAP);
-    const inside = clamp(x, hx + 12, w - hx - 12);
+    const inside = clamp(x, hx + PILL_GAP, w - hx - PILL_GAP);
     // у края места сбоку нет — уходит выше или ниже стрелки, чтобы не накрыть её
     const squeezed = clamp(Math.abs(inside - x) / 40, 0, 1);
-    const sign = sim.pos.y < h / 2 ? 1 : -1;
-    sy += ((sy === 0 || Math.abs(sy) < 0.5 ? sign : Math.sign(sy)) - sy) * squeezed;
-    const y = sim.pos.y - sin * back + sy * (hy + PILL_GAP);
-    const top = hy + 12;
-    const bottom = h - hy - 12;
-    const fit = y < top ? sim.pos.y + hy + PILL_GAP * 2.4 : y > bottom ? sim.pos.y - hy - PILL_GAP * 2.4 : y;
-    return { x: inside - sim.pos.x, y: fit - sim.pos.y };
+    const edge = 2 * (hy + PILL_GAP) + back;
+    const inward = sim.pos.y < h / 2 ? 1 : -1;
+    const vertical = Math.min(sim.pos.y, h - sim.pos.y) < edge || Math.abs(sy) < 0.5 ? inward : Math.sign(sy);
+    sy += (vertical - sy) * squeezed;
+    // Сохраняем сторону хвоста при повороте вдоль верхнего или нижнего края.
+    // Ограничиваем уже видимую плашку в draw, не разворачивая пружину через стрелку.
+    return { x: inside - sim.pos.x, y: -sin * back + sy * (hy + PILL_GAP) };
   }
 
-  private movePill(dt: number) {
+  private movePill(dt: number, bounds: { w: number; h: number }) {
     const { say } = this;
     const open = say.until > this.time;
-    const to = this.pillSpot();
+    const to = this.pillSpot(bounds);
     const { vel } = this.sim;
-    const drag = Math.tanh(this.sim.speed / 1400) * 16;
-    const fast = this.sim.speed || 1;
-    to.x -= (vel.x / fast) * drag;
-    to.y -= (vel.y / fast) * drag;
-    for (let left = dt; left > 0; left -= 1 / 240) {
-      const step = Math.min(left, 1 / 240);
-      const w = 19;
-      say.vx += (w * w * (to.x - say.x) - 2 * 0.78 * w * say.vx) * step;
-      say.vy += (w * w * (to.y - say.y) - 2 * 0.78 * w * say.vy) * step;
-      say.x += say.vx * step;
-      say.y += say.vy * step;
-      const ws = open ? 20 : 24;
-      say.vs += (ws * ws * ((open ? 1 : 0) - say.scale) - 2 * (open ? 0.62 : 1) * ws * say.vs) * step;
-      say.scale += say.vs * step;
-    }
+    const speed = this.sim.speed;
+    const drag = Math.tanh(speed / 1400) * 16 / (speed || 1);
+    to.x -= vel.x * drag;
+    to.y -= vel.y * drag;
+    const w = 19;
+    say.vx += (w * w * (to.x - say.x) - 2 * 0.78 * w * say.vx) * dt;
+    say.vy += (w * w * (to.y - say.y) - 2 * 0.78 * w * say.vy) * dt;
+    say.x += say.vx * dt;
+    say.y += say.vy * dt;
+    const ws = open ? 20 : 24;
+    say.vs += (ws * ws * ((open ? 1 : 0) - say.scale) - 2 * (open ? 0.62 : 1) * ws * say.vs) * dt;
+    say.scale += say.vs * dt;
   }
 
   /** При разворотах у края дуга может выходить за экран. Оставляем стрелку в поле зрения. */
@@ -293,8 +303,11 @@ export class CursorView {
     const reachY = z * Math.sin(sim.roll) * projection;
     const k = size / RASTER;
     const local = `scale(${k}) translate(${-TIP.x * RASTER}rem, ${-TIP.y * RASTER}rem)`;
+    // В WebKit дальний перенос и перспектива в одной матрице растягивают стрелку.
+    // Внешний слой ведёт остриё по экрану, внутренний наклоняется вокруг него.
+    this.arrowAnchor.style.transform = `translate(${tip.x}rem, ${tip.y}rem) rotate(${sim.heading}rad)`;
     this.arrow.style.transform =
-      `translate(${tip.x}rem, ${tip.y}rem) rotate(${sim.heading}rad) translate(${-reachX}rem, ${-reachY}rem) perspective(${camera}rem) ` +
+      `translate(${-reachX}rem, ${-reachY}rem) perspective(${camera}rem) ` +
       `translateZ(${sim.lift}rem) rotateX(${sim.roll}rad) rotateY(${sim.pitch}rad) translateX(${nose}rem) ${local}`;
 
     // тень: чем выше курсор, тем дальше и бледнее; при нажатии сходится под остриём
@@ -310,7 +323,28 @@ export class CursorView {
     const hy = (this.label?.height ?? PILL_H) / 2;
     const oy = clamp(-say.y, -hy, hy) * (1 - s);
     const tilt = clamp(sim.vel.x * 0.0018, -4, 4);
-    this.pill.style.transform = `translate(${sim.pos.x + say.x + ox}rem, ${sim.pos.y + say.y + oy}rem) translate(-50%, -50%) rotate(${tilt}deg) scale(${s})`;
+    let x = sim.pos.x + say.x + ox;
+    let y = sim.pos.y + say.y + oy;
+    if (s > 0) {
+      // На резком развороте пружина срезает угол. Ведём плашку вокруг стрелки по её
+      // скруглённому краю: ближайшая точка на оси капсулы + радиус её торца.
+      const axis = Math.max(0, say.width / 2 - hy) * s;
+      const dx = x - sim.pos.x - clamp(x - sim.pos.x, -axis, axis);
+      const dy = y - sim.pos.y;
+      const distance = Math.hypot(dx, dy);
+      const clearance = hy * s + nose * 0.5 + PILL_GAP;
+      if (distance > 0 && distance < clearance) {
+        const push = clearance / distance - 1;
+        x += dx * push;
+        y += dy * push;
+      }
+      const { w, h } = this.size();
+      const mx = say.width / 2 * s + PILL_GAP;
+      const my = hy * s + PILL_GAP;
+      x = clamp(x, mx, w - mx);
+      y = clamp(y, my, h - my);
+    }
+    this.pill.style.transform = `translate(${x}rem, ${y}rem) translate(-50%, -50%) rotate(${tilt}deg) scale(${s})`;
     this.pill.style.opacity = `${clamp(s * 1.6, 0, 1)}`;
 
     this.drawOverlay();
@@ -332,7 +366,7 @@ export class CursorView {
     ctx.lineCap = "round";
     // Один штрих нулевой длины с круглыми концами — одна точка.
     // Число точек в ряду постоянно, поэтому они не перескакивают между кадрами.
-    const step = Math.min(4, wave.radius / 6);
+    const step = Math.min(4 * this.waveDotScale, wave.radius / 6);
     for (let row = 1; row * step < wave.radius; row++) {
       const radius = row * step * drift;
       const distance = (radius - crest) / spread;
@@ -345,7 +379,7 @@ export class CursorView {
       const gap = 2 * Math.PI * radius / count;
       ctx.setLineDash([0, gap]);
       ctx.lineDashOffset = gap * ((row * 0.618) % 1);
-      ctx.lineWidth = Math.min(1.15 + 0.85 * profile, step * 0.55) * (1 - 0.22 * t);
+      ctx.lineWidth = Math.min((1.15 + 0.85 * profile) * this.waveDotScale, step * 0.55) * (1 - 0.22 * t);
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);

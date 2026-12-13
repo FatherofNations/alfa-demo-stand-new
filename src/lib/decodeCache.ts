@@ -2,7 +2,8 @@ import { assetUrl, currentAssetFormat, getAssetFormat, type AssetFormat, type As
 import { slideAssets, type Slide } from "@/scenarios";
 
 const PLAYER_ASSETS: AssetName[] = ["player/background", "player/laptop"];
-const FINAL_ASSETS: AssetName[] = ["final/background", "final/planet"];
+const FINAL_TABLET: AssetName[] = ["final/background", "final/planet"];
+const FINAL_DESKTOP: AssetName[] = ["final/background-desktop", "final/planet-desktop"];
 
 type DecodedImage = {
   image: HTMLImageElement;
@@ -54,7 +55,9 @@ function setWindow(names: AssetName[]) {
 
 export function warmSlides(slides: Slide[], index: number) {
   const nearby = [index, index + 1, index + 2, index - 1].flatMap((i) => slides[i] ? slideAssets(slides[i]) : []);
-  setWindow([...nearby, ...PLAYER_ASSETS, ...FINAL_ASSETS]);
+  // Тот же брейкпоинт, что у Baked: к финалу декодирован видимый вариант планеты.
+  const finalAssets = window.matchMedia("(min-aspect-ratio: 155/100)").matches ? FINAL_DESKTOP : FINAL_TABLET;
+  setWindow([...nearby, ...PLAYER_ASSETS, ...finalAssets]);
 }
 
 export function warmWelcome(firstSlides: Slide[]) {

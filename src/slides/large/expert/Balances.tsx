@@ -6,7 +6,7 @@ import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
-import { ChatWizard, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
+import { ChatWizard, useWizardPlayback, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
 import { LiveAssistant } from "@/components/AssistantCharacter/LiveAssistant";
 import { useLater } from "@/components/motion/Camera";
 import { Picture } from "@/components/Picture/Picture";
@@ -35,12 +35,13 @@ const EXPERT_ACCOUNT = {
 
 const THREADS = [{ title: "Остатки на счетах", active: true }];
 
-const shellProps = {
-  threads: THREADS,
+const expertHeader = {
   account: EXPERT_ACCOUNT,
-  companyLogo: "ksb-expert/company-marks",
+  companyLogo: "branches",
   roleAvatar: "ksb-expert/expert-avatar",
 } as const;
+
+const shellProps = { ...expertHeader, threads: THREADS, scrollMessages: true };
 
 const BALANCES: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
@@ -89,7 +90,7 @@ export function BalancesPrompt({ active }: SlideProps) {
 
   return (
     <>
-      <ExpertDashboard view="banks" question={question.slice(0, length)} />
+      <ExpertDashboard view="banks" bankFocus="settled" question={question.slice(0, length)} />
       {length < question.length && <span data-cue-busy="" hidden />}
     </>
   );
@@ -98,8 +99,8 @@ export function BalancesPrompt({ active }: SlideProps) {
 export function BalancesChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
-    <AssistantRise active={active} from={<ExpertDashboard view="banks" question={KSB_BALANCES_QUESTION} />} onOpened={() => setOpened(true)}>
-      <AssistantShell {...shellProps} className={s.chat} footer={<FormatForm state="closed" />}>
+    <AssistantRise active={active} from={<ExpertDashboard view="banks" bankFocus="settled" question={KSB_BALANCES_QUESTION} />} onOpened={() => setOpened(true)}>
+      <AssistantShell {...shellProps} className={s.balances} footer={<FormatForm state="closed" />}>
         <AssistantChat steps={BALANCES} active={opened} startDelay={150} />
       </AssistantShell>
     </AssistantRise>
@@ -110,8 +111,9 @@ export function BalancesChat({ active }: SlideProps) {
 export function StatementAsk({ active }: SlideProps) {
   const [asked, setAsked] = useState(false);
   return (
-    <AssistantShell {...shellProps} className={asked ? `${s.chat} ${s.formOpen}` : s.chat} footer={<FormatForm state={asked ? "open" : "closed"} />}>
+    <AssistantShell {...shellProps} className={asked ? `${s.balances} ${s.formOpen}` : s.balances} footer={<FormatForm state={asked ? "open" : "closed"} />}>
       <AssistantChat history={BALANCES} steps={ASK} active={active} onDone={() => setAsked(true)} />
+      {!asked && <span data-cue-busy="" hidden />}
     </AssistantShell>
   );
 }
@@ -120,7 +122,7 @@ export function StatementAsk({ active }: SlideProps) {
 export function StatementFormat({ active }: SlideProps) {
   const picked = useLater(active, 40);
   return (
-    <AssistantShell {...shellProps} className={`${s.chat} ${s.formOpen}`} footer={<FormatForm state="open" picked={picked} />}>
+    <AssistantShell {...shellProps} className={`${s.balances} ${s.formOpen}`} footer={<FormatForm state="open" picked={picked} />}>
       <AssistantChat history={AFTER_ASK} steps={[]} active={false} />
     </AssistantShell>
   );
@@ -132,7 +134,7 @@ export function StatementReady({ active }: SlideProps) {
   return (
     <AssistantShell
       {...shellProps}
-      className={closing ? s.chat : `${s.chat} ${s.formOpen}`}
+      className={closing ? s.balances : `${s.balances} ${s.formOpen}`}
       footer={<FormatForm state={closing ? "closing" : "open"} picked />}
     >
       <AssistantChat history={AFTER_ASK} steps={READY} active={active} startDelay={520} />
@@ -185,7 +187,7 @@ function FormatForm({ state, picked = false }: { state: "closed" | "open" | "clo
  */
 
 const DEPOSIT_THREADS = [{ title: "Выписка по депозиту", active: true }, { title: "Остатки на счетах" }];
-const depositShell = { ...shellProps, threads: DEPOSIT_THREADS };
+const depositShell = { ...expertHeader, threads: DEPOSIT_THREADS };
 
 const DEPOSIT_ASK: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
@@ -294,37 +296,12 @@ export function DepositChat({ active }: SlideProps) {
 
 /** Форма заполняется сама, без курсора: счёт → «Далее» → период → «Далее» → формат → «Сформировать» */
 export function DepositSteps({ active, onDone }: SlideProps) {
-  const [step, setStep] = useState(0);
-  const [picked, setPicked] = useState(false);
-  const [busy, setBusy] = useState(true);
+  const { step, picked, ready } = useWizardPlayback(active, WIZARD);
   useEffect(() => {
-    if (!active) return;
-    if (reducedMotion()) {
-      const id = setTimeout(() => {
-        setStep(2);
-        setPicked(true);
-        onDone();
-      }, 600);
-      return () => clearTimeout(id);
-    }
-    const turn = (to: number) => () => {
-      setStep(to);
-      setPicked(false);
-    };
-    const pick = () => setPicked(true);
-    // выбор — время его увидеть; новый шаг — время прочитать вопрос
-    const plan: [number, () => void][] = [
-      [600, pick],
-      [1600, turn(1)],
-      [2700, pick],
-      [3700, turn(2)],
-      [4800, pick],
-      [5800, () => setBusy(false)],
-      [5900, onDone],
-    ];
-    const ids = plan.map(([t, fn]) => setTimeout(fn, t));
-    return () => ids.forEach(clearTimeout);
-  }, [active, onDone]);
+    if (!active || !ready) return;
+    const id = window.setTimeout(onDone, reducedMotion() ? 0 : 1100);
+    return () => window.clearTimeout(id);
+  }, [active, ready, onDone]);
   return (
     <AssistantShell
       {...depositShell}
@@ -332,8 +309,8 @@ export function DepositSteps({ active, onDone }: SlideProps) {
       footer={
         <>
           {/* пока форма заполняется, слайд занят — «Далее» ждёт */}
-          {active && busy && <span data-cue-busy="" hidden />}
-          <ChatWizard steps={WIZARD} state="open" step={step} picked={picked} />
+          {active && <span data-cue-busy="" hidden />}
+          <ChatWizard steps={WIZARD} state="open" step={step} picked={picked} continued={step === 0 ? "question" : undefined} />
         </>
       }
     >
@@ -349,7 +326,7 @@ export function DepositReady({ active }: SlideProps) {
     <AssistantShell
       {...depositShell}
       className={closing ? s.chat : `${s.chat} ${wizardShell(WIZARD[2])}`}
-      footer={<ChatWizard steps={WIZARD} state={closing ? "closing" : "open"} step={2} picked />}
+      footer={<ChatWizard steps={WIZARD} state={closing ? "closing" : "open"} step={2} picked continued="selection" />}
     >
       <AssistantChat history={DEPOSIT_ASK} steps={DEPOSIT_READY} active={active} startDelay={520} />
     </AssistantShell>
@@ -372,7 +349,7 @@ export function BalancesFeedback({ active }: SlideProps) {
   return (
     <div className={s.page}>
       <AssistantRise reverse active={active} from={<Dashboard />}>
-        <AssistantShell {...shellProps} className={s.chat}>
+        <AssistantShell {...shellProps} className={s.balances}>
           <AssistantChat history={ALL} steps={[]} active={false} />
         </AssistantShell>
       </AssistantRise>

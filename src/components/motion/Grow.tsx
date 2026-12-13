@@ -63,8 +63,10 @@ export function Grow({
 
   useLayoutEffect(() => {
     collapsedRef.current = collapsed;
+    // При замене «печатает» на ответ сохраняем старую высоту до первого кадра.
+    // ResizeObserver остаётся для изменений размеров вне React.
     sync.current();
-  }, [collapsed]);
+  }, [children, collapsed]);
 
   return (
     <div

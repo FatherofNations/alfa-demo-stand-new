@@ -1,0 +1,105 @@
+.game {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  text-align: center;
+  --control: max(44PX, 6.5dvh);
+}
+
+.back, .reset, .continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  height: var(--control);
+  background: rgb(255 255 255 / 14%);
+}
+
+.back, .reset {
+  position: absolute;
+  top: var(--game-top, max(4dvh, var(--safe-top)));
+  width: var(--control);
+  z-index: 1;
+}
+
+.back { left: max(3vw, var(--safe-left)); }
+.reset { right: max(3vw, var(--safe-right)); }
+.back svg { transform: rotate(180deg); }
+
+.game button svg, .reset img {
+  width: calc(var(--control) * .46) !important;
+  height: calc(var(--control) * .46) !important;
+}
+
+.title, .footer {
+  position: absolute;
+  width: 100%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.title {
+  top: 9%;
+  font: 500 5.2dvh/1.1 var(--font-heading);
+}
+
+.footer {
+  top: 90%;
+  font-size: max(15PX, 2.45dvh);
+  color: #eeeff1;
+}
+
+.progress {
+  display: flex;
+  justify-content: center;
+  gap: 1dvh;
+  margin-top: 1.8dvh;
+}
+
+.progress span {
+  width: 3.8dvh;
+  height: max(3PX, .43dvh);
+  background: #4b4c50;
+  border-radius: 4px;
+}
+
+.progress span[data-active="true"] { background: #ff453a; }
+
+.continue {
+  pointer-events: auto;
+  background: white;
+  color: black;
+  font-weight: 500;
+  margin: auto;
+  padding-inline: 3.4dvh 2.6dvh;
+  gap: 1.2dvh;
+}
+
+@media (hover: hover) {
+  .back:hover, .reset:hover { background: #383838; }
+  .continue:hover { background: #e6e6e6; }
+}
+
+.game[data-breaking="true"] :is(.title, .footer) {
+  visibility: hidden;
+}
+
+@media (orientation: portrait) {
+  .game {
+    --control: clamp(44PX, 8.6vw, 56PX);
+  }
+
+  .title {
+    top: 15.5%;
+    font-size: min(6.7vw, 4.4dvh);
+  }
+
+  .footer {
+    top: 87%;
+    padding-inline: 8vw;
+    font-size: clamp(16PX, 3.6vw, 22PX);
+    text-wrap: balance;
+  }
+}

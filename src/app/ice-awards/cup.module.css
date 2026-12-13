@@ -1,0 +1,19 @@
+.overlay, .surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay { pointer-events: none; }
+
+.surface {
+  touch-action: none;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.surface:focus { outline: none; }
+.surface[data-hover="turn"] { cursor: grab; }
+.surface[data-hover="turn"]:active { cursor: grabbing; }
+.surface[data-hover="press"] { cursor: pointer; }

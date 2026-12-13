@@ -1,7 +1,8 @@
 "use client";
 
 import { AssistantBar } from "@/components/assistant/AssistantBar";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { BranchMarks } from "@/components/BranchMarks/BranchMarks";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import { bankGroups, companies } from "./expertAccounts";
@@ -57,6 +58,9 @@ const groupLabels = { companies: "По компаниям", banks: "По бан�
 export type AccountView = "preview" | "connected" | "banks" | "salary";
 type Summary = "healthy" | "deposit" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
+const bankTableStyle = {
+  "--bank-rows": 1 + bankGroups.reduce((rows, bank) => rows + 1 + bank.accounts.length, 0),
+} as CSSProperties;
 
 function Icon({
   name,
@@ -86,7 +90,7 @@ function Topbar() {
         </div>
         <span className={styles.headerDivider} data-flip="divider-company" />
         <div className={styles.company} data-flip="company">
-          <div className={styles.companyMarks}><Picture name="ksb-expert/company-marks" className={styles.marksImage} /></div>
+          <div className={styles.companyMarks}><BranchMarks /></div>
           <div>
             Филиалы северо-запад
             <div className={styles.companyPerson}>Высоцкий В.В.</div>
@@ -281,7 +285,7 @@ function Accounts({ view }: { view: AccountView }) {
       <section className={styles.accounts} aria-label="Счета">
         <div className={styles.tableTools}>
           <GroupTabs active={active} preview={view === "preview"} />
-        <div className={styles.displayMode}><span>Данные</span><span>Анализ</span></div>
+          <div className={styles.displayMode}><span>Данные</span><span>Анализ</span></div>
           <div className={styles.tableActions}>
             <Icon name="eye" size={28} className={styles.eyeIcon} />
             <Icon name="expand" size={16} className={styles.darkIcon} />
@@ -292,7 +296,7 @@ function Accounts({ view }: { view: AccountView }) {
             </div>
           </div>
         </div>
-        <table className={styles.table}>
+        <table className={styles.table} style={active === "banks" ? bankTableStyle : undefined}>
           <thead>
             <tr>
               <th aria-label="Номер" />
@@ -335,12 +339,14 @@ export function ExpertDashboard({
   className,
   summary = "healthy",
   view = "preview",
+  bankFocus,
   question,
   children,
 }: {
   className?: string;
   summary?: Summary;
   view?: AccountView;
+  bankFocus?: "scroll" | "settled";
   question?: string;
   children?: ReactNode;
 }) {
@@ -349,13 +355,15 @@ export function ExpertDashboard({
       <div className={styles.frame} inert={!!children}>
         <Topbar />
         <Sidebar settings={view === "banks" || view === "salary"} />
-        <main className={styles.content} data-part="content">
-          <div className={styles.actions}>
-            {actions.map(([label, icon]) => <span key={label}><Icon name={icon} size={18} />{label}</span>)}
-            <span className={styles.more}>Ещё</span>
+        <main className={styles.content} data-part="content" data-bank-focus={bankFocus}>
+          <div className={styles.contentBody}>
+            <div className={styles.actions}>
+              {actions.map(([label, icon]) => <span key={label}><Icon name={icon} size={18} />{label}</span>)}
+              <span className={styles.more}>Ещё</span>
+            </div>
+            <Widgets summary={summary} />
+            <Accounts view={view} />
           </div>
-          <Widgets summary={summary} />
-          <Accounts view={view} />
         </main>
       </div>
       <AssistantBar value={question} />

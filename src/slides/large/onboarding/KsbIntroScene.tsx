@@ -190,9 +190,6 @@ export function KsbIntroScene({ active, onDone }: SlideProps) {
     <IntroPlayback className={styles.stage} onDone={onDone} timeline={createKsbIntroTimeline} scene="ksb">
       <Backdrop name="onboarding-ksb/bg-orb-appear" track="opening-backdrop" />
       <div className={styles.welcomeBackdrop} data-track="welcome-backdrop" aria-hidden="true" />
-      <div className={styles.planet} data-track="planet" aria-hidden="true">
-        <Picture name="onboarding-ksb/planet" className={styles.background} />
-      </div>
       <Backdrop name="onboarding-ksb/bg-form" track="dialogue-backdrop" />
       <Backdrop name="onboarding-ksb/bg-benefits" track="benefits-backdrop" />
       <div className={styles.benefitsOrb} data-track="benefits-orb" aria-hidden="true">
@@ -201,10 +198,9 @@ export function KsbIntroScene({ active, onDone }: SlideProps) {
       <Backdrop name="onboarding-ksb/bg-setup" track="setup-backdrop" />
 
       <div className={styles.orb} data-track="orb" aria-hidden="true">
-        <Picture name="onboarding-ksb/assistant-glass" className={styles.background} priority />
-        <div className={styles.orbLogo} data-track="orb-logo">
-          <Picture name="onboarding-ksb/glass-orb" className={styles.background} priority />
-        </div>
+        <div className={styles.orbLight} data-track="orb-light" />
+        <div className={styles.orbReflection} data-track="orb-reflection" />
+        <IntroIcon path={LOGO} className={styles.orbLogo} track="orb-logo" />
         <AssistantFace />
       </div>
 

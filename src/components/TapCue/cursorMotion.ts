@@ -26,7 +26,6 @@ class CursorController {
   private unit = 1;
   private follow?: () => void;
   private cancel?: () => void;
-  private shift?: (now: number) => void;
   private lastPress = -Infinity;
   private hideTimer?: number;
   private carry = false;
@@ -36,10 +35,7 @@ class CursorController {
     this.stage = stage;
     this.view = new CursorView(stage, PROTOTYPE_TUNING, createCursorLabel());
     this.hide(0);
-    this.view.beforeFrame = (now) => {
-      this.follow?.();
-      this.shift?.(now);
-    };
+    this.view.beforeFrame = () => this.follow?.();
   }
 
   show(duration = 80) {
@@ -48,6 +44,7 @@ class CursorController {
   }
 
   hide(duration = 150) {
+    this.view.endSequence();
     this.view.body.style.transition = `opacity ${duration}ms ease-in`;
     this.view.body.style.opacity = "0";
   }
@@ -67,7 +64,7 @@ class CursorController {
     const sim = this.view.sim;
     const bounds = this.view.bounds;
     const width = w / unit, height = h / unit;
-    if (!this.follow && !this.shift) {
+    if (!this.follow && !sim.gliding) {
       const x = bounds ? sim.pos.x / bounds.w : 0.84;
       const y = bounds ? sim.pos.y / bounds.h : 0.72;
       sim.translate(width * x - sim.pos.x, height * y - sim.pos.y);
@@ -86,8 +83,7 @@ class CursorController {
     };
   }
 
-  private goal(cue: Cue): Goal {
-    const r = this.rect(cue.box());
+  private goal(cue: Cue, r = this.rect(cue.box())): Goal {
     const path = recordedPath(cue.key);
     const replay = path && recordedRoute(path, this.view.sim.pos, r);
     return {
@@ -95,6 +91,7 @@ class CursorController {
       y: replay?.end.y ?? r.top + r.height / 2,
       reach: Math.min(r.width, r.height),
       route: replay?.route,
+      bounds: this.view.bounds,
       hold: cue.hold,
     };
   }
@@ -110,17 +107,16 @@ class CursorController {
     if (waitBetween && delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     if (cue.signal?.aborted || !slide?.hasAttribute("data-active") || !slide.isConnected || !this.stage.isConnected) return false;
     this.cancel?.();
-    this.shift = undefined;
     clearTimeout(this.hideTimer);
     this.waiting = this.carry = false;
     this.show();
     const view = this.view;
     const sim = view.sim;
-    const goal = this.goal(cue);
     const anchor = this.rect(cue.box());
+    const goal = this.goal(cue, anchor);
     const words = cue.words?.trim();
     const say = words === "Альфа-Интеллект" ? undefined : words;
-    const linger = say ? CURSOR.say.tail + CURSOR.say.morph - CURSOR.press : CURSOR.hold + CURSOR.release + CURSOR.linger;
+    const linger = say ? CURSOR.say.tail + CURSOR.say.morph : CURSOR.release + CURSOR.linger;
     return new Promise<boolean>((resolve) => {
       const clear = () => {
         cue.signal?.removeEventListener("abort", cancel);
@@ -133,7 +129,6 @@ class CursorController {
       const cancel = () => {
         clear();
         sim.place(sim.pos, sim.heading);
-        view.endSequence();
         this.hide();
         resolve(false);
       };
@@ -145,7 +140,7 @@ class CursorController {
         const dx = r.left + r.width / 2 - (anchor.left + anchor.width / 2);
         const dy = r.top + r.height / 2 - (anchor.top + anchor.height / 2);
         if (dx || dy) {
-          sim.translate(dx, dy);
+          sim.followTarget(dx, dy);
           Object.assign(anchor, r);
         }
       };
@@ -162,7 +157,7 @@ class CursorController {
         view.onRest = () => {
           clear();
           // После отпускания отступаем вдоль оси стрелки. Ползунок сначала доезжает до конца.
-          if (!this.shift) {
+          if (!sim.gliding) {
             const distance = 34 * sim.tuning.size;
             this.moveBy(-Math.cos(sim.heading) * distance, -Math.sin(sim.heading) * distance, 300);
           }
@@ -171,28 +166,26 @@ class CursorController {
               this.carry = false;
               this.waiting = false;
               this.hide();
-            }, cue.keep ? 12000 : linger - CURSOR.hold);
+            }, cue.keep ? 12000 : linger);
           }
         };
         resolve(true);
       };
-      view.go({ goal, say, linger: cue.keepLabel ? Infinity : (linger / 1000) + (cue.hold ?? 0) });
+      view.go({ goal, say, linger: cue.keepLabel ? Infinity : CURSOR.say.tail / 1000 + (cue.hold ?? 0) });
     });
   }
 
   /** Отъезд от окна и сопровождение карточки без дополнительного клика. */
   moveBy(dx: number, dy: number, duration: number) {
     if (this.cancel || this.view.body.style.opacity === "0") return;
-    const start = performance.now();
-    this.view.wake(duration / 1000 + 0.1);
-    let previous = 0;
-    this.shift = (now) => {
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
-      const progress = t * t * (3 - 2 * t);
-      this.view.sim.translate(dx * (progress - previous), dy * (progress - previous));
-      previous = progress;
-      if (t >= 1) this.shift = undefined;
-    };
+    const { bounds, sim } = this.view;
+    if (bounds) {
+      const pad = sim.nose;
+      dx = Math.max(pad - sim.pos.x, Math.min(dx, bounds.w - pad - sim.pos.x));
+      dy = Math.max(pad - sim.pos.y, Math.min(dy, bounds.h - pad - sim.pos.y));
+    }
+    this.view.wake(duration / 1000 + 0.4);
+    sim.glideBy(dx, dy, duration / 1000);
   }
 
   park(avoid: HTMLElement, gap: number) {
@@ -215,10 +208,8 @@ class CursorController {
     }
     clearTimeout(this.hideTimer);
     this.waiting = false;
-    this.shift = undefined;
     this.view.onRest = () => {};
     this.hide();
-    this.view.endSequence();
   }
 
   destroy() {

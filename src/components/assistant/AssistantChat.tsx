@@ -35,7 +35,16 @@ import s from "./AssistantChat.module.css";
 type Id = { id?: string };
 export type ChatStep =
   | (Id & { kind: "tag"; text: string })
-  | (Id & { kind: "user"; text: ReactNode; time: string; width?: number })
+  | (Id & {
+      kind: "user";
+      text: ReactNode;
+      time: string;
+      width?: number;
+      /** Продолжение предыдущей реплики, растёт вслед за уходящей формой. */
+      grouped?: boolean;
+      /** Сразу отвести место под ответ, пока складывается форма. */
+      withNext?: boolean;
+    })
   | (Id & {
       kind: "assistant";
       content: ReactNode;
@@ -59,7 +68,8 @@ export type ChatStep =
       withAnswer?: boolean;
     })
   | (Id & { kind: "spacer"; height: number })
-  | { kind: "remove"; id: string };
+  /** withNext освобождает место одновременно с появлением следующей реплики. */
+  | { kind: "remove"; id: string; withNext?: boolean };
 
 type Shown = Exclude<ChatStep, { kind: "remove" }>;
 
@@ -87,7 +97,7 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
   steps.forEach((step) => {
     if (step.kind === "remove") {
       events.push({ at: t, remove: step.id });
-      t += GAP_AFTER_REMOVE;
+      if (!step.withNext) t += GAP_AFTER_REMOVE;
       return;
     }
     const n = i++;
@@ -98,7 +108,7 @@ function schedule(steps: ChatStep[], offset: number): Event[] {
         break;
       case "user":
         events.push({ at: t, step: n });
-        t += GAP_AFTER_USER;
+        if (!step.withNext) t += GAP_AFTER_USER;
         break;
       case "spacer":
         events.push({ at: t, step: n });
@@ -177,7 +187,12 @@ export function AssistantChat({
       });
       return () => clearTimeout(id);
     }
-    const timers = events.map((e, i) => setTimeout(() => setFired((f) => Math.max(f, i + 1)), startDelay + e.at));
+    // Удаление подсказок и вставка сообщения с одной отметкой времени — один рендер.
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    events.forEach((e, i) => {
+      if (e.at === events[i + 1]?.at) return;
+      timers.push(setTimeout(() => setFired((f) => Math.max(f, i + 1)), startDelay + e.at));
+    });
     const last = events.at(-1);
     if (last) timers.push(setTimeout(() => doneRef.current?.(), startDelay + last.at + TEXT_REVEAL_MS));
     return () => timers.forEach(clearTimeout);
@@ -201,7 +216,7 @@ export function AssistantChat({
         return (
           <Grow
             key={item.id ?? i}
-            className={s.row}
+            className={item.kind === "user" && item.grouped ? `${s.row} ${s.grouped}` : s.row}
             innerClassName={item.kind === "tag" ? s.center : undefined}
             appear={!isPast}
             collapsed={!!item.id && removed.has(item.id)}
@@ -255,7 +270,7 @@ function Item({ item, phase, animate }: { item: Shown; phase: Phase; animate: bo
 
 function Thinking({ label }: { label: string }) {
   return (
-    <div className={s.thinking} aria-label="Ассистент думает">
+    <div className={s.thinking} aria-label="Ассистент думает" data-cue-busy="">
       <AlfyThinking />
       <span className={s.thinkingLabel}>{label}</span>
     </div>
@@ -264,7 +279,7 @@ function Thinking({ label }: { label: string }) {
 
 function Typing() {
   return (
-    <div className={s.typing} aria-label="Ассистент печатает">
+    <div className={s.typing} aria-label="Ассистент печатает" data-cue-busy="">
       <AlfyThinking />
     </div>
   );

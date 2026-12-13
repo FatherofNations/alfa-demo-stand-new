@@ -1,5 +1,7 @@
 import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
+import { BranchMarks } from "@/components/BranchMarks/BranchMarks";
+import { CompanyLogo } from "@/components/CompanyLogo/CompanyLogo";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import s from "./BossDashboard.module.css";
@@ -7,8 +9,6 @@ import s from "./BossDashboard.module.css";
 // В кадрах 4 и 5 верх контента находится на y=71 и y=−368.
 export const BOSS_FEED_SCROLL = 439;
 
-const companyLogoMask = `url("${asset("/svg/ksb/boss-company-mask.svg")}")`;
-const companyLogosStyle = { maskImage: Array(4).fill(companyLogoMask).join(", ") };
 const operationLogoStyle = { maskImage: `url("${asset("/svg/ksb/boss-operation-mask.svg")}")` };
 
 function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
@@ -43,7 +43,7 @@ function Topbar() {
         ))}
         <span className={s.headerDivider} />
         <div className={s.companies}>
-          <Picture name="ksb-boss/companies" className={s.companyLogos} style={companyLogosStyle} />
+          <BranchMarks />
           <div>
             <p>Филиалы северо-запад</p>
             <p>Высоцкая А.И.</p>
@@ -224,7 +224,7 @@ const companyBalances = [
   { name: "ООО «АУДИТОРСКИЕ РЕШЕНИЯ»", icon: "ksb-boss/company-2", accounts: "5 счетов", rub: "9 315 760,25 RUB", fx: "128 950,00 EUR" },
   { name: "ООО «ПРАВОВАЯ ПОДДЕРЖКА»", icon: "ksb-boss/company-3", accounts: "4 счёта", rub: "7 842 130,00 RUB", fx: "1 240 000,00 CNY" },
   { name: "ООО «УЧЕТ И ОТЧЕТНОСТЬ»", icon: "ksb-boss/company-4", accounts: "6 счетов", rub: "6 205 480,75 RUB", fx: "86 300,00 USD" },
-  { name: "ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", icon: "ksb-boss/company-5", accounts: "3 счёта", rub: "5 118 904,30 RUB", fx: "54 720,00 EUR" },
+  { name: "ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", icon: "lime-fan", accounts: "3 счёта", rub: "5 118 904,30 RUB", fx: "54 720,00 EUR" },
   { name: "ООО «БИЗНЕС ПОДДЕРЖКА»", icon: "ksb-boss/company-6", accounts: "5 счетов", rub: "4 367 250,00 RUB", fx: "412 800,00 CNY" },
   { name: "ООО «ЭКСПЕРТНЫЙ ЦЕНТР»", icon: "ksb-boss/company-7", accounts: "2 счёта", rub: "2 954 318,60 RUB", fx: "21 650,00 USD" },
   { name: "ООО «КОРПОРАТИВНЫЕ КОНСУЛЬТАЦИИНТР»", icon: "ksb-boss/company-8", accounts: "3 счёта", rub: "1 586 262,20 RUB", fx: "9 480,00 EUR" },
@@ -237,7 +237,7 @@ function Companies() {
         <article className={s.companyCard} key={name}>
           <div className={s.companyCardHeading}>
             <div><h3 title={name}>{name}</h3><p>{accounts}</p></div>
-            <Picture name={icon} className={s.companyCardIcon} />
+            <CompanyLogo name={icon} className={s.companyCardIcon} />
           </div>
           <strong>{rub}</strong>
           <p>{fx}</p>

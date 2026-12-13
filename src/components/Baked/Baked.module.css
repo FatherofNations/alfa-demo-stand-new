@@ -7,21 +7,24 @@
   pointer-events: none;
 }
 
-.background,
-.player {
+.background {
   left: -400px;
-  top: -1100px;
+  top: -360px;
   width: 1994px;
-  height: 3200px;
+  height: 1600px;
 }
 
 .player {
+  left: -400px;
+  top: -1100px;
   width: 2720px;
+  height: 3200px;
 }
 
 .planet {
   left: -100px;
   width: 1394px;
+  height: auto;
 }
 
 .desktop {

@@ -1,0 +1,127 @@
+.lab {
+  --side: max(44PX, 6.5dvh);
+  --game-top: max(4dvh, var(--safe-top));
+  --text: clamp(14PX, 1.94dvh, 18PX);
+}
+
+.modes, .switch {
+  position: absolute;
+  top: var(--game-top);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: var(--side);
+  font: 500 var(--text)/1 var(--font-ui);
+  white-space: nowrap;
+  border-radius: 100PX;
+  background: rgb(255 255 255 / 14%);
+  backdrop-filter: blur(20PX);
+}
+
+.switch {
+  left: max(3vw, var(--safe-left));
+  padding-inline: 1.15em;
+  gap: .45em;
+}
+
+.switch svg {
+  width: 1.28em !important;
+  height: 1.28em !important;
+}
+
+.switch span, .switch svg { color: #bcbcc2; }
+
+.modes {
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4PX;
+  gap: 2PX;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 0 0 1PX rgb(255 255 255 / 7%);
+}
+
+.modes a {
+  display: block;
+  align-content: center;
+  padding-inline: clamp(13PX, 1.46vw, 25PX);
+  height: 100%;
+  color: #d3d3d8;
+  text-decoration: none;
+  border-radius: inherit;
+  transition: color .16s ease-out, background .16s ease-out;
+}
+
+.modes a .short, .modes select, .modes img { display: none; }
+.modes a[aria-current] { color: #131315; background: #fff; }
+
+@media (hover: hover) {
+  .modes a:not([aria-current]):hover, .switch:hover { background: #383838; color: white; }
+}
+
+@media (orientation: portrait) {
+  .lab { --side: clamp(44PX, 8.6vw, 56PX); }
+}
+
+@media (max-width: 990px) {
+  .lab { --text: 14PX; }
+  .modes a { padding-inline: 12PX; }
+  .modes a span { display: none; }
+  .modes a .short { display: inline; }
+}
+
+@media (min-width: 551px) and (max-width: 750px) {
+  .lab { --text: clamp(12PX, 2.06vw, 14PX); }
+  .modes a { padding-inline: 1.25vw; }
+  .switch { padding-inline: .8em; }
+}
+
+@media (max-width: 550px) {
+  .modes {
+    top: calc(var(--game-top) + var(--side) + 1.7dvh);
+    height: 46PX;
+    width: min(94vw, 430PX);
+  }
+  .modes a {
+    flex-grow: 1;
+    text-align: center;
+    font-size: clamp(12PX, 3.55vw, 15PX);
+    padding-inline: 1.3vw;
+  }
+}
+
+@media (max-height: 489px) {
+  .lab { --text: 12PX; --game-top: max(2dvh, var(--safe-top)); }
+  .modes a { padding-inline: 1.1vw; }
+  .switch { padding-inline: .86em; }
+}
+
+/* Only very short, narrow windows lack room for a second control row. */
+@media (max-width: 550px) and (min-aspect-ratio: 3/5), (max-width: 550px) and (max-height: 542px) {
+  .lab { --text: 12PX; }
+  .switch { padding-inline: .8em; }
+  .modes { top: var(--game-top); width: auto; height: var(--side); padding: 0; }
+  .modes a { display: none; }
+  .modes select {
+    display: block;
+    appearance: none;
+    color: #141414;
+    font: inherit;
+    border: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: white;
+    padding: 0 2.6em 0 1.1em;
+    cursor: pointer;
+  }
+  .modes img {
+    display: block;
+    position: absolute;
+    right: 1em;
+    width: 1em;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modes a { transition: none; }
+}

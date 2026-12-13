@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
+import { Confetti } from "../Confetti";
+import { EXCHANGE_AMOUNT } from "./exchange";
 import s from "./RublesModal.module.css";
 
 function Icon({ path, width, height = width }: { path: string; width: number; height?: number }) {
@@ -75,9 +77,9 @@ function RublesForm() {
         </div>
         <section className={s.amount} data-node-id="6848:511746">
           <h3 className={s.sectionTitle}>Сумма</h3>
-          <p className={s.limit}>В декабре можно получить ещё <strong>4000 ₽</strong></p>
+          <p className={s.limit}>В декабре можно получить ещё <strong>{EXCHANGE_AMOUNT} ₽</strong></p>
           <div className={s.field} data-node-id="6848:511751">
-            <span>4&#8239;000</span>
+            <span>{EXCHANGE_AMOUNT}</span>
             <span className={s.stepper} aria-hidden="true">
               <Icon path="benefits/rubles-minus" width={24} />
               <span className={s.stepperDivider} />
@@ -100,13 +102,42 @@ function RublesForm() {
   );
 }
 
+function SuccessConfetti() {
+  const burst = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!burst.current || reducedMotion()) return;
+    const animations = Array.from(burst.current.children, (piece, i) => {
+      // Два веера из-за галочки. В центре бумажки гаснут выше заголовка.
+      const side = i % 2 ? 1 : -1;
+      const reach = 20 + (i * 70) % 229;
+      const lift = 88 + (i * 67) % 157;
+      const drop = reach < 130 ? 34 : reach < 222 ? 94 : 200;
+      const frames = Array.from({ length: 21 }, (_, frame) => {
+        const t = frame / 20;
+        const x = side * reach * (1 - (1 - t) ** 3) + 16 * t * Math.sin(i + 10 * t);
+        const y = drop * t * t - 4 * lift * t * (1 - t);
+        const spin = side * (i * 37 + (240 + (i * 47) % 360) * t);
+        const flip = Math.cos(i + t * (7 + i % 6));
+        return {
+          transform: `translate(${x}rem, ${y}rem) rotate(${spin}deg) scaleX(${flip})`,
+          opacity: Math.min(1, t * 10, (1 - t) * 3),
+        };
+      });
+      return piece.animate(frames, { delay: 150 + (i * 17) % 110, duration: 1180 + (i * 71) % 400 });
+    });
+    return () => animations.forEach((animation) => animation.cancel());
+  }, []);
+  return <Confetti ref={burst} className={s.confetti} count={48} />;
+}
+
 function RublesDone() {
   return (
     <div className={s.done} data-modal-state="done" data-node-id="6848:513482">
       <span className={s.success}>
+        <SuccessConfetti />
         <Icon path="benefits/rubles-success" width={72} />
       </span>
-      <h2 className={s.sectionTitle}>Получено 3&#8201;000 ₽</h2>
+      <h2 className={s.sectionTitle}>Получено {EXCHANGE_AMOUNT} ₽</h2>
       <p className={s.doneNote}>Деньги поступят на счёт сразу, редко — в течение дня</p>
       <span className={s.allOffers} data-rubles="all" data-node-id="6848:512008">На Главную</span>
     </div>

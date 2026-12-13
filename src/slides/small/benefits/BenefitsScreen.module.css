@@ -13,6 +13,15 @@
   animation: panel 0.7s cubic-bezier(0.32, 0.72, 0, 1) 0.15s both;
 }
 
+/* После «На Главную» успеваем показать остаток баллов под панелью. */
+:global([data-exiting]) .page :global([data-modal-part="shade"]) {
+  animation: shade 0.34s ease-in reverse both;
+}
+
+:global([data-exiting]) .page :global([data-modal-part="panel"]) {
+  animation: panel 0.4s cubic-bezier(0.32, 0.72, 0, 1) reverse both;
+}
+
 @keyframes shade {
   from {
     opacity: 0;
@@ -21,12 +30,13 @@
 
 @keyframes panel {
   from {
-    transform: translateX(100%);
+    transform: translateX(calc(100% + 12px));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .enter :global([data-modal-part]) {
+  .enter :global([data-modal-part]),
+  :global([data-exiting]) .page :global([data-modal-part]) {
     animation: none;
   }
 }

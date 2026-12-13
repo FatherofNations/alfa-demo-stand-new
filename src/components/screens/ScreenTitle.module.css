@@ -1,0 +1,17 @@
+/* Figma 6853:227333. В кадре 1600×900 — 58⅓ / 70 с трекингом −2. */
+.title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  font: 500 50px / 1.2 var(--font-ui);
+  letter-spacing: -0.0342857em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (min-aspect-ratio: 155/100) {
+  .title {
+    font-size: 70px;
+  }
+}

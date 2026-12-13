@@ -64,15 +64,15 @@ function setLabel(
   }
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 1;
   parts.phrase.textContent = words;
-  const a = parts.name.offsetWidth / rem;
-  const b = parts.phrase.offsetWidth / rem;
+  const a = parseFloat(getComputedStyle(parts.name).width) / rem;
+  const b = parseFloat(getComputedStyle(parts.phrase).width) / rem;
   const opt: KeyframeAnimationOptions = { duration: CURSOR.say.morph, fill: "both" };
   const grow = parts.text.animate(
     [{ width: `${a}rem`, easing: "cubic-bezier(0.2, 0, 0, 1)" }, { width: `${b}rem` }],
     opt,
   );
-  parts.name.animate([{ opacity: 1 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], opt);
-  parts.phrase.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], opt);
+  parts.name.animate([{ opacity: 1 }, { opacity: 0, offset: 0.65 }, { opacity: 0 }], opt);
+  parts.phrase.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], opt);
   // доиграло — новая надпись становится основной, анимации больше не нужны
   void grow.finished.then(
     () => {

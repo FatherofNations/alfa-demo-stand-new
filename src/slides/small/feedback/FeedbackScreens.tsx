@@ -6,7 +6,9 @@ import type { SlideProps } from "@/scenarios";
 import { Picture } from "@/components/Picture/Picture";
 import { Entrance } from "@/components/motion/Entrance";
 import { reducedMotion } from "@/components/motion/reducedMotion";
+import { nudgeKeptCursor } from "@/components/TapCue/tapCue";
 import { HOME_SALARY, HomeDashboard } from "@/slides/small/home/HomeDashboard";
+import { AFTER_EXCHANGE } from "../benefits/exchange";
 import { LiveAssistant } from "@/components/AssistantCharacter/LiveAssistant";
 import { asset } from "@/lib/basePath";
 import s from "./FeedbackScreens.module.css";
@@ -59,17 +61,12 @@ function Screen({ stage, active }: { stage: Stage; active: boolean }) {
   const sent = stage === "sent";
   // «Отправить» нажат — карточка уходит в шарик сразу после входа на слайд
   const gone = useSteps(sent && active, [60]) > 0;
+  const home = <HomeDashboard notice={HOME_SALARY} balance={AFTER_EXCHANGE} />;
   return (
     <div className={s.page} data-stage={stage}>
       {/* под опросом — главная уже с уведомлением о зарплате (подводка к следующей главе):
           после отправки курсор нажимает его; на первом экране блоки мягко подъезжают */}
-      {first ? (
-        <Entrance>
-          <HomeDashboard notice={HOME_SALARY} />
-        </Entrance>
-      ) : (
-        <HomeDashboard notice={HOME_SALARY} />
-      )}
+      {first ? <Entrance>{home}</Entrance> : home}
       <div className={s.wash} data-in={first || undefined} data-gone={gone || undefined}>
         <Picture name="feedback/wash" className={s.washImg} />
       </div>
@@ -119,6 +116,12 @@ function Stars({ filled }: { filled: number }) {
 /** Карточка «Ваше мнение – это важно» (Figma «Уведомление», 393×256 → 393×462 с комментарием) */
 function FeedbackCard({ stage, active, gone }: { stage: Stage; active: boolean; gone: boolean }) {
   const step = useSteps(stage === "comment" && active, COMMENT_TIMES);
+  // Вместе с ростом карточки освобождаем место для текста комментария.
+  useEffect(() => {
+    if (stage !== "comment" || !active || reducedMotion()) return;
+    const id = setTimeout(() => nudgeKeptCursor(52, 800), GROW_AT);
+    return () => clearTimeout(id);
+  }, [stage, active]);
   const done = stage === "sent";
   const filled = stage === "rate" ? 0 : done ? RATING : Math.min(step, RATING);
   const open = done || step > STAR_TIMES.length;

@@ -40,6 +40,7 @@ export const DEFAULT_TUNING: CursorTuning = {
 };
 
 type Vec = { x: number; y: number };
+type Bounds = { w: number; h: number };
 export type Goal = Vec & {
   /** Меньшая сторона элемента: по мелким целям целимся дольше */
   reach: number;
@@ -47,6 +48,8 @@ export type Goal = Vec & {
   hold?: number;
   /** Запись руки, если ведущий задал индивидуальный путь. */
   route?: Vec[];
+  /** Видимая часть экрана, если курсор летит внутри плеера. */
+  bounds?: Bounds;
 };
 
 export type Phase = "rest" | "fly" | "aim" | "windup" | "dip" | "hold";
@@ -75,13 +78,44 @@ type Flight = {
   /** Начальная скорость руки в долях пути за duration: цель сменили на лету */
   v0: number;
   end: number;
+  /** Для цели под самой стрелкой поворачиваемся от текущего угла, без петли. */
+  pivotFrom?: number;
 };
+
+type Glide = { dx: number; dy: number; duration: number; elapsed: number };
 
 const bezier = ([a, b, c, d]: Flight["p"], s: number): Vec => {
   const u = 1 - s;
   const k = [u * u * u, 3 * u * u * s, 3 * u * s * s, s * s * s];
   return { x: k[0] * a.x + k[1] * b.x + k[2] * c.x + k[3] * d.x, y: k[0] * a.y + k[1] * b.y + k[2] * c.y + k[3] * d.y };
 };
+
+/** Проверяем саму дугу, а не её управляющие точки — они могут быть за экраном. */
+function fits(p: Flight["p"], bounds: Bounds, pad: number) {
+  for (let i = 1; i < 24; i++) {
+    const { x, y } = bezier(p, i / 24);
+    if (Math.min(x, bounds.w - x, y, bounds.h - y) < pad) return false;
+  }
+  return true;
+}
+
+/** Если за остриём не хватает места, доворачиваем ровно настолько, чтобы хвост остался в кадре. */
+function approach(angle: number, goal: Goal, nose: number) {
+  if (!goal.bounds) return angle;
+  const { w, h } = goal.bounds;
+  const avoid = (space: number, normal: number) => {
+    if (space >= 2 * nose) return;
+    const minAngle = Math.acos(clamp((space - nose) / nose, -1, 1));
+    const diff = wrap(angle - normal);
+    if (Math.abs(diff) < minAngle) angle += (diff < 0 ? -minAngle : minAngle) - diff;
+  };
+  avoid(goal.x, 0);
+  avoid(w - goal.x, Math.PI);
+  avoid(goal.y, Math.PI / 2);
+  avoid(h - goal.y, -Math.PI / 2);
+  return angle;
+}
+
 const tangent = ([a, b, c, d]: Flight["p"], s: number) => {
   const u = 1 - s;
   const k = [u * u, 2 * u * s, s * s];
@@ -129,6 +163,7 @@ export class CursorSim {
   private hand: Vec;
   private aim: number;
   private flight: Flight | null = null;
+  private glide?: Glide;
   private clock = 0;
   private rest = 0;
 
@@ -167,51 +202,85 @@ export class CursorSim {
   /** Отправить курсор к цели; можно прямо на лету — доедет дугой, без остановки */
   go(goal: Goal) {
     const { speed: tempo, weight, bend } = this.tuning;
+    if (this.glide) {
+      this.hand = { ...this.pos };
+      this.glide = undefined;
+    }
     this.goal = { ...goal };
     this.clock = 0;
     // Повторный клик проверяем по точке касания, даже если стрелка уже отъехала назад.
     const contact = this.alongHeading(this.nose);
     if (Math.hypot(goal.x - contact.x, goal.y - contact.y) < 3 && this.speed < 30) {
+      this.hand = { x: this.pos.x + goal.x - contact.x, y: this.pos.y + goal.y - contact.y };
       this.flight = null;
       this.phase = "aim";
       return;
     }
     const chord = Math.atan2(goal.y - this.pos.y, goal.x - this.pos.x);
     const moving = this.speed > 80;
+    const range = Math.hypot(goal.x - this.pos.x, goal.y - this.pos.y);
+    const pivot = !moving && !goal.route && range < 2 * this.nose;
     const facing = moving ? Math.atan2(this.vel.y, this.vel.x) : this.heading;
     const off = wrap(facing - chord);
     // Уезжаем туда, куда смотрим, но не дальше ~65° от прямой: остальное нос доворачивает на месте.
     // Смотрим уже точно на цель — всё равно лёгкая дуга, рука не чертит по линейке
     const natural = 9 * DEG * (Math.cos(chord) >= 0 ? -1 : 1) * (1 - smooth(0, 50 * DEG, Math.abs(off)));
     const out = (soft(off, 65 * DEG) + natural) * bend;
-    // чем круче начальный разворот, тем прямее вход в цель — нос не доворачивает лишнего
-    const end = chord - out * (0.42 - 0.24 * smooth(40 * DEG, 150 * DEG, Math.abs(off)));
-    const stop = { x: goal.x - this.nose * Math.cos(end), y: goal.y - this.nose * Math.sin(end) };
-    if (goal.route) {
+    const from = moving ? { ...this.pos } : { ...this.hand };
+    const curve = (angle: number) => {
+      // Чем круче начальный разворот, тем прямее вход в цель.
+      const direction = pivot
+        ? this.heading + wrap(chord - this.heading) * smooth(0.5 * this.nose, 2 * this.nose, range)
+        : chord - angle * (0.42 - 0.24 * smooth(40 * DEG, 150 * DEG, Math.abs(off)));
+      const end = approach(direction, goal, this.nose);
+      const stop = { x: goal.x - this.nose * Math.cos(end), y: goal.y - this.nose * Math.sin(end) };
+      const dist = Math.hypot(stop.x - from.x, stop.y - from.y);
+      const start = pivot ? Math.atan2(stop.y - from.y, stop.x - from.x) : chord + angle;
+      const arrival = pivot ? start : end;
+      const a = dist * 0.36;
+      const b = dist * 0.4;
+      const p: Flight["p"] = [
+        from,
+        { x: from.x + a * Math.cos(start), y: from.y + a * Math.sin(start) },
+        { x: stop.x - b * Math.cos(arrival), y: stop.y - b * Math.sin(arrival) },
+        stop,
+      ];
+      return { p, dist, a, start, end };
+    };
+    let path = curve(out);
+    // У края заранее уменьшаем изгиб до наибольшего, при котором ещё есть место для стрелки.
+    // В свободной части экрана траектория точно такая же, как в Playground.
+    const pad = this.nose + PRESS_TRAVEL * this.tuning.size;
+    if (goal.bounds && !goal.route && !pivot && !fits(path.p, goal.bounds, pad)) {
+      let low = 0, high = 1;
+      path = curve(0);
+      for (let i = 0; i < 6; i++) {
+        const mid = (low + high) / 2;
+        const candidate = curve(mid * out);
+        if (fits(candidate.p, goal.bounds, pad)) {
+          low = mid;
+          path = candidate;
+        } else high = mid;
+      }
+    }
+    const { p, dist, a, start, end } = path;
+    if (goal.route && goal.route.length > 1) {
       // Запись заканчивается в точке касания, а рука ведёт центр стрелки.
+      const stop = p[3];
       const last = goal.route.length - 1;
       this.goal.route = goal.route.map((p, i) => ({
         x: p.x + (stop.x - goal.x) * (i / last),
         y: p.y + (stop.y - goal.y) * (i / last),
       }));
     }
-    const from = moving ? { ...this.pos } : { ...this.hand };
-    const dist = Math.hypot(stop.x - from.x, stop.y - from.y);
-    const start = chord + out;
-    const a = dist * 0.36;
-    const b = dist * 0.4;
     const duration = ((0.27 + 0.105 * Math.log2(dist / Math.max(goal.reach, 28) + 1)) * weight ** 0.22) / tempo;
     this.flight = {
-      p: [
-        from,
-        { x: from.x + a * Math.cos(start), y: from.y + a * Math.sin(start) },
-        { x: stop.x - b * Math.cos(end), y: stop.y - b * Math.sin(end) },
-        stop,
-      ],
+      p,
       duration,
-      lead: moving ? 0 : (0.26 * Math.abs(wrap(start - this.heading))) / Math.PI / tempo,
+      lead: moving || pivot ? 0 : (0.26 * Math.abs(wrap(start - this.heading))) / Math.PI / tempo,
       v0: moving && a > 0 ? clamp((this.speed * duration) / (3 * a), 0, 2.2) : 0,
       end,
+      pivotFrom: pivot ? this.heading : undefined,
     };
     if (moving) this.hand = { ...from };
     this.phase = "fly";
@@ -221,6 +290,7 @@ export class CursorSim {
   place(pos: Vec, heading: number) {
     Object.assign(this, { pos: { ...pos }, hand: { ...pos }, vel: { x: 0, y: 0 }, heading, aim: heading, spin: 0 });
     this.flight = null;
+    this.glide = undefined;
     this.goal = null;
     this.press = 0;
     this.pitch = this.roll = this.lift = this.pitchVel = this.rollVel = this.liftVel = 0;
@@ -237,6 +307,39 @@ export class CursorSim {
       this.goal.route?.forEach(shift);
     }
     this.flight?.p.forEach(shift);
+  }
+
+  /** До касания перестраивается только конец дуги. При перетаскивании остриё уже держит ползунок. */
+  followTarget(dx: number, dy: number) {
+    const f = this.flight;
+    const g = this.goal;
+    if (this.phase === "hold") {
+      // При перетаскивании ползунка корпус чуть кренится за рукой, остриё не отрывается.
+      const side = -dx * Math.sin(this.heading) + dy * Math.cos(this.heading);
+      this.rollVel += soft(side, this.nose) * 0.05;
+    }
+    if (!g || this.phase !== "fly" || !f) return this.translate(dx, dy);
+    g.x += dx;
+    g.y += dy;
+    for (const point of [f.p[2], f.p[3]]) {
+      point.x += dx;
+      point.y += dy;
+    }
+    g.route?.forEach((point, i, route) => {
+      const t = smooth(0, route.length - 1, i);
+      point.x += dx * t;
+      point.y += dy * t;
+    });
+  }
+
+  get gliding() {
+    return !!this.glide;
+  }
+
+  /** Отпускание и отъезд без нового нажатия. Двигаем руку, чтобы тело, тень и реплика
+   *  реагировали на ускорение так же, как при подлёте. Направление носа сохраняется. */
+  glideBy(dx: number, dy: number, seconds: number) {
+    this.glide = { dx, dy, duration: seconds, elapsed: 0 };
   }
 
   /** Для сцен с фиксированным временем касания заранее проигрываем тот же подлёт без отрисовки. */
@@ -265,6 +368,14 @@ export class CursorSim {
     const f = this.flight;
 
     // ── рука и куда смотреть ──
+    if (this.phase === "rest" && this.glide) {
+      const g = this.glide;
+      const delta = progress((g.elapsed + dt) / g.duration, 0) - progress(g.elapsed / g.duration, 0);
+      this.hand.x += g.dx * delta;
+      this.hand.y += g.dy * delta;
+      g.elapsed += dt;
+      if (g.elapsed >= g.duration) this.glide = undefined;
+    }
     if (f && this.phase === "fly") {
       const t = (this.clock - f.lead) / f.duration;
       const route = this.goal?.route;
@@ -281,7 +392,9 @@ export class CursorSim {
       let want = tangent(f.p, clamp(ahead, 0.001, 0.999));
       // на подлёте целится в сам элемент, даже если тело снесло с дуги
       const g = this.goal;
-      if (g) {
+      if (f.pivotFrom !== undefined) {
+        want = f.pivotFrom + wrap(f.end - f.pivotFrom) * ahead;
+      } else if (g) {
         const dx = g.x - this.pos.x;
         const dy = g.y - this.pos.y;
         const near = smooth(0.55, 0.95, ahead) * smooth(this.nose * 0.5, this.nose, Math.hypot(dx, dy));
@@ -364,7 +477,10 @@ export class CursorSim {
           this.speed < 110 &&
           Math.abs(this.aim - this.heading) < 0.08 &&
           Math.abs(this.spin) < 1.2;
-        if (still || after > 0.8) this.enter("aim");
+        if (still || after > 0.8) {
+          this.aim += wrap(f.end - this.aim);
+          this.enter("aim");
+        }
         return;
       }
       case "aim":

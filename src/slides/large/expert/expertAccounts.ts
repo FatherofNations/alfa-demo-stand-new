@@ -1,13 +1,25 @@
-type Account = { id: string; bank: string; yuan?: boolean; amounts: string[] };
+type Account = { id: string; bank: "alfa" | "vtb" | "teal-bank"; yuan?: boolean; amounts: string[] };
 
 /** Компании филиала и их счета: «Доступно» по счетам складывается в сумму компании */
-type AccountGroup = { name: string; logo: string; total: string; accounts: Account[] };
+type AccountGroup = { name: string; logo: string; accounts: Account[] };
 
-export const companies: AccountGroup[] = [
+const money = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2 });
+export const available = ({ amounts }: Account) => Number(amounts[4].replaceAll(" ", ""));
+
+function withTotal(group: AccountGroup) {
+  let rubles = 0, yuan = 0;
+  for (const account of group.accounts) {
+    if (account.yuan) yuan += available(account);
+    else rubles += available(account);
+  }
+  const total = `${money.format(rubles)} ₽${yuan ? `  ·  ${money.format(yuan)} ¥` : ""}`;
+  return { ...group, total };
+}
+
+const groups: AccountGroup[] = [
   {
     name: "ООО «Ванкор-Н»",
     logo: "expert-company",
-    total: "67 390 000,00 ₽  ·  4 330 000,00 ¥",
     accounts: [
       { id: "0025250", bank: "alfa", amounts: ["57 320 000", "40 460 000", "48 530 000", "49 250 000", "49 250 000"] },
       { id: "0037184", bank: "vtb", amounts: ["12 840 500", "8 315 200", "6 490 700", "14 665 000", "14 665 000"] },
@@ -19,7 +31,6 @@ export const companies: AccountGroup[] = [
   {
     name: "ООО «Ванкор-Сервис»",
     logo: "expert-company-service",
-    total: "27 920 000,00 ₽  ·  1 500 000,00 ¥",
     accounts: [
       { id: "0072418", bank: "alfa", amounts: ["18 450 000", "9 120 000", "11 870 000", "15 700 000", "15 700 000"] },
       { id: "0079036", bank: "vtb", amounts: ["6 230 000", "3 940 000", "2 610 000", "7 560 000", "7 560 000"] },
@@ -31,7 +42,6 @@ export const companies: AccountGroup[] = [
   {
     name: "ООО «Северный терминал»",
     logo: "expert-company-terminal",
-    total: "14 645 000,00 ₽",
     accounts: [
       { id: "0090315", bank: "alfa", amounts: ["9 870 000", "4 650 000", "5 320 000", "9 200 000", "9 200 000"] },
       { id: "0093742", bank: "vtb", amounts: ["3 410 000", "1 275 000", "1 985 000", "2 700 000", "2 700 000"] },
@@ -41,24 +51,12 @@ export const companies: AccountGroup[] = [
   },
 ];
 
-const [vankor] = companies;
-export const bankGroups: AccountGroup[] = [
-  {
-    name: "Альфа-Банк",
-    logo: "expert-alfa",
-    total: "76 925 000,00 ₽  ·  5 345 000,00 ¥",
-    accounts: [
-      vankor.accounts[0],
-      vankor.accounts[3],
-      { id: "0086541", bank: "alfa", amounts: ["23 480 000", "15 920 000", "18 350 000", "21 050 000", "21 050 000"] },
-      { id: "0092768", bank: "alfa", amounts: ["6 715 000", "3 208 000", "4 923 000", "5 000 000", "4 850 000"] },
-      vankor.accounts[4],
-    ],
-  },
-  {
-    name: "ВТБ",
-    logo: "expert-vtb",
-    total: "24 925 000,00 ₽",
-    accounts: companies.flatMap(({ accounts }) => accounts.filter(({ bank }) => bank === "vtb")),
-  },
-];
+// Меняется только группировка. В чате и на обеих вкладках одни и те же счета и остатки.
+export const companies = groups.map(withTotal);
+const banks = { alfa: "Альфа-Банк", vtb: "ВТБ", "teal-bank": "Сбербанк" } satisfies Record<Account["bank"], string>;
+const accounts = groups.flatMap((group) => group.accounts);
+export const bankGroups = Object.entries(banks).map(([bank, name]) => withTotal({
+  name,
+  logo: `expert-${bank}`,
+  accounts: accounts.filter((account) => account.bank === bank),
+}));

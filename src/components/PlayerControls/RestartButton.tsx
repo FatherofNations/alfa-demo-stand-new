@@ -6,12 +6,12 @@ export function RestartButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       className={styles.restart}
-      aria-label="Начать сценарий заново"
+      aria-label="На главную"
       data-player-restart
       onClick={onClick}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={asset("/svg/player/arrow-triangle-round-cw.svg")} alt="" width={32} height={32} draggable={false} />
+      <img src={asset("/svg/welcome/house-line.svg")} alt="" width={32} height={32} draggable={false} />
     </button>
   );
 }

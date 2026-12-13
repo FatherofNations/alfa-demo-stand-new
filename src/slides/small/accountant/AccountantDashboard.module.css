@@ -322,6 +322,14 @@
   height: 20px;
 }
 
+.points {
+  margin-left: auto;
+  padding: 4px 6px;
+  border-radius: 99px;
+  background: #eeedff;
+  font: 700 13px / 16px var(--font-ui);
+}
+
 .menu img,
 .menuSettings img {
   opacity: 0.6;

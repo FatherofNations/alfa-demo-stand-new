@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { available, bankGroups, companies } from "../src/slides/large/expert/expertAccounts.ts";
+
+test("Переключение «По банкам» сохраняет все счета компаний и итог ответа ассистента", () => {
+  const rows = (groups) => groups.flatMap(({ accounts }) => accounts).sort((a, b) => a.id.localeCompare(b.id));
+  const accounts = rows(bankGroups);
+  assert.deepEqual(accounts, rows(companies));
+  assert.equal(new Set(accounts.map(({ id }) => id)).size, accounts.length);
+  assert.deepEqual(bankGroups.map(({ name }) => name), ["Альфа-Банк", "ВТБ", "Сбербанк"]);
+  for (const { logo, accounts } of bankGroups) {
+    assert.ok(accounts.length > 0);
+    assert.ok(accounts.every(({ bank }) => logo === `expert-${bank}`));
+  }
+  const rubles = accounts.filter(({ yuan }) => !yuan);
+  assert.equal(rubles.reduce((sum, account) => sum + available(account), 0), 109_955_000);
+});

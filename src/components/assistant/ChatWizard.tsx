@@ -1,7 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- локальные SVG и PNG в нативных <img> */
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
 import s from "./ChatWizard.module.css";
 
@@ -38,6 +39,34 @@ export type WizardStep = {
 /** Отступ ленты чата над открытой формой — для шага */
 export const wizardShell = (step: WizardStep) => (step.radio ? s.shellShort : s.shell);
 
+/** Пауза на чтение вопроса, выбор варианта, затем пауза перед следующим шагом.
+ * Если форма ещё поднимается из поля, даём первому вопросу полностью проявиться. */
+export function useWizardPlayback(active: boolean, steps: WizardStep[], opening = false) {
+  const [{ step, picked }, setSelection] = useState({ step: 0, picked: false });
+  const last = steps.length - 1;
+  useEffect(() => {
+    if (!active) return;
+    if (reducedMotion()) {
+      const id = window.setTimeout(() => setSelection({ step: last, picked: true }), 600);
+      return () => window.clearTimeout(id);
+    }
+
+    const timers: number[] = [];
+    const read = 1100;
+    const hold = 1000;
+    let at = opening ? 1400 : 600;
+    for (let i = 0; i <= last; i++) {
+      timers.push(window.setTimeout(() => setSelection({ step: i, picked: true }), at));
+      if (i < last) {
+        timers.push(window.setTimeout(() => setSelection({ step: i + 1, picked: false }), at + hold));
+      }
+      at += hold + read;
+    }
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [active, last, opening]);
+  return { step, picked, ready: step === last && picked };
+}
+
 /** Окружность кольца прогресса (r 6.5) */
 const RING = 2 * Math.PI * 6.5;
 
@@ -46,11 +75,14 @@ export function ChatWizard({
   state,
   step,
   picked,
+  continued,
 }: {
   steps: WizardStep[];
   state: "closed" | "open" | "closing";
   step: number;
   picked: boolean;
+  /** Что уже показали на прошлом слайде — только вопрос или ещё и выбор. */
+  continued?: "question" | "selection";
 }) {
   const current = steps[step];
   const { label, title, options, pick, submit, back, radio, placeholder = "Введите свой вариант" } = current;
@@ -58,8 +90,9 @@ export function ChatWizard({
     <div
       className={s.form}
       data-state={state}
+      data-continued={continued}
       data-short={radio || undefined}
-      aria-hidden={state === "closed" || undefined}
+      aria-hidden={state !== "open" || undefined}
     >
       <div className={s.glow} />
       <div className={s.card}>
@@ -119,7 +152,7 @@ export function ChatWizard({
           <span className={s.placeholder}>{placeholder}</span>
           <span className={s.submit} data-wizard-next="">
             {submit}
-            <img src={asset("/svg/ksb/chevron-right-16-white.svg")} alt="" width={16} height={16} draggable={false} />
+            <img src={asset("/svg/ksb/chevron-right-16-white.svg")} alt="" aria-hidden="true" width={16} height={16} draggable={false} />
           </span>
         </div>
       </div>

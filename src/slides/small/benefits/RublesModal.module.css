@@ -264,12 +264,41 @@
 }
 
 .success {
+  position: relative;
   margin-bottom: 24px;
 }
 
 .success img {
+  position: relative;
   width: 72px;
   height: 72px;
+}
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  inset: -5px auto auto -3px;
+  width: 6px;
+  height: 10px;
+  border-radius: 1.5px;
+  opacity: 0;
+}
+
+.confetti i:nth-child(3n) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.confetti i:nth-child(4n) {
+  width: 5px;
+  height: 14px;
 }
 
 .doneNote {

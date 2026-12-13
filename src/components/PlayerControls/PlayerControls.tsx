@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import styles from "./PlayerControls.module.css";
+import hint from "./NextHint.module.css";
 
 type PlayerControlsProps = {
   onPrev: () => void;
@@ -47,7 +48,7 @@ export function PlayerControls({ onPrev, onNext, prevLabel = "Назад", nextL
         />
       </svg>
 
-      <button type="button" className={`${styles.button} ${styles.next}`} onClick={onNext} disabled={nextDisabled} aria-label={nextLabel}>
+      <button type="button" className={`${styles.button} ${styles.next} ${hint.forward}`} onClick={onNext} disabled={nextDisabled} aria-label={nextLabel}>
         <ArrowRightIcon size={32} color="#000" />
       </button>
       <button type="button" className={`${styles.button} ${styles.prev}`} onClick={onPrev} aria-label={prevLabel}>

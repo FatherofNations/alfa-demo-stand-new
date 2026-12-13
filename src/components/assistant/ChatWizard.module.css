@@ -24,6 +24,15 @@
   transition: height 0.6s var(--spring-soft);
 }
 
+.form[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+/* Не прячем форму до конца складывания карточки в поле ввода. */
+.form[data-state="closing"] {
+  transition: visibility 0s linear 0.64s;
+}
+
 /* шаг с радиокнопками на 16 ниже */
 .form[data-short] {
   height: 234px;
@@ -188,6 +197,9 @@
 /* вопрос: 24 под шапкой, варианты — 16 под вопросом */
 .step {
   margin-top: 24px;
+}
+
+.form:not([data-continued]) .step {
   animation: step-in 0.5s var(--ease-out) both;
 }
 
@@ -248,10 +260,13 @@
 .tag[data-on] {
   border-color: #897eff;
   background: rgba(238, 238, 251, 0.55);
+}
+
+.form:not([data-continued="selection"]) .tag[data-on] {
   animation: tag-pop 0.55s var(--spring) both;
 }
 
-.form[data-state="open"] .tag:not([data-on]) {
+.form[data-state="open"]:not([data-continued]) .tag:not([data-on]) {
   animation: tag-in 0.6s var(--spring) both;
   animation-delay: calc(0.12s + var(--i) * 45ms);
 }

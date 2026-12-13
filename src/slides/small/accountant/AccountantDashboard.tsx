@@ -1,8 +1,10 @@
 import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
+import { CompanyLogo, type CompanyLogoName } from "@/components/CompanyLogo/CompanyLogo";
 import type { ReactNode } from "react";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
+import { BEFORE_EXCHANGE } from "../benefits/exchange";
 import { TabPanels } from "./TabPanels";
 import { StartWidgets } from "./tabs/StartWidgets";
 import { TariffsWidgets } from "./tabs/TariffsWidgets";
@@ -155,7 +157,10 @@ function Sidebar() {
     <aside className={styles.sidebar} data-part="sidebar">
       <ul className={styles.navList}>
         {services.map(([icon, label]) => (
-          <li key={icon}><Icon name={icon} />{label}</li>
+          <li key={icon}>
+            <Icon name={icon} />{label}
+            {icon === "nav-bonus" && <span className={styles.points}>{BEFORE_EXCHANGE.points}</span>}
+          </li>
         ))}
       </ul>
       <div className={styles.menuDivider} />
@@ -198,7 +203,7 @@ function Balance() {
       <div className={styles.balanceFoot}>
         <span>Реквизиты</span>
         <span>Тарифы и подписки</span>
-        <strong>100 <Icon name="curBalCircleA" /></strong>
+        <strong>{BEFORE_EXCHANGE.points} <Icon name="curBalCircleA" /></strong>
       </div>
     </section>
   );
@@ -334,7 +339,7 @@ function LoansWidget() {
 }
 
 type FeedRow = {
-  logo: AssetName;
+  logo: CompanyLogoName;
   company: string;
   number: string;
   amount: string;
@@ -354,7 +359,7 @@ const feedRows: FeedRow[] = [
     purpose: "Оплата услуг по подготовке флористических композиций. НДС 22%",
   },
   {
-    logo: "feed/union",
+    logo: "lime-fan",
     company: "ООО «Юнион Плей»",
     number: "21907",
     amount: "+32 000,00 ₽",
@@ -457,7 +462,7 @@ function OperationsFeed() {
           <div className={styles.feedRow} key={row.number}>
             <span className={styles.feedControl}><span className={styles.feedCheckbox} aria-hidden="true" /></span>
             <span className={styles.feedCompany}>
-              <Picture name={row.logo} className={styles.feedLogo} />
+              <CompanyLogo name={row.logo} className={styles.feedLogo} />
               <span>
                 <strong>{row.company}</strong>
                 <small>АО «Альфа-Банк» ··5370 (RUR)</small>

@@ -2,6 +2,7 @@ import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { DashboardChrome } from "../dashboard/Dashboard";
+import { BEFORE_EXCHANGE, type ExchangeBalance } from "./exchange";
 import { FridayArt } from "./FridayArt";
 import s from "./BenefitsPage.module.css";
 
@@ -180,7 +181,7 @@ function OfferCatalog() {
   );
 }
 
-function BenefitsAside() {
+function BenefitsAside({ points }: { points: string }) {
   return (
     <aside className={s.aside}>
       <section className={s.level}>
@@ -192,7 +193,7 @@ function BenefitsAside() {
           <Picture name="benefits/coin-lion" className={s.coinLion} />
           <div className={s.balance}>
             <div>
-              <p className={s.balanceTotal}>12 000 <Icon name="points-24" width={24} /></p>
+              <p className={s.balanceTotal}>{points} <Icon name="points-24" width={24} /></p>
               <p className={s.secondary}>1 балл = 1 ₽</p>
             </div>
             <span className={s.rubles} data-benefits="get-rubles">Получить рубли</span>
@@ -217,9 +218,13 @@ function BenefitsAside() {
  * `intro` — проиграть появление карточки «Альфа-Пятница»: задние карточки выезжают из-под
  * основной и расходятся веером на свои места (экран, где ассистент закрывается и открывает раздел).
  */
-export function BenefitsPage({ className, intro = false }: { className?: string; intro?: boolean }) {
+export function BenefitsPage({ className, intro = false, balance = BEFORE_EXCHANGE }: {
+  className?: string;
+  intro?: boolean;
+  balance?: ExchangeBalance;
+}) {
   return (
-    <DashboardChrome className={className ? `${s.page} ${className}` : s.page}>
+    <DashboardChrome className={className ? `${s.page} ${className}` : s.page} balance={balance}>
       <main className={s.content} data-part="content">
         <header className={s.heading}>
           <h1>Альфа-Выгодно</h1>
@@ -233,7 +238,7 @@ export function BenefitsPage({ className, intro = false }: { className?: string;
             <BenefitsWidgets intro={intro} />
             <OfferCatalog />
           </div>
-          <BenefitsAside />
+          <BenefitsAside points={balance.points} />
         </div>
       </main>
       <AssistantBar prompt="Спросите что угодно" attach />

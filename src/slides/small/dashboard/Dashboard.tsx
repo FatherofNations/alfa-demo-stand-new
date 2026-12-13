@@ -2,6 +2,7 @@
 
 import { demoUser } from "@/lib/demoUser";
 import { EntrepreneurSidebar } from "../home/HomeDashboard";
+import type { ExchangeBalance } from "../benefits/exchange";
 import { useEffect, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import styles from "./Dashboard.module.css";
@@ -428,10 +429,14 @@ function Operations() {
  * Каркас страниц «Альфа-Бизнес»: меню слева и шапка (те же data-part / data-flip, что у главной).
  * Контент кладут детьми — с data-part="content", чтобы переходы ассистента его подхватили.
  */
-export function DashboardChrome({ className, children }: { className?: string; children: ReactNode }) {
+export function DashboardChrome({ className, balance, children }: {
+  className?: string;
+  balance: ExchangeBalance;
+  children: ReactNode;
+}) {
   return (
     <div className={className ? `${styles.page} ${className}` : styles.page}>
-      <EntrepreneurSidebar className={styles.chromeSidebar} />
+      <EntrepreneurSidebar className={styles.chromeSidebar} balance={balance} />
       <AccountBar />
       {children}
     </div>

@@ -10,7 +10,7 @@
  * Поэтому считаем картинку сами — по формулам W3C Compositing (в sRGB, как Figma и Chromium).
  *
  * На каждый экран — два файла:
- *   <экран>/background — всё целиком, кроме самого круга планеты, в 1/2 разрешения (в 1/4 у края планеты была видна лесенка);
+ *   <экран>/background — только плавные свечения и тени в 1x, без текстуры и края планеты;
  *   <экран>/planet     — круг планеты в 2x с прозрачностью снаружи: резкий край и текстура.
  * Круг лежит в слое контента — на экране выбора роли он перекрывает низ карточек, как в макете.
  */
@@ -23,7 +23,6 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const ASSETS = path.join(ROOT, "assets-src");
 
 // Области должны совпадать с Baked.module.css и Baked.tsx.
-const BG_SCALE = 0.5;
 const PLANET_SCALE = 2;
 const DESKTOP_PLANET_SCALE = 2271.336 / 1808.708;
 const variants = [
@@ -158,12 +157,18 @@ function screenModel({ width, glowY, planetX: px, planetY: py, planetScale: k })
     return c;
   };
 
-  /** Слои поверх сферы/фона: чёрные круги и две копии текстуры по 30% */
-  const overlays = (c, x, y) => {
+  const shade = (c, x, y) => {
     for (const b of blacks) {
       const a = b(x, y);
       if (a > 0) c = c.map((v) => v * (1 - a));
     }
+    return c;
+  };
+
+  // Маска текстуры Ø1891 шире сферы Ø1808.708. За пределами сферы она давала
+  // второй ступенчатый контур, поэтому текстуру наносим только внутри 2x-маски.
+  const texturedSphere = (x, y) => {
+    let c = shade(sphere(x, y), x, y);
     const t = sampleTexture((x - px) / k, (y - py) / k);
     if (t) {
       const a = 0.3 * t[3];
@@ -190,10 +195,8 @@ function screenModel({ width, glowY, planetX: px, planetY: py, planetScale: k })
     top: py,
     /** Расстояние от края круга (< 0 — внутри) */
     edge: (x, y) => Math.hypot(x - scx, y - scy) - R,
-    /** Цвет вне круга: фон + чёрные круги + кольцо текстуры */
-    outside: (x, y) => overlays(background(x, y), x, y),
-    /** Цвет внутри круга */
-    inside: (x, y) => overlays(sphere(x, y), x, y),
+    background: (x, y) => shade(background(x, y), x, y),
+    inside: texturedSphere,
   };
 }
 
@@ -203,25 +206,22 @@ for (const variant of variants) {
   const { name, width } = variant;
   const desktop = width === 1920;
   const suffix = desktop ? "-desktop" : "";
-  const bgArea = { x: -400, y: -1100, w: width + 800, h: 3200 };
+  // Включая вылет при появлении и запас для всех горизонтальных пропорций холста.
+  const bgArea = { x: -400, y: -360, w: width + 800, h: 1600 };
   const planetX = -100;
   const planetWidth = width + 200;
-  const planetBottom = desktop ? 1150 : 900;
+  // При соотношении 1.55 нижний край доходит до y=1160, у квадратного планшета до y=1014.
+  const planetBottom = desktop ? 1168 : 1024;
   const m = screenModel(variant);
   await mkdir(path.join(ASSETS, name), { recursive: true });
 
-  // 1. Фон в 1/2. Внутри круга — цвет планеты только ниже резкого слоя (виден в портрете);
-  //    выше — цвет снаружи: пока резкий слой появляется (полупрозрачен), из-под него
-  //    просвечивала размытая копия сферы в 1/2 — «вторая планета» низкого качества.
+  // 1. Самостоятельный фон без каких-либо фрагментов планеты.
   {
-    const W = Math.round(bgArea.w * BG_SCALE);
-    const H = Math.round(bgArea.h * BG_SCALE);
+    const { w: W, h: H } = bgArea;
     const buf = Buffer.alloc(W * H * 3);
     for (let j = 0; j < H; j++) {
       for (let i = 0; i < W; i++) {
-        const x = bgArea.x + ((i + 0.5) * bgArea.w) / W;
-        const y = bgArea.y + ((j + 0.5) * bgArea.h) / H;
-        const c = m.edge(x, y) < -12 && y > planetBottom - 2 ? m.inside(x, y) : m.outside(x, y);
+        const c = m.background(bgArea.x + i + 0.5, bgArea.y + j + 0.5);
         const o = (j * W + i) * 3;
         for (let ch = 0; ch < 3; ch++) buf[o + ch] = to8(c[ch]);
       }
@@ -229,7 +229,7 @@ for (const variant of variants) {
     await sharp(buf, { raw: { width: W, height: H, channels: 3 } })
       .png({ compressionLevel: 9 })
       .toFile(path.join(ASSETS, name, `background${suffix}.png`));
-    console.log(`${name}/background${suffix}.png ${W}×${H} (1/2)`);
+    console.log(`${name}/background${suffix}.png ${W}×${H} (1x)`);
   }
 
   // 2. Круг планеты в 2x: внутри — непрозрачный, край сглажен, снаружи прозрачно

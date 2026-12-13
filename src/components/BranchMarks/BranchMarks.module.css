@@ -1,0 +1,8 @@
+.marks {
+  display: block;
+  width: 34px;
+  height: 34px;
+  mask-position: top left, top right, bottom left, bottom right;
+  mask-repeat: no-repeat;
+  mask-size: 16px 16px;
+}

@@ -30,7 +30,8 @@ const choreography: AssistantChoreography = {
   ],
   blinks: [8.64, 11.59, 16.35, 18.59],
   rounded: [13.72],
-  offscreen: 4.5,
+  // Верхушка звезды выше глаз. Менять их можно лишь после полного ухода сферы.
+  offscreen: 6.62,
   reenter: 6.65,
   setupAt: SETUP.at,
 };
@@ -38,8 +39,12 @@ const choreography: AssistantChoreography = {
 // Координаты от центра сцены. У нижнего края шар всегда виден на ту же высоту, что и в ММБ.
 const parked = (at: number, dy = -62, opacity = 1): Pose => [at, -507, 50, dy, 225, opacity];
 const center = (at: number, y: number): Pose => [at, 0, y - 50, 0, 225, 1];
+// Нижняя точка привязана к кромке сцены: на любом экране видны верхние 211px шара.
+const diameterAtRest = 824;
+const welcome = (at: number, drop = 0, opacity = 1): Pose =>
+  [at, 0, 50, diameterAtRest / 2 - 211 + drop, diameterAtRest, opacity];
 const orb = (x: number, y: number, dy: number, diameter: number, opacity: number): Keyframe => ({
-  transform: `translate(${x}rem, calc(${y}cqh + ${dy}rem)) scale(${diameter / 240})`,
+  transform: `translate(${x}rem, calc(${y}cqh + ${dy}rem)) scale(${diameter / diameterAtRest})`,
   opacity,
 });
 
@@ -51,12 +56,17 @@ export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, don
   track("dialogue-backdrop", [[6.05, set(0)], [6.82, set(1)], [19.25, set(1)], [19.95, set(0)]]);
   track("benefits-backdrop", [[19.2, set(0)], [19.95, set(1)], [24.62, set(1)], [25.32, set(0)]]);
   track("setup-backdrop", [[24.62, set(0)], [25.32, set(1)]]);
-  // «Планета» — тот же шар: он съезжает из центра вниз и растёт ровно до её сферы
-  // (диаметр 824, центр на 651 ниже центра кадра), и только тогда под ним проявляется её картинка
-  track("planet", reduced
-    ? [[3.2, set(0)], [3.28, set(1)], [6, set(1)], [6.08, set(0)]]
-    : [[3.95, { ...move(0, 0), ...set(0) }], [4.28, { ...move(0, 0), ...set(1) }],
-      [6.03, { ...move(0, 0), ...set(1) }], [6.62, { ...move(0, 145), ...set(0) }]]);
+
+  // Блик обходит правый край чуть раньше, чем шар остановится внизу.
+  // Возврат света в исходную точку происходит за кадром.
+  const light = (angle: number): Keyframe => ({ transform: `rotate(${angle}deg)`, easing: IN_OUT });
+  track("orb-light", [
+    [reduced ? 3.25 : 2.64, light(180)], [reduced ? 3.27 : 4.18, light(0)],
+    [6.62, light(0)], [6.68, light(180)],
+  ]);
+  track("orb-reflection", [
+    [reduced ? 3.25 : 2.88, set(1)], [reduced ? 3.27 : 3.72, set(0)], [6.62, set(0)], [6.68, set(1)],
+  ]);
   track("benefits-orb", reduced
     ? [[19.5, set(0)], [19.58, set(1)], [24.62, set(1)], [24.7, set(0)]]
     : [[19.35, { ...move(0, -138), ...set(0) }], [20.12, { ...move(0, 0), ...set(1) }],
@@ -65,13 +75,14 @@ export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, don
   const stillPoses: Pose[] = [
     [0.35, 0, 0, 0, 233, 0], [0.55, 0, 0, 0, 233, 1],
     [3.05, 0, 0, 0, 233, 1], [3.25, 0, 0, 0, 233, 0],
-    parked(6.65, -62, 0), parked(6.85), parked(19.2), parked(19.4, -62, 0),
+    welcome(3.27, 0, 0), welcome(3.4), welcome(6.03), welcome(6.22, 0, 0),
+    parked(6.68, -62, 0), parked(6.88), parked(19.2), parked(19.4, -62, 0),
     [24.95, 0, -6.8, 0, 225, 0], center(25.2, 43.2),
   ];
   const movingPoses: Pose[] = [
     [0.25, 0, 0, 18, 149, 0], [0.78, 0, 0, -4, 250, 1], [1.32, 0, 0, 0, 233, 1],
-    [2.83, 0, 0, 0, 233, 1], [4.28, 0, 0, 651, 824, 1], [4.5, 0, 0, 651, 824, 0],
-    parked(6.42, 150, 0), parked(7.23, -72), parked(7.95),
+    [2.83, 0, 0, 0, 233, 1], welcome(4.28), welcome(6.03), welcome(6.62, 224, 0),
+    parked(6.68, 150, 0), parked(7.23, -72), parked(7.95),
     parked(18.96), parked(19.67, 150, 0),
     [24.65, 0, -50, -110, 360, 0], ...setupPoses(SETUP.at, center),
   ];

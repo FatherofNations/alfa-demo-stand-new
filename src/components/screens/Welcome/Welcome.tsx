@@ -148,7 +148,7 @@ export function Welcome({ viewed, onSelect }: WelcomeProps) {
   return (
     <Stage
       background={
-        // фон поднимается вместе с планетой: в нём запечена её размытая копия
+        // Свечение и отдельный слой планеты поднимаются синхронно.
         <div className={styles.planetRise}>
           <BakedBackground name="welcome/background" desktop="welcome/background-desktop" />
         </div>

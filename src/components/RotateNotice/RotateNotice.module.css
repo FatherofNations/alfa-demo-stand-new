@@ -4,7 +4,7 @@
 }
 
 @media (orientation: portrait) {
-  .root {
+  :global(body:not(:has([data-portrait-preview]))) .root {
     position: fixed;
     inset: 0;
     z-index: 2147483647;

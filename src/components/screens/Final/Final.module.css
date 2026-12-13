@@ -1,17 +1,6 @@
 .title {
-  position: absolute;
-  top: 128px;
-  left: 596.78px;
-  width: 972px;
-  transform: translateX(-50%);
-  color: #fff;
-  font-family: var(--font-ui);
-  font-weight: 700;
-  font-size: 70px;
-  /* Figma 6779:199738: 70 / 95%, трекинг −1 */
-  line-height: 0.95;
-  letter-spacing: -1px;
-  text-align: center;
+  composes: title from "../ScreenTitle.module.css";
+  top: 134.5px;
 }
 
 .home {
@@ -46,9 +35,7 @@
 
 @media (min-aspect-ratio: 155/100) {
   .title {
-    top: 344px;
-    left: 50%;
-    width: 1000px;
+    top: 326.5px;
   }
 
   .home {

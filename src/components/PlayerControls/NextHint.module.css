@@ -1,0 +1,40 @@
+/* При смене слайда, автоплее и движении курсора кнопка заблокирована.
+   Новый отсчёт начинается, когда пользователь действительно может продолжить. */
+.forward:enabled:not(:active) {
+  --unit: var(--u, 1rem);
+  animation: invite 2.8s 5s infinite;
+}
+
+@keyframes invite {
+  0% {
+    scale: 1;
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0%);
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.2, 1);
+  }
+  12% {
+    scale: 1.055;
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 36%);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  23% {
+    scale: 0.992;
+    animation-timing-function: ease-out;
+  }
+  33% {
+    scale: 1;
+  }
+  50%, 100% {
+    scale: 1;
+    box-shadow: 0 0 0 calc(15 * var(--unit)) rgb(255 255 255 / 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forward:enabled:not(:active) {
+    animation: highlight 0s 5s forwards;
+  }
+}
+
+@keyframes highlight {
+  to { box-shadow: 0 0 0 calc(4 * var(--unit)) rgb(255 255 255 / 30%); }
+}

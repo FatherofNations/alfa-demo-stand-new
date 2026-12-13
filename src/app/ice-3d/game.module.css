@@ -1,0 +1,117 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --halo: 22 102 249;
+  background:
+    radial-gradient(circle min(59dvh, 79vw) at center, rgb(var(--halo) / 28%), rgb(var(--halo) / 10%) 49%, transparent 93%),
+    radial-gradient(ellipse at 50% 46%, #1c2736, #090d13 40%, #020306 72%);
+}
+
+.stage[data-person="small"] {
+  --halo: 247 26 58;
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 17%, black 81%, transparent);
+}
+
+.snow i {
+  position: absolute;
+  top: -2dvh;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff 6%, #e1efffb8 29%, transparent 70%);
+  animation: fall linear infinite;
+}
+
+.snow i:nth-child(3n) {
+  animation-name: drift;
+}
+
+.snow i:nth-child(4n) {
+  background: radial-gradient(circle, #e1efff99, transparent 70%);
+}
+
+@keyframes fall {
+  0% { transform: translate3d(-2vw, 0, 0); }
+  50% { transform: translate3d(2vw, 52dvh, 0); }
+  100% { transform: translate3d(1vw, 104dvh, 0); }
+}
+
+@keyframes drift {
+  from { transform: translate3d(4vw, 0, 0); }
+  to { transform: translate3d(-3vw, 104dvh, 0); }
+}
+
+@media (max-width: 700px) {
+  .snow i:nth-child(n+49) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}
+
+.target {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  height: min(72dvh, 96vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+.target:active { cursor: grabbing; }
+
+.target[data-orb=true] {
+  cursor: pointer;
+  border-radius: 50%;
+  height: min(54dvh, 75vw);
+}
+
+.target:focus { outline: none; }
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: max(16PX, 2.2dvh);
+}
+
+.sound {
+  position: absolute;
+  z-index: 1;
+  top: var(--game-top, max(4dvh, var(--safe-top)));
+  right: calc(max(3vw, var(--safe-right)) + var(--control) + 1.2dvh);
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 14%);
+}
+
+.sound img {
+  width: 42%;
+  filter: brightness(0) invert(1);
+}
+
+.sound[aria-pressed=false]::after {
+  content: "";
+  position: absolute;
+  width: 54%;
+  height: 2PX;
+  background: white;
+  box-shadow: 0 0 0 2PX #242424;
+  transform: rotate(-45deg);
+}
+
+@media (hover: hover) {
+  .sound:hover { background: #383838; }
+}

@@ -106,6 +106,14 @@
   border-radius: 16px;
   background: #212124;
   color: #fff;
+  cursor: default;
+}
+
+.action:disabled {
+  background: #e7e8eb;
+  color: rgba(5, 8, 29, 0.38);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
 }
 
 /* Other Buttons (Figma 6948:113629): от низа — на высокой странице плеера v2 остаются внизу */

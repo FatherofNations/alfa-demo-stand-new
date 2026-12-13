@@ -47,6 +47,7 @@ export function PlayerV2({ scenario, index, onNext, onPrev }: PlayerV2Props) {
   // во время онбординга клавиши и касания закрывают его (обрабатывает Onboarding)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === " " && e.target instanceof HTMLButtonElement) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
         go("right");

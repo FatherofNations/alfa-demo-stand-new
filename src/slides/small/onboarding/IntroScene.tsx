@@ -7,6 +7,7 @@ import { Picture } from "@/components/Picture/Picture";
 import { IntroIcon as Icon, IntroPlayback, LetterTitle } from "@/components/IntroPlayback/IntroPlayback";
 import { asset } from "@/lib/basePath";
 import type { SlideProps } from "@/scenarios";
+import { Confetti } from "../Confetti";
 import {
   createIntroTimeline, PASSWORD, PERSONA, SMS, WORD,
 } from "./introSceneTimeline";
@@ -55,20 +56,8 @@ function Bubble({ at, own, children, celebration }: {
     // своё сообщение «уходит в чат» из формы снизу — поднимается выше обычного
     <p className={own ? styles.own : styles.bubble} data-in={at} data-rise={own ? 44 : undefined}>
       {children}
-      {celebration && <Confetti at={at + 0.16} />}
+      {celebration && <Confetti className={styles.confetti} count={28} at={at + 0.16} />}
     </p>
-  );
-}
-
-const confettiColors = ["#f888ac", "#c293ef", "#f7de8c", "#8ddcd7", "#759df2"];
-
-function Confetti({ at }: { at: number }) {
-  return (
-    <span className={styles.confetti} aria-hidden="true" data-burst={at}>
-      {Array.from({ length: 28 }, (_, index) => (
-        <i key={index} style={{ backgroundColor: confettiColors[index % confettiColors.length] }} />
-      ))}
-    </span>
   );
 }
 

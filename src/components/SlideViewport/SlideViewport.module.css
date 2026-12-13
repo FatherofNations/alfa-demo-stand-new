@@ -1,5 +1,6 @@
 .viewport {
-  position: relative;
+  /* Во всех трёх плеерах слайды занимают рамку, заданную оболочкой. */
+  position: absolute;
   overflow: hidden;
   touch-action: pan-y;
   cursor: default;
@@ -22,7 +23,7 @@
 .slide[data-active] {
   z-index: 1;
   pointer-events: auto;
-  animation: enter 0.45s cubic-bezier(0.33, 0, 0.2, 1) both;
+  animation: enter 0.45s cubic-bezier(0.33, 0, 0.2, 1) var(--slide-delay, 0ms) both;
 }
 
 @keyframes enter {
@@ -51,6 +52,7 @@
 @media (prefers-reduced-motion: reduce) {
   .slide[data-active] {
     animation-duration: 1ms;
+    animation-delay: 0ms;
   }
 }
 

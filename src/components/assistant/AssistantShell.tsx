@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Local SVG exports use native images. */
 import { demoUser } from "@/lib/demoUser";
+import { BranchMarks } from "@/components/BranchMarks/BranchMarks";
 import type { ReactNode } from "react";
 import { Picture, type AssetName } from "@/components/Picture/Picture";
 import styles from "./AssistantShell.module.css";
@@ -7,7 +8,7 @@ import { asset } from "@/lib/basePath";
 
 type Thread = { title: string; active?: boolean };
 type Account = { company: string; name: string; role: string };
-type AccountProps = { account?: Account; companyLogo?: AssetName; roleAvatar?: AssetName };
+type AccountProps = { account?: Account; companyLogo?: AssetName | "branches"; roleAvatar?: AssetName };
 
 const defaultAccount: Account = {
   company: "ООО «Умные и свободные»",
@@ -47,7 +48,7 @@ export function AssistantHeader({ account = defaultAccount, companyLogo, roleAva
           />
         </div>
       </div>
-      <div className={styles.headerRight}>
+      <div className={styles.headerRight} data-branches={companyLogo === "branches" || undefined}>
         <div className={styles.notifications}>
           <span className={styles.iconFrame} data-flip="mail">
             <Icon name="hdr-mail" size={20} />
@@ -62,9 +63,13 @@ export function AssistantHeader({ account = defaultAccount, companyLogo, roleAva
           data-flip-scale=""
         />
         <div className={styles.company} data-flip="company">
-          <span className={companyLogo ? styles.companyLogo : styles.companyAvatar}>
-            <Picture name={companyLogo ?? "assistant/company"} className={styles.companyImage} />
-          </span>
+          {companyLogo === "branches" ? (
+            <span className={styles.branchMarks}><BranchMarks /></span>
+          ) : (
+            <span className={companyLogo ? styles.companyLogo : styles.companyAvatar}>
+              <Picture name={companyLogo ?? "assistant/company"} className={styles.companyImage} />
+            </span>
+          )}
           <div>
             <div className={styles.companyName}>{account.company}</div>
             <div className={styles.accountName}>{account.name}</div>

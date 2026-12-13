@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { HOME_INVOICE, HOME_SALARY, HomeDashboard, type HomeNotice } from "@/slides/small/home/HomeDashboard";
-import { ChatWizard, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
+import { ChatWizard, useWizardPlayback, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
 import { useLater } from "@/components/motion/Camera";
-import { reducedMotion } from "@/components/motion/reducedMotion";
+import { useTapThen } from "@/components/TapCue/tapCue";
+import { AFTER_EXCHANGE } from "../benefits/exchange";
 import { ForecastChart } from "./ForecastChart";
 import s from "./BusinessScreens.module.css";
 
@@ -191,7 +192,7 @@ function ChatSlide({
 function NoticeDashboard({ notice, show }: { notice: HomeNotice; show: boolean }) {
   return (
     <div className={s.notice} data-show={show || undefined}>
-      <HomeDashboard notice={notice} />
+      <HomeDashboard notice={notice} balance={AFTER_EXCHANGE} />
     </div>
   );
 }
@@ -219,46 +220,21 @@ export function SalaryTransfer({ active }: SlideProps) {
     <AssistantShell
       threads={SALARY_THREADS}
       className={asked ? wizardShell(TRANSFER[0]) : undefined}
-      footer={<ChatWizard steps={TRANSFER} state={asked ? "open" : "closed"} step={0} picked={false} />}
+      footer={
+        <>
+          {active && !asked && <span data-cue-busy="" hidden />}
+          <ChatWizard steps={TRANSFER} state={asked ? "open" : "closed"} step={0} picked={false} />
+        </>
+      }
     >
       <AssistantChat history={SALARY_ASK} steps={SALARY_PICK} active={active} startDelay={300} onDone={() => setAsked(true)} />
     </AssistantShell>
   );
 }
 
-/** 95 → 97: форма заполняется сама, без курсора — выбор проявляется, шаги сменяются */
-export function SalarySteps({ active, onDone }: SlideProps) {
-  const [step, setStep] = useState(0);
-  const [picked, setPicked] = useState(false);
-  const [busy, setBusy] = useState(true);
-  useEffect(() => {
-    if (!active) return;
-    if (reducedMotion()) {
-      const id = setTimeout(() => {
-        setStep(2);
-        setPicked(true);
-        onDone();
-      }, 600);
-      return () => clearTimeout(id);
-    }
-    const turn = (to: number) => () => {
-      setStep(to);
-      setPicked(false);
-    };
-    const pick = () => setPicked(true);
-    // выбор — время его увидеть; новый шаг — время прочитать вопрос
-    const plan: [number, () => void][] = [
-      [600, pick],
-      [1600, turn(1)],
-      [2700, pick],
-      [3700, turn(2)],
-      [4800, pick],
-      [5800, () => setBusy(false)],
-      [5900, onDone],
-    ];
-    const ids = plan.map(([t, fn]) => setTimeout(fn, t));
-    return () => ids.forEach(clearTimeout);
-  }, [active, onDone]);
+/** 95 → 97: форма заполняется сама до выбора суммы включительно. */
+export function SalarySteps({ active }: SlideProps) {
+  const { step, picked, ready } = useWizardPlayback(active, TRANSFER);
   return (
     <AssistantShell
       threads={SALARY_THREADS}
@@ -266,8 +242,8 @@ export function SalarySteps({ active, onDone }: SlideProps) {
       footer={
         <>
           {/* пока форма заполняется, слайд занят — «Далее» ждёт */}
-          {active && busy && <span data-cue-busy="" hidden />}
-          <ChatWizard steps={TRANSFER} state="open" step={step} picked={picked} />
+          {active && !ready && <span data-cue-busy="" hidden />}
+          <ChatWizard steps={TRANSFER} state="open" step={step} picked={picked} continued={step === 0 ? "question" : undefined} />
         </>
       }
     >
@@ -276,16 +252,23 @@ export function SalarySteps({ active, onDone }: SlideProps) {
   );
 }
 
-/* 103 → 104: форма складывается в поле, ответы уходят в ленту, «Думаю...» — деньги поступили */
+/* 103 → 104: только после нажатия курсором форма складывается, а ответы уходят в ленту. */
 export function SalaryDone({ active }: SlideProps) {
-  const closing = useLater(active, 60);
+  const ready = useLater(active, 120);
+  const sent = useTapThen(active && ready, "[data-wizard-next]");
+  const last = TRANSFER.length - 1;
   return (
     <AssistantShell
       threads={SALARY_THREADS}
-      className={closing ? undefined : wizardShell(TRANSFER[2])}
-      footer={<ChatWizard steps={TRANSFER} state={closing ? "closing" : "open"} step={2} picked />}
+      className={sent ? undefined : wizardShell(TRANSFER[last])}
+      footer={
+        <>
+          {active && !sent && <span data-cue-busy="" hidden />}
+          <ChatWizard steps={TRANSFER} state={sent ? "closing" : "open"} step={last} picked continued="selection" />
+        </>
+      }
     >
-      <AssistantChat history={[...SALARY_ASK, ...SALARY_PICK]} steps={SALARY_DONE} active={active} startDelay={520} />
+      <AssistantChat history={[...SALARY_ASK, ...SALARY_PICK]} steps={SALARY_DONE} active={active && sent} startDelay={520} />
     </AssistantShell>
   );
 }

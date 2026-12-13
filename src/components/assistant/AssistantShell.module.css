@@ -124,15 +124,22 @@
   height: 40px;
 }
 
-.companyLogo {
-  padding: var(--ksb-company-logo-padding, 3px);
-  border-radius: var(--ksb-company-logo-radius, 0);
-  overflow: hidden;
+/* Сохраняем координаты строки филиалов при раскрытии чата с дашборда. */
+.headerRight[data-branches] {
+  align-self: flex-start;
 }
 
-.companyLogo .companyImage {
-  width: var(--ksb-company-logo-size, 34px);
-  height: var(--ksb-company-logo-size, 34px);
+.headerRight[data-branches] .divider {
+  height: 24px;
+}
+
+.branchMarks {
+  padding: 3px;
+}
+
+.companyLogo {
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .companyName {

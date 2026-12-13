@@ -24,6 +24,21 @@
   grid-template-columns: 1fr 1fr;
 }
 
+/* Кнопки и прокручиваемые списки внутри слайда доступны поверх зон листания. */
+.screen:has([data-active] [data-slide-action]) {
+  z-index: 11;
+  pointer-events: none;
+}
+
+.screen:has([data-active] [data-slide-action]) [data-active] {
+  pointer-events: none;
+}
+
+.screen [data-active] [data-slide-action] button,
+.screen [data-active] [data-slide-action][tabindex="0"] {
+  pointer-events: auto;
+}
+
 .zone {
   appearance: none;
   border: 0;

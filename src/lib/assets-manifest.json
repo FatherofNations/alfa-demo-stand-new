@@ -324,34 +324,29 @@
     "height": 52,
     "alpha": true
   },
-  "feed/union": {
-    "width": 52,
-    "height": 52,
-    "alpha": true
-  },
   "feedback/wash": {
     "width": 380,
     "height": 310,
     "alpha": true
   },
   "final/background-desktop": {
-    "width": 680,
+    "width": 1360,
     "height": 800,
     "alpha": false
   },
   "final/background": {
-    "width": 499,
+    "width": 997,
     "height": 800,
     "alpha": false
   },
   "final/planet-desktop": {
     "width": 2120,
-    "height": 510,
+    "height": 528,
     "alpha": true
   },
   "final/planet": {
     "width": 1394,
-    "height": 504,
+    "height": 628,
     "alpha": true
   },
   "home/bank-cards": {
@@ -480,11 +475,6 @@
     "alpha": true
   },
   "ksb-boss/company-4": {
-    "width": 40,
-    "height": 40,
-    "alpha": true
-  },
-  "ksb-boss/company-5": {
     "width": 40,
     "height": 40,
     "alpha": true
@@ -750,12 +740,12 @@
     "alpha": true
   },
   "welcome/background-desktop": {
-    "width": 680,
+    "width": 1360,
     "height": 800,
     "alpha": false
   },
   "welcome/background": {
-    "width": 499,
+    "width": 997,
     "height": 800,
     "alpha": false
   },
@@ -786,12 +776,12 @@
   },
   "welcome/planet-desktop": {
     "width": 2120,
-    "height": 445,
+    "height": 463,
     "alpha": true
   },
   "welcome/planet": {
     "width": 1394,
-    "height": 280,
+    "height": 404,
     "alpha": true
   }
 }

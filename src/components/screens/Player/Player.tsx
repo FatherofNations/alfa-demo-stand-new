@@ -42,8 +42,8 @@ export function Player({ scenario, index, onNext, onPrev, persona, onRestart }: 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Пробел активирует кнопку перезапуска, когда она в фокусе.
-      if (e.key === " " && e.target instanceof HTMLButtonElement && e.target.hasAttribute("data-player-restart")) return;
+      // Пробел нажимает кнопку в фокусе, в том числе внутри слайда.
+      if (e.key === " " && e.target instanceof HTMLButtonElement) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
         next();

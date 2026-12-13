@@ -24,6 +24,7 @@ export function LoginPage({
   onScanned?: () => void;
   children?: ReactNode;
 }) {
+  const signingIn = scan || scanned;
   return (
     <div className={styles.page}>
       {gradient}
@@ -114,9 +115,16 @@ export function LoginPage({
             <FaceId className={styles.faceId} play={scan} done={scanned} onComplete={onScanned} />
           </div>
           <h1 className={styles.heading}>Альфа ID</h1>
-          <span className={styles.action} data-login-action>
+          <button
+            type="button"
+            className={styles.action}
+            data-login-action
+            data-cue-busy={signingIn || undefined}
+            disabled={signingIn}
+            tabIndex={-1}
+          >
             {buttonLabel}
-          </span>
+          </button>
         </div>
         <OtherMethods />
       </div>

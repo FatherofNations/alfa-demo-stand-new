@@ -6,6 +6,7 @@ import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { POINTS_STEPS, POINTS_THREADS } from "@/slides/small/assistant/PointsScreen";
 import { BenefitsPage } from "./BenefitsPage";
+import { AFTER_EXCHANGE } from "./exchange";
 import { RublesModal } from "./RublesModal";
 import s from "./BenefitsScreen.module.css";
 
@@ -34,11 +35,11 @@ export function RublesForm() {
   );
 }
 
-/** Обмен прошёл — в той же панели «Получено 3 000 ₽» */
+/** Обмен прошёл — в панели подтверждение, на странице уже обновились оба остатка. */
 export function RublesDone() {
   return (
     <div className={s.page}>
-      <BenefitsPage />
+      <BenefitsPage balance={AFTER_EXCHANGE} />
       <RublesModal state="done" />
     </div>
   );

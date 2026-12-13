@@ -1,16 +1,26 @@
 .accountsChat {
-  --ksb-chat-offset: 7px;
-  --ksb-chat-bottom: 152px;
+  --ksb-chat-offset: 7.5px;
   --assistant-message-bottom: 5px;
   --assistant-suggestions-gap: 0px;
+}
+
+/* Ширина поля и формы совпадает с колонкой сообщений и на широких экранах. */
+.accountsChat footer {
+  padding-inline: calc(50% - 412px);
+}
+
+.accountsInset {
+  --ksb-chat-bottom: 152px;
+}
+
+.reminderInset {
+  --ksb-chat-bottom: 124px;
+  --chat-rise: 0.58s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .riskChat {
   --ksb-chat-offset: -7.5px;
   --ksb-chat-bottom: 180px;
   --assistant-message-bottom: 0px;
-  --ksb-company-logo-size: 40px;
-  --ksb-company-logo-padding: 0px;
-  --ksb-company-logo-radius: 12px;
   --ksb-role-label-max-width: 112px;
 }

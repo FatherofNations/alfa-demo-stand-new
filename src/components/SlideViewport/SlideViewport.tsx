@@ -2,7 +2,7 @@
 
 import { prototypeCursor } from "@/components/TapCue/cursorMotion";
 import { isRecording } from "@/components/TapCue/cursorRecord";
-import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { PageFrame } from "@/components/PageFrame/PageFrame";
 import { SkeletonCurtain } from "@/components/Skeleton/SkeletonCurtain";
@@ -49,6 +49,8 @@ const WARMUP = 150;
 function playing(slide: HTMLElement) {
   return slide.getAnimations({ subtree: true }).some((animation) => {
     if (animation.playState !== "running") return false;
+    // Наведение и просмотр подробностей уже показанной карточки не блокируют плеер.
+    if (animation.effect instanceof KeyframeEffect && animation.effect.target?.closest("[data-slide-action]")) return false;
     const timing = animation.effect?.getComputedTiming();
     return timing ? Number.isFinite(Number(timing.endTime)) : false;
   });
@@ -57,7 +59,7 @@ function playing(slide: HTMLElement) {
 /** Идёт ли на слайде что-то: конечные анимации или ролик (не зацикленный) */
 function busy(slide: HTMLElement) {
   if (playing(slide)) return true;
-  // курсор цепочки кликов (tapChain) движется по кадрам, без WAAPI
+  // Между кликами цепочки и во время подготовки ответа следующая цель ещё не готова.
   if (slide.querySelector("[data-cue-busy]")) return true;
   for (const video of slide.querySelectorAll("video")) {
     if (!video.paused && !video.ended && !video.loop) return true;
@@ -227,6 +229,9 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
   useSlideLock(root, current.gen, auto, onNext, currentSlide?.autoAt !== undefined, !!currentSlide?.hideCursor);
 
   const layers = view.leaving ? [view.leaving, view.current] : [view.current];
+  const exitMs = view.leaving && view.leaving.index + 1 === current.index
+    ? slides[view.leaving.index]?.exitMs
+    : undefined;
 
   return (
     <div
@@ -247,6 +252,8 @@ export function SlideViewport({ slides, index, onNext, onPrev, onDone = onNext, 
           <div
             key={`${slide.id}:${shown.gen}`}
             className={styles.slide}
+            style={active && exitMs ? { "--slide-delay": `${exitMs}ms` } as CSSProperties : undefined}
+            data-exiting={!active && exitMs ? "" : undefined}
             data-active={active || undefined}
             data-enter={slide.enter}
             onAnimationEnd={active ? onEntered : undefined}

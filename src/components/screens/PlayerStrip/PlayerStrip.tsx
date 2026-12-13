@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import hint from "@/components/PlayerControls/NextHint.module.css";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useNavLocked, useTapNext } from "@/components/TapCue/tapCue";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
@@ -8,9 +9,6 @@ import { asset } from "@/lib/basePath";
 import { usePageFit } from "@/lib/usePageFit";
 import { keepsCursor, type Scenario } from "@/scenarios";
 import styles from "./PlayerStrip.module.css";
-
-/** Через сколько мс без нажатия на первом экране кнопка «вперёд» начинает пульсировать */
-const HINT_DELAY = 5000;
 
 type PlayerStripProps = {
   scenario: Scenario;
@@ -20,15 +18,17 @@ type PlayerStripProps = {
   /** Назад; на первом слайде — возврат к выбору сегмента */
   onPrev: () => void;
   onRestart: () => void;
+  /** Оставить стрелку на последнем слайде, если за ним есть продолжение. */
+  hasContinuation?: boolean;
 };
 
 /**
  * Основной плеер (Figma 6953:179626): интерфейс на всю ширину экрана, под ним — чёрная
- * полоса с кнопками: слева «заново» (к выбору сегмента), справа ← и →.
+ * полоса с кнопками: слева «На главную» (к выбору сегмента), справа ← и →.
  * Страница занимает всю площадь над полосой при любых пропорциях окна: лишнее место
  * уходит в ширину или высоту страницы (см. usePageFit), пустых полей нет.
  */
-export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: PlayerStripProps) {
+export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart, hasContinuation }: PlayerStripProps) {
   const screen = useRef<HTMLDivElement>(null);
   usePageFit(screen);
 
@@ -56,18 +56,7 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
   }, [next, prev]);
 
   const isFirst = index === 0;
-  const isLast = index === scenario.slides.length - 1;
-
-  // первый экран (вход с Face ID): ведущий 5 с не жмёт «вперёд» — кнопка пульсирует, подсказывает
-  // каждое попадание на первый экран — новый отсчёт (вернулись назад — снова ждём 5 с)
-  const visit = useMemo(() => ({ first: isFirst, scenario }), [isFirst, scenario]);
-  const [hintFor, setHintFor] = useState<object | null>(null);
-  useEffect(() => {
-    if (!visit.first) return;
-    const id = setTimeout(() => setHintFor(visit), HINT_DELAY);
-    return () => clearTimeout(id);
-  }, [visit]);
-  const hint = isFirst && hintFor === visit;
+  const isLast = !hasContinuation && index === scenario.slides.length - 1;
 
   return (
     <div className={styles.root}>
@@ -88,10 +77,10 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
             type="button"
             className={`${styles.button} ${styles.glass}`}
             onClick={onRestart}
-            aria-label="К выбору сегмента"
+            aria-label="На главную"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/svg/player/arrow-triangle-round-cw.svg")} alt="" draggable={false} />
+            <img src={asset("/svg/welcome/house-line.svg")} alt="" draggable={false} />
           </button>
         </div>
         <div className={styles.group}>
@@ -105,8 +94,7 @@ export function PlayerStrip({ scenario, index, onNext, onPrev, onRestart }: Play
           </button>
           <button
             type="button"
-            className={`${styles.button} ${styles.solid} ${styles.next}`}
-            data-hint={hint || undefined}
+            className={`${styles.button} ${styles.solid} ${styles.next} ${hint.forward}`}
             data-finish={isLast || undefined}
             onClick={next}
             disabled={locked}

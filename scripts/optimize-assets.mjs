@@ -25,6 +25,7 @@ const gradientsOnly = process.argv.includes("--gradients");
 const gradients = new Set([
   "welcome/background", "welcome/background-desktop", "player/background",
   "final/background", "final/background-desktop", "login/gradient",
+  "welcome/planet", "welcome/planet-desktop", "final/planet", "final/planet-desktop",
   "onboarding/bg-hello", "onboarding/bg-persona", "onboarding/bg-setup",
   "onboarding-ksb/bg-orb-appear", "onboarding-ksb/bg-form",
   "onboarding-ksb/bg-benefits", "onboarding-ksb/bg-setup",
@@ -73,11 +74,13 @@ for await (const file of walk(SRC)) {
   const avifOut = `${base}.avif`;
   const webpOut = `${base}.webp`;
   const gradient = gradients.has(key);
+  // На мелких контрастных знаках банков важно сохранить каждый исходный пиксель.
+  const lossless = gradient || key === "ksb-boss/companies";
   if (gradientsOnly ? !gradient : (await isFresh(file, avifOut)) && (await isFresh(file, webpOut))) continue;
 
   const [avif, webp] = await Promise.all([
-    img.clone().avif(gradient ? { lossless: true, effort: 4 } : { quality: 62, effort: 6, chromaSubsampling: "4:4:4" }).toFile(avifOut),
-    img.clone().webp(gradient ? { lossless: true, effort: 5 } : { quality: 82, effort: 6, alphaQuality: 90, smartSubsample: true }).toFile(webpOut),
+    img.clone().avif(lossless ? { lossless: true, effort: 4 } : { quality: 62, effort: 6, chromaSubsampling: "4:4:4" }).toFile(avifOut),
+    img.clone().webp(lossless ? { lossless: true, effort: 5 } : { quality: 82, effort: 6, alphaQuality: 90, smartSubsample: true }).toFile(webpOut),
   ]);
   const original = (await stat(file)).size;
   total += avif.size + webp.size;

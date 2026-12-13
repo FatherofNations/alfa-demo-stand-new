@@ -111,11 +111,6 @@
   padding: 3px;
 }
 
-.marksImage {
-  width: 34px;
-  height: 34px;
-}
-
 .companyPerson {
   color: var(--secondary);
   font-size: 12px;
@@ -193,7 +188,34 @@
 
 .content {
   position: absolute;
-  inset: 80px 52px 0 300px;
+  inset: 64px 0 0 248px;
+  container-type: size;
+  overflow: hidden;
+}
+
+.contentBody {
+  padding: 16px 52px 0;
+}
+
+/* Между шапкой и строкой поиска центрируем раздел «Счета» вместе с вкладками.
+   До вкладок 308px (16 + 44 + 24 + 192 + 32), оставляем минимум 16px сверху. */
+.content[data-bank-focus] .contentBody {
+  transform: translateY(clamp(-292px, calc(50cqh - 50% - 154px), 0%));
+}
+
+.content[data-bank-focus] .table tr {
+  /* Кроме строк в разделе есть вкладки, фильтры, рамка и внешние отступы. */
+  height: clamp(34px, calc((100cqh - 162px) / var(--bank-rows)), 48px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .content[data-bank-focus="scroll"] .contentBody {
+    animation: scroll-to-banks 1.16s cubic-bezier(0.45, 0, 0.18, 1) 460ms backwards;
+  }
+}
+
+@keyframes scroll-to-banks {
+  from { transform: translateY(0); }
 }
 
 .actions,
@@ -862,7 +884,7 @@
   background: #ef3124;
 }
 
-.bankRows {
+.content[data-bank-focus="scroll"] .bankRows {
   animation: show-bank-rows 260ms ease-out both;
 }
 
@@ -872,7 +894,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bankRows {
+  .content[data-bank-focus="scroll"] .bankRows {
     animation: none;
   }
 }

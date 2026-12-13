@@ -30,10 +30,10 @@ export function BakedPlanet({
   return (
     <>
       <div className={styles.tablet} aria-hidden>
-        <Picture name={name} className={styles.planet} style={{ top: px(top), height: px(900 - top) }} priority />
+        <Picture name={name} className={styles.planet} style={{ top: px(top) }} priority />
       </div>
       <div className={styles.desktop} aria-hidden>
-        <Picture name={desktop} className={styles.planet} style={{ top: px(desktopTop), height: px(1150 - desktopTop) }} priority />
+        <Picture name={desktop} className={styles.planet} style={{ top: px(desktopTop) }} priority />
       </div>
     </>
   );

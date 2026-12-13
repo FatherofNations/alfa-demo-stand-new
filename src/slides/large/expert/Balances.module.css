@@ -17,6 +17,26 @@
   --assistant-suggestions-gap: 0px;
 }
 
+.balances {
+  composes: chat;
+  --account-row: 57px;
+  --accounts-min: calc(6 * var(--account-row));
+  /* Высота вне списка: оболочка 242, история 116, шапка 125, итог и действия 140. */
+  --chat-space: 623px;
+  /* На невысоком экране сохраняем «Сегодня» и шесть строк. Недостающее
+     место берём из зазоров в чате, прежде всего над полем ввода. */
+  --trim: max(0rem, (var(--chat-space) + var(--accounts-min) - var(--page-h, 900rem)) / 6);
+  --ksb-chat-bottom: calc(156px - 4 * var(--trim));
+}
+
+.balances [data-msg="user"] {
+  padding-top: calc(32px - var(--trim));
+}
+
+.balances [data-msg="suggestions"] {
+  padding-top: calc(24px - var(--trim));
+}
+
 /* поле выросло в форму (низ ленты в кадре 7293:157407 — y 666) — лента поднимается вместе с ним */
 .formOpen {
   --ksb-chat-bottom: 234px;

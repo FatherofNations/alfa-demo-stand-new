@@ -48,6 +48,29 @@ function smallOrder(a, b) {
 }
 
 const files = [];
+// Загружаем тяжёлые модули только на страницах 3D-проб.
+const gameRoutes = ["ice-3d", "ice-awards", "games", "offices"];
+const gameChunks = new Set();
+async function loadModules(pathname) {
+  try {
+    return JSON.parse(await readFile(pathname, "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return {};
+  }
+}
+// Webpack uses a shared manifest. Turbopack uses a manifest per route.
+const shared = await loadModules(path.resolve(out, "../.next/react-loadable-manifest.json"));
+for (const route of gameRoutes) {
+  const manifest = path.resolve(out, "../.next/server/app", route, "page/react-loadable-manifest.json");
+  const modules = Object.values(await loadModules(manifest));
+  for (const [source, entry] of Object.entries(shared)) {
+    if (source.startsWith(`app/${route}/`)) modules.push(entry);
+  }
+  for (const { files } of modules) {
+    for (const file of files) gameChunks.add("/_next/" + file);
+  }
+}
 for await (const entry of walk(out)) {
   if (!excluded.has(entry.url) && !/\.(html|txt|map)$/i.test(entry.url)) files.push(entry);
 }
@@ -61,6 +84,10 @@ const bytes = {};
 for (const { file, url } of files) {
   const data = await readFile(file);
   hash.update(`${url}\0${data.length}\0`).update(data);
+  if (
+    gameChunks.has(url) ||
+    gameRoutes.some((route) => url.startsWith(`/${route}/`) || url.startsWith(`/_next/static/chunks/app/${route}/`))
+  ) continue;
   groups[group(url)].push(url);
   if (url.endsWith(".avif")) avif.push(url);
   if (url.endsWith(".webp")) webp.push(url);

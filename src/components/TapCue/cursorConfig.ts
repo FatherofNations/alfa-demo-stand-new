@@ -2,12 +2,12 @@ import type { CursorTuning } from "@/components/CursorLab/cursorSim";
 
 /** Фиксированный профиль стенда. Локальные настройки Playground на него не влияют. */
 export const PROTOTYPE_TUNING: CursorTuning = {
-  speed: 1.3,
-  weight: 0.6,
-  inertia: 0.4,
-  bend: 1,
-  turn: 0.8,
-  dip: 22,
+  speed: 1.25,
+  weight: 1,
+  inertia: 0.7,
+  bend: 1.6,
+  turn: 1,
+  dip: 44,
   wave: 150,
   size: 1.25,
 };

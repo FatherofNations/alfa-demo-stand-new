@@ -4,6 +4,7 @@ import { type CSSProperties } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import type { AssetName } from "@/lib/assetFormat";
 import { asset } from "@/lib/basePath";
+import { BEFORE_EXCHANGE, type ExchangeBalance } from "../benefits/exchange";
 import s from "./HomeDashboard.module.css";
 
 export type HomeNotice = { text: string; action: string; icon?: "more" | "pay" };
@@ -45,11 +46,6 @@ const extras = [
   ["Депозиты", "safebox"],
 ] as const;
 
-const balances = [
-  { icon: "ruble", value: "570 880,95 ₽", description: "1 счёт" },
-  { icon: "percent", value: "5 000 000 ₽", description: "Бесплатно на тарифе" },
-] as const;
-
 const tabs = ["Ваш бизнес", "Сводка", "Мои продукты", "Тарифы", "Моя отрасль"];
 const filters = ["Дела в работе", "Настроить банк", "Быстрые действия", "Новый продукт"];
 
@@ -71,7 +67,11 @@ function Icon({ name, size = 20, className }: { name: string; size?: number; cla
 }
 
 /** Меню предпринимателя — одно на все его экраны (главная, «Альфа-Выгодно» и т. д.) */
-export function EntrepreneurSidebar({ className }: { className?: string }) {
+export function EntrepreneurSidebar({ className, balance }: { className?: string; balance: ExchangeBalance }) {
+  const balances = [
+    { icon: "ruble", value: balance.rubles, description: "1 счёт" },
+    { icon: "percent", value: "5 000 000 ₽", description: "Бесплатно на тарифе" },
+  ];
   return (
     <aside className={className ? `${s.sidebar} ${className}` : s.sidebar} data-part="sidebar">
       <div className={s.brand} data-flip="brand" role="img" aria-label="Альфа-Бизнес">
@@ -99,7 +99,7 @@ export function EntrepreneurSidebar({ className }: { className?: string }) {
               <Icon name={`menu-${icon}`} />
               {label}
               {icon === "bonuses" && (
-                <span className={s.loyalty}>100<Icon name="menu-bonuses" /></span>
+                <span className={s.loyalty}>{balance.points}<Icon name="menu-bonuses" /></span>
               )}
             </li>
           ))}
@@ -439,12 +439,14 @@ function RatingMorph({ open }: { open: boolean }) {
 
 export function HomeDashboard({
   className,
+  balance = BEFORE_EXCHANGE,
   notice = HOME_POINTS,
   scrollY = 0,
   feed = "lapas",
   overlay,
 }: {
   className?: string;
+  balance?: ExchangeBalance;
   notice?: HomeNotice;
   /** Сдвиг прокручиваемого контента в пикселях Figma. */
   scrollY?: number;
@@ -457,7 +459,7 @@ export function HomeDashboard({
       <div className={s.viewport}>
         {/* свечение под вкладками уезжает вместе с контентом при прокрутке */}
         <div className={s.glow} aria-hidden="true" data-scroll-with="" />
-        <EntrepreneurSidebar />
+        <EntrepreneurSidebar balance={balance} />
         <Topbar />
         <main className={s.content} data-part="content">
           <nav className={s.tabs} aria-label="Ваш бизнес">

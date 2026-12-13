@@ -8,6 +8,7 @@ import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, useLater } from "@/components/motion/Camera";
 import { SALARY_HISTORY, SALARY_THREADS } from "@/slides/small/assistant/BusinessScreens";
+import { AFTER_EXCHANGE } from "../benefits/exchange";
 import { HOME_FEED_SCROLL, HOME_SALARY, HomeDashboard } from "./HomeDashboard";
 import s from "./HomeScreens.module.css";
 
@@ -39,6 +40,7 @@ export function FeedLapas({ active }: SlideProps) {
         <div className={s.page}>
           <Scroll>
             <HomeDashboard
+              balance={AFTER_EXCHANGE}
               notice={HOME_SALARY}
               scrollY={scrolled ? HOME_FEED_SCROLL : 0}
               feed="lapas"
@@ -63,7 +65,7 @@ export function FeedRating({ active }: SlideProps) {
   const open = useLater(active, 120);
   return (
     <div className={s.page}>
-      <HomeDashboard notice={HOME_SALARY} scrollY={HOME_FEED_SCROLL} feed="lapas" overlay={open ? "rated" : "rating"} />
+      <HomeDashboard balance={AFTER_EXCHANGE} notice={HOME_SALARY} scrollY={HOME_FEED_SCROLL} feed="lapas" overlay={open ? "rated" : "rating"} />
     </div>
   );
 }
