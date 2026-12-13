@@ -19,10 +19,17 @@
   --safe: max(4.5dvh, 26PX, var(--safe-bottom));
   --control: clamp(44PX, 5.3dvh, 66PX);
   isolation: isolate;
-  overflow: hidden;
   background: #080d14;
   color: white;
   font-size: clamp(15PX, 1.88dvh, 23PX);
+}
+/* Overscan belongs to the media, never to the navigation. In particular
+   focusing a button must not scroll an oversized video, even when hidden. */
+.tour,
+.stage,
+.poster {
+  overflow: hidden;
+  overflow: clip;
 }
 .stage {
   touch-action: none;
@@ -38,17 +45,34 @@
 .stage > * {
   pointer-events: none;
 }
+/* These are the full recorded sensor sizes, including extra scenery.
+   Crop at the viewport only. The snow layer paints the visible area. */
 .stage video,
 .poster img {
-  object-fit: cover;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  max-width: none;
+  width: min(240dvh, 206.37433vw);
+  height: min(150dvh, 128.98396vw);
+}
+@media (max-aspect-ratio: 4/5) {
+  .stage video,
+  .poster img {
+    width: 100%;
+    height: 250vw;
+  }
 }
 .stage video {
   visibility: hidden;
 }
+.tour[data-render="3d"] video {
+  display: none;
+}
 .tour[data-render="film"] video {
   visibility: visible;
 }
-.tour:not([data-render="3d"]) canvas {
+.tour:not([data-render="3d"]) [data-office-camera],
+.tour:not([data-render="film"]) [data-office-snow] {
   visibility: hidden;
 }
 .poster {
@@ -170,13 +194,20 @@
   display: inline-block;
   width: 2.7em;
   height: 2.7em;
-  background: radial-gradient(ellipse at bottom, #303441, #05080e 80%);
-  background-color: #10151d;
-  background-size: 107% auto;
-  background-position: 50% 35%;
-  background-repeat: no-repeat;
+  background: radial-gradient(ellipse at bottom, #814335, #241b21 80%);
   border-radius: 50%;
   box-shadow: inset 0 0 0 1PX #fff2;
+}
+.avatar[data-portrait="large"] {
+  background: radial-gradient(ellipse at bottom, #3e617a, #101c32 80%);
+}
+.avatar > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 85% auto;
+  background-position: 50% 50%;
 }
 .choices {
   position: absolute;
@@ -322,7 +353,29 @@
     bottom: max(var(--safe), min(11%, 50% - 41.8vw - 5.2em));
   }
 }
-@media (max-height: 520px) and (orientation: landscape) {
+/* Short windows have less free space between the desk and the controls. */
+@media (max-height: 520px), (max-width: 700px) and (min-aspect-ratio: 11/10) {
+  .tour {
+    --safe: max(12PX, var(--safe-bottom));
+    --pad: 3vw;
+    --nav: 12PX;
+    font-size: 14PX;
+  }
+  .change {
+    font-size: 14PX;
+  }
+  .caption p {
+    font-size: 13PX;
+  }
+  .caption h1 {
+    font-size: clamp(18PX, 5.2vw, 25PX);
+  }
+  .footer {
+    gap: 1.4dvh;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 11/10),
+  (max-width: 700px) and (min-aspect-ratio: 11/10) {
   .footer {
     align-items: flex-end;
     flex-direction: row;
@@ -333,14 +386,26 @@
   .caption h1 {
     font-size: clamp(18PX, 3.8vw, 32PX);
   }
-  .tour {
-    --safe: 14PX;
-    --pad: 3vw;
-    --nav: 12PX;
-    font-size: 14PX;
-  }
+}
+@media (max-width: 465px) and (max-height: 520px) {
+  .choice,
   .change {
-    font-size: 14PX;
+    font-size: 13PX;
+    gap: 0.5em;
+    padding-right: 0.8em;
+  }
+  .choice[data-person="large"] {
+    top: max(var(--safe-top), var(--nav));
+  }
+  .tour[data-stop="street"] .pill {
+    padding-inline: 12PX;
+  }
+  .tour[data-stop="street"] .pill span,
+  .change svg {
+    display: none;
+  }
+  .caption h1 {
+    font-size: min(5.2vw, 18PX);
   }
 }
 @media (prefers-reduced-motion: reduce) {

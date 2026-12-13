@@ -16,11 +16,9 @@ type Id = keyof typeof people;
 
 function Avatar({ id }: { id: Id }) {
   return (
-    <span
-      aria-hidden="true"
-      className={styles.avatar}
-      style={{ backgroundImage: "url(" + asset("/assets/welcome/person-" + id + "-desktop.webp") + ")" }}
-    />
+    <span aria-hidden="true" className={styles.avatar} data-portrait={id}>
+      <span style={{ backgroundImage: "url(" + asset("/offices/" + id + ".webp") + ")" }} />
+    </span>
   );
 }
 
@@ -33,7 +31,7 @@ function nearest(t: number): Stop {
 type Drag = { x: number; y: number; at: number; pointer: number; axis?: "x" | "y" };
 
 export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }) {
-  const { mode, view, canvas, video, engine, slider, go, cancelTrip } = useTour(initial, auto);
+  const { mode, view, canvas, video, weather, engine, slider, go, cancelTrip } = useTour(initial, auto);
   const [hover, setHover] = useState<Id | null>(null);
   const drag = useRef<Drag | null>(null);
   const { target, phase } = view,
@@ -41,7 +39,6 @@ export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }
     ready = mode !== "loading";
   const next = target === "small" ? "large" : "small";
   const outside = target === "street" && idle;
-  const recorded = mode === "static" || mode === "film";
 
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -78,7 +75,7 @@ export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }
     if (!d) {
       if (e.pointerType === "mouse") {
         game?.aim((2 * e.clientX) / w - 1, 1 - (2 * e.clientY) / h);
-        setHover(outside ? officeAt(e.clientX, e.clientY, w, h, recorded) : null);
+        setHover(outside ? officeAt(e.clientX, e.clientY, w, h) : null);
       }
       return;
     }
@@ -105,13 +102,7 @@ export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }
       } else go(nearest(game.progress()));
     } else if (!idle) game?.pause();
     else if (outside) {
-      const at = officeAt(
-        e.clientX,
-        e.clientY,
-        e.currentTarget.clientWidth,
-        e.currentTarget.clientHeight,
-        recorded,
-      );
+      const at = officeAt(e.clientX, e.clientY, e.currentTarget.clientWidth, e.currentTarget.clientHeight);
       if (at) go(at);
     }
     setHover(null);
@@ -144,6 +135,7 @@ export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }
       >
         <canvas ref={canvas} aria-hidden="true" data-office-camera />
         <video ref={video} aria-hidden="true" playsInline muted preload="none" disablePictureInPicture />
+        <canvas ref={weather} aria-hidden="true" data-office-snow />
         {(!ready || mode === "static") && <Poster stop={target} loading={!ready} />}
       </div>
       <div className={styles.shade} />
@@ -153,10 +145,11 @@ export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }
             <header className={styles.header}>
               <button
                 className={styles.pill}
+                aria-label={target === "street" ? "К выбору сегмента" : undefined}
                 onClick={() => navigate(target === "street" ? "start" : target + "/dashboard")}
               >
                 <ArrowRightIcon className={styles.flip} />
-                {target === "street" ? "К выбору сегмента" : "Дашборд"}
+                <span>{target === "street" ? "К выбору сегмента" : "Дашборд"}</span>
               </button>
               {target !== "street" && (
                 <button className={styles.pill} onClick={() => go("street")}>

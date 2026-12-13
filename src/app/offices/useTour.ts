@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/basePath";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { playFilm, type Control, type Events, type Phase } from "./flight";
-import { stops, tripDuration, type Stop } from "./path";
+import { phoneMedia, stops, tripDuration, type Stop } from "./path";
 import { createScene } from "./scene";
+import { filmSnow } from "./filmSnow";
 
 type Mode = "loading" | "3d" | "static" | "film";
 type View = { target: Stop; phase: Phase };
@@ -13,6 +14,7 @@ export function useTour(initial: Stop, auto: boolean) {
   const [view, setView] = useState<View>({ target: initial, phase: "idle" });
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const weather = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Control | null>(null);
   const slider = useRef<HTMLInputElement>(null);
   const delayed = useRef(0);
@@ -38,7 +40,7 @@ export function useTour(initial: Stop, auto: boolean) {
     const abort = new AbortController();
     const film = video.current!;
     let disposed = false;
-    const portrait = window.matchMedia("(max-aspect-ratio: 89/100)");
+    const portrait = window.matchMedia(phoneMedia);
     const timeout = window.setTimeout(fallback, 5000);
     const events: Events = {
       onState: change,
@@ -86,7 +88,10 @@ export function useTour(initial: Stop, auto: boolean) {
         film.currentTime = wanted;
         return;
       }
-      if (!film.seeking) attach(playFilm(film, current.current, { ...events, onError: filmUnavailable }), "film");
+      if (!film.seeking) {
+        const snow = weather.current ? filmSnow(weather.current, portrait.matches) : undefined;
+        attach(playFilm(film, current.current, { ...events, onError: filmUnavailable }, snow), "film");
+      }
     }
 
     function loadFilm() {
@@ -141,5 +146,5 @@ export function useTour(initial: Stop, auto: boolean) {
     };
   }, [initial]);
 
-  return { mode, view, canvas, video, engine, slider, go, cancelTrip };
+  return { mode, view, canvas, video, weather, engine, slider, go, cancelTrip };
 }

@@ -17,13 +17,14 @@ export type Events = {
 };
 
 type View = {
-  draw(position: number, x: number, y: number): void;
+  draw(position: number, x: number, y: number, seconds: number, shutter: number): void;
+  ambient?(position: number): boolean;
   dispose(): void;
   resize?(): void;
 };
 
 // The same transport drives the WebGL camera and, if the GPU is unavailable,
-// a pre-render of that very path. Idle views do not need a continuous RAF.
+// a pre-render of that very path. Only an animated view needs an idle RAF.
 export function flight(surface: HTMLElement, initial: Stop, events: Events, view: View): Control {
   let pos: number = stops[initial];
   let destination = initial;
@@ -38,6 +39,8 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
     dy = 0,
     x = 0,
     y = 0;
+  let elapsed = 0,
+    lastPaint = -Infinity;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function status(next: Phase) {
@@ -49,15 +52,21 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
     if (!disposed && !id) id = requestAnimationFrame(tick);
   }
 
-  function draw() {
-    view.draw(pos, x, y);
+  let stationary = false;
+  function draw(frameMs = 0) {
+    // Limit the virtual shutter to 1/120 s. Seeking, pausing and coming
+    // back from a background tab always give a completely sharp view.
+    const shutter =
+      phase === "moving" && frameMs > 0 && frameMs < 100 ? Math.min(1, 1000 / (120 * frameMs)) : 0;
+    view.draw(pos, x, y, elapsed, shutter);
     events.onPosition(pos);
   }
 
   function tick(now: number) {
     id = 0;
     if (disposed) return;
-    const dt = Math.min(0.09, Math.max(0, now - last) * 0.001);
+    const frameMs = now - last;
+    const dt = Math.min(0.09, Math.max(0, frameMs) * 0.001);
     last = now;
     if (phase === "moving") {
       start ??= now;
@@ -86,18 +95,28 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
       x = dx;
       y = dy;
     }
+    const ambient = !motion.matches && phase === "idle" && view.ambient?.(pos);
+    if (!motion.matches && phase !== "paused") elapsed += dt;
+    const reuse = !!ambient && !settling;
+    if (reuse && stationary && now - lastPaint < 1000 / 30 - 1) {
+      invalidate();
+      return;
+    }
+    stationary = reuse;
+    lastPaint = now;
     try {
-      draw();
+      draw(frameMs);
     } catch (error) {
       console.error(error);
       events.onError();
       return;
     }
-    if (phase === "moving" || settling) invalidate();
+    if (phase === "moving" || settling || ambient) invalidate();
   }
 
   function go(target: Stop) {
     if (disposed || (phase === "moving" && destination === target && !motion.matches)) return;
+    stationary = false;
     destination = target;
     from = pos;
     start = null;
@@ -133,7 +152,10 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
   }
 
   function skip() {
-    if (!motion.matches) return;
+    if (!motion.matches) {
+      invalidate();
+      return;
+    }
     dx = dy = x = y = 0;
     if (phase !== "idle") go(destination);
     invalidate();
@@ -141,6 +163,7 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
 
   const observer = new ResizeObserver(() => {
     if (!disposed) {
+      stationary = false;
       view.resize?.();
       invalidate();
     }
@@ -157,6 +180,7 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
 
   view.resize?.();
   draw();
+  if (!motion.matches && view.ambient?.(pos)) invalidate();
   observer.observe(surface);
   motion.addEventListener("change", skip);
   return { go, pause, seek, aim, destroy, progress: () => pos };
@@ -164,14 +188,24 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
 
 // While a frame is being decoded, retain just the most recent request.
 // Continually changing currentTime before seeked can starve video on iOS.
-export function playFilm(video: HTMLVideoElement, initial: Stop, events: Events) {
+export function playFilm(
+  video: HTMLVideoElement,
+  initial: Stop,
+  events: Events,
+  weather?: (t: number, seconds: number) => void,
+) {
+  let seconds = 0;
   let requested = (stops[initial] * tripDuration) / 1000;
   function show() {
-    if (!video.seeking && Math.abs(requested - video.currentTime) > 0.012) video.currentTime = requested;
+    if (video.seeking) return;
+    weather?.(clamp((video.currentTime * 1000) / tripDuration), seconds);
+    if (Math.abs(requested - video.currentTime) > 0.012) video.currentTime = requested;
   }
   video.addEventListener("seeked", show);
   return flight(video, initial, events, {
-    draw(t) {
+    ambient: weather ? (t) => t === stops.street : undefined,
+    draw(t, _x, _y, elapsed) {
+      seconds = elapsed;
       requested = (t * tripDuration) / 1000;
       show();
     },
