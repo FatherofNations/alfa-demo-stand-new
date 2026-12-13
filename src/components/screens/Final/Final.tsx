@@ -36,10 +36,10 @@ export function Final({ onHome, onRestart }: FinalProps) {
         </div>
         <h1 className={styles.title}>
           Продолжите знакомство
-          <br />с Альфа-Бизнес
+          <br />с Альфа-Бизнес
         </h1>
         <button type="button" className={styles.home} onClick={onHome}>
-          На Главную
+          На Главную
         </button>
         {onRestart ? <RestartButton onClick={onRestart} /> : null}
       </Stage>

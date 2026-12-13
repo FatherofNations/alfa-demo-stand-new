@@ -10,7 +10,7 @@ import { ChatWizard, useWizardPlayback, wizardShell, type WizardStep } from "@/c
 import { LiveAssistant } from "@/components/AssistantCharacter/LiveAssistant";
 import { useLater } from "@/components/motion/Camera";
 import { Picture } from "@/components/Picture/Picture";
-import { nudgeKeptCursor } from "@/components/TapCue/tapCue";
+import { nudgeKeptCursor, useTapThen } from "@/components/TapCue/tapCue";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
 import { BalancesAnswer, KSB_BALANCES_QUESTION, KSB_STATEMENT_SUGGESTION } from "@/slides/large/chat/BalancesAnswer";
@@ -33,7 +33,7 @@ const EXPERT_ACCOUNT = {
   role: "Финансовый эксперт",
 };
 
-const THREADS = [{ title: "Остатки на счетах", active: true }];
+const THREADS = [{ title: "Остатки на счетах", active: true }];
 
 const expertHeader = {
   account: EXPERT_ACCOUNT,
@@ -52,17 +52,17 @@ const BALANCES: ChatStep[] = [
 
 const ASK: ChatStep[] = [
   { kind: "remove", id: "statement-hint" },
-  { kind: "user", text: <>Скачать выписку за месяц<br />по всем счетам</>, time: "12:30", width: 336 },
+  { kind: "user", text: <>Скачать выписку за месяц<br />по всем счетам</>, time: "12:30", width: 336 },
   {
     kind: "assistant",
-    content: "Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее",
+    content: "Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее",
   },
 ];
 
 const READY: ChatStep[] = [
   {
     kind: "assistant",
-    content: "Выписка в PDF по всем счетам за период с 1 по 12 декабря 2026 года уже готовится — она появится в разделе Готовые выписки",
+    content: "Выписка в PDF по всем счетам за период с 1 по 12 декабря 2026 года уже готовится — она появится в разделе Готовые выписки",
   },
 ];
 
@@ -185,12 +185,12 @@ function FormatForm({ state, picked = false }: { state: "closed" | "open" | "clo
  * и присылает файл выписки.
  */
 
-const DEPOSIT_THREADS = [{ title: "Выписка по депозиту", active: true }, { title: "Остатки на счетах" }];
+const DEPOSIT_THREADS = [{ title: "Выписка по депозиту", active: true }, { title: "Остатки на счетах" }];
 const depositShell = { ...expertHeader, threads: DEPOSIT_THREADS };
 
 const DEPOSIT_ASK: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
-  { kind: "user", text: "Помоги сформировать выписку с операциями по депозитному счёту.", time: "12:30", width: 336 },
+  { kind: "user", text: "Помоги сформировать выписку с операциями по депозитному счёту.", time: "12:30", width: 336 },
 ];
 
 const DEPOSIT_READY: ChatStep[] = [
@@ -224,16 +224,16 @@ function DepositAnswer() {
   return (
     <>
       <p>
-        Выписка в PDF по счёту Депозитный счёт ••9090 за 1–11 декабря готова.
+        Выписка в PDF по счёту Депозитный счёт ••9090 за 1–11 декабря готова.
         <br />
-        Если появятся вопросы — обращайтесь в любое время!
+        Если появятся вопросы — обращайтесь в любое время!
       </p>
       <div className={s.file}>
         <span className={s.fileIcon}>
           <img src={asset("/svg/ksb/document-pdf.svg")} alt="" width={16} height={20} draggable={false} />
         </span>
         <span className={s.fileText}>
-          <span className={s.fileName}>Выписка за декабрь.pdf</span>
+          <span className={s.fileName}>Выписка за декабрь.pdf</span>
           <span className={s.fileSize}>87 Кб</span>
         </span>
       </div>
@@ -293,7 +293,7 @@ export function DepositChat({ active }: SlideProps) {
   );
 }
 
-/** Форма заполняется сама, без курсора: счёт → «Далее» → период → «Далее» → формат → «Сформировать» */
+/** Автоматический выбор счёта, периода и формата. Подтверждение на следующем слайде. */
 export function DepositSteps({ active, onDone }: SlideProps) {
   const { step, picked, ready } = useWizardPlayback(active, WIZARD);
   useEffect(() => {
@@ -318,16 +318,23 @@ export function DepositSteps({ active, onDone }: SlideProps) {
   );
 }
 
-/** «Сформировать выписку»: форма складывается в поле, параметры уходят сообщением, ассистент думает и присылает файл */
+/** Курсор нажимает «Сформировать выписку», затем параметры уходят в чат и приходит файл. */
 export function DepositReady({ active }: SlideProps) {
-  const closing = useLater(active, 60);
+  const ready = useLater(active, 120);
+  const sent = useTapThen(active && ready, "[data-wizard-next]");
+  const last = WIZARD.length - 1;
   return (
     <AssistantShell
       {...depositShell}
-      className={closing ? s.chat : `${s.chat} ${wizardShell(WIZARD[2])}`}
-      footer={<ChatWizard steps={WIZARD} state={closing ? "closing" : "open"} step={2} picked continued="selection" />}
+      className={sent ? s.chat : `${s.chat} ${wizardShell(WIZARD[last])}`}
+      footer={
+        <>
+          {active && !sent && <span data-cue-busy="" hidden />}
+          <ChatWizard steps={WIZARD} state={sent ? "closing" : "open"} step={last} picked continued="selection" />
+        </>
+      }
     >
-      <AssistantChat history={DEPOSIT_ASK} steps={DEPOSIT_READY} active={active} startDelay={520} />
+      <AssistantChat history={DEPOSIT_ASK} steps={DEPOSIT_READY} active={active && sent} startDelay={520} />
     </AssistantShell>
   );
 }
@@ -393,16 +400,16 @@ function HelpCard({ show }: { show: boolean }) {
     <section className={`${s.card} ${s.help}`} data-in={show || undefined} hidden={!show} aria-label="Альфа-Интеллект готов помочь">
       <h2 className={s.cardTitle}>Альфа-Интеллект готов помочь</h2>
       <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
-      <p className={s.cardText}>Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку</p>
+      <p className={s.cardText}>Вижу, что вы не нашли операции по депозиту. Давайте проверим параметры и сформируем выписку</p>
       <span className={s.helpButton} data-help-chat="">
-        Перейти в чат
+        Перейти в чат
       </span>
     </section>
   );
 }
 
 const RATING = 2;
-const COMMENT = "Не смог найти в выписке операции по депозитному счету";
+const COMMENT = "Не смог найти в выписке операции по депозитному счету";
 
 /** Шаги по таймерам, пока слайд активен; при reduced motion — сразу последний */
 function useSteps(active: boolean, times: readonly number[]) {
@@ -467,7 +474,7 @@ function FeedbackCard({
       <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
       <p className={s.cardText}>
         Поделитесь, насколько вы довольны сервисом. Ваши отзывы помогают нам улучшать удобство, функциональность
-        и безопасность для вас
+        и безопасность для вас
       </p>
       <Stars filled={filled} />
       <div className={s.more} aria-hidden={!open || undefined}>

@@ -27,7 +27,7 @@ export function AssistantBar({
         </div>
         <span className={styles.support}>
           <img src={asset("/svg/home/support.svg")} alt="" width={24} height={24} draggable={false} />
-          <span>Связь с банком</span>
+          <span>Связь с банком</span>
         </span>
       </div>
     </div>

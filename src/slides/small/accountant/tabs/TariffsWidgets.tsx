@@ -1,8 +1,8 @@
 import styles from "./TariffsWidgets.module.css";
 
 const conditions = [
-  { title: "Переводы юрлицам и ИП в другие банки", remaining: "28 999,99", fee: "0", icon: "company" },
-  { title: "Переводы физлицам в другие банки", remaining: "300 000", fee: "2,5% + 149", icon: "personal" },
+  { title: "Переводы юрлицам и ИП в другие банки", remaining: "28 999,99", fee: "0", icon: "company" },
+  { title: "Переводы физлицам в другие банки", remaining: "300 000", fee: "2,5% + 149", icon: "personal" },
   { title: "Снятие наличных", remaining: "300 000", fee: "0", icon: "cash" },
 ];
 
@@ -20,7 +20,7 @@ export function TariffsWidgets() {
         <div className={styles.plan}>
           <div>
             <p>Тариф Простой</p>
-            <p className={styles.planPrice}><strong className={styles.amount}>0 ₽</strong> в месяц</p>
+            <p className={styles.planPrice}><strong className={styles.amount}>0 ₽</strong> в месяц</p>
           </div>
           <div className={styles.subscriptions}>
             <p>Подписки не подключены</p>
@@ -43,7 +43,7 @@ export function TariffsWidgets() {
       <article className={styles.card} data-node-id="7145:221135">
         <h2 className={styles.heading}>Комиссии</h2>
         <div className={styles.commissions}>
-          <p className={styles.muted}>Списано за декабрь</p>
+          <p className={styles.muted}>Списано за декабрь</p>
           <p className={styles.amount}>3 148,99 ₽</p>
           <div className={styles.chart} aria-hidden="true" />
           <dl className={styles.legend}>

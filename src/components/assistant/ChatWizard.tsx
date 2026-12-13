@@ -113,7 +113,7 @@ export function ChatWizard({
               />
             </svg>
             <span className={s.label}>
-              {label}. Шаг {step + 1} из {steps.length}
+              {label}. Шаг {step + 1} из&nbsp;{steps.length}
             </span>
             <span className={`${s.button} ${s.close}`}>
               <img src={asset("/svg/ksb/cross-16.svg")} alt="" width={16} height={16} draggable={false} />

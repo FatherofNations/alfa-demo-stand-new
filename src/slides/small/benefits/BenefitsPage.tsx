@@ -37,7 +37,7 @@ function BenefitsWidgets({ intro }: { intro: boolean }) {
         <div className={s.fridayCard}>
           <FridayArt className={s.fridayImage} />
           <h2>Альфа-Пятница</h2>
-          <p>Новая выгода<br />раз в неделю</p>
+          <p>Новая выгода<br />раз в неделю</p>
         </div>
       </section>
 
@@ -46,12 +46,12 @@ function BenefitsWidgets({ intro }: { intro: boolean }) {
           <h2>Кэшбэк</h2>
           <div className={s.cashbackMonth}>
             <div>
-              <p>В декабре</p>
+              <p>В декабре</p>
               <p className={s.secondary}>4 категории</p>
             </div>
             <Icon name="plus-tile" width={40} />
           </div>
-          <p className={s.cashbackNote}>Кэшбэк на декабрь можно<br />выбрать с 1 декабря</p>
+          <p className={s.cashbackNote}>Кэшбэк на декабрь можно<br />выбрать с 1 декабря</p>
         </div>
         <div className={s.wheel}>
           Крутите колесо
@@ -77,10 +77,10 @@ function BenefitsWidgets({ intro }: { intro: boolean }) {
         </section>
 
         <section className={s.smallWidget}>
-          <h2>Вызовы в декабре <Icon name="chevron-right" width={16} /></h2>
+          <h2>Вызовы в декабре <Icon name="chevron-right" width={16} /></h2>
           <div className={s.challenge}>
             <div>
-              <p className={s.secondary}>До конца</p>
+              <p className={s.secondary}>До конца</p>
               <p>1 д 23 ч 59 м</p>
             </div>
             <Icon name="fire" width={24} />
@@ -120,7 +120,7 @@ const popularOffers: Offer[] = [
   {
     brand: "Альфа-Банк — тариф Лучший старт",
     logo: "alfa",
-    title: "1 месяц подписки на тариф Лучший старт",
+    title: "1 месяц подписки на тариф Лучший старт",
     points: 890,
   },
 ];
@@ -141,7 +141,7 @@ function OfferCard({ brand, logo, title, isNew, points }: Offer) {
       </div>
       <h3>{title}</h3>
       <span className={s.action}>
-        {points == null ? "Получить" : `Получить за ${points}`}
+        {points == null ? "Получить" : `Получить за ${points}`}
         {points != null && <Icon name="points-16" width={16} />}
       </span>
     </article>
@@ -187,7 +187,7 @@ function BenefitsAside({ points }: { points: string }) {
       <section className={s.level}>
         <div className={s.levelCard}>
           <h2>Серебряный <Icon name="chevron-right" width={16} /></h2>
-          <p className={s.secondary}>Уровень в декабре</p>
+          <p className={s.secondary}>Уровень в декабре</p>
           <Picture name="benefits/coin-right" className={s.coinRight} />
           <Picture name="benefits/coin-left" className={s.coinLeft} />
           <Picture name="benefits/coin-lion" className={s.coinLion} />
@@ -200,14 +200,14 @@ function BenefitsAside({ points }: { points: string }) {
           </div>
         </div>
         <div className={s.levelDetails}>
-          <div className={s.levelRow}>Предложения партнёров <strong>0 из 3</strong></div>
-          <div className={s.levelRow}>Предложения банка <strong>0 из 3</strong></div>
+          <div className={s.levelRow}>Предложения партнёров <strong>0 из 3</strong></div>
+          <div className={s.levelRow}>Предложения банка <strong>0 из 3</strong></div>
           <div className={s.levelMore}>Все возможности уровня</div>
         </div>
       </section>
       <div className={s.guarantee}>
         <Picture name="benefits/peach" className={s.peach} />
-        <p>С банковской гарантией можно участвовать в госзакупках</p>
+        <p>С банковской гарантией можно участвовать в госзакупках</p>
         <Icon name="chevron-right-m" width={24} height={44} />
       </div>
     </aside>

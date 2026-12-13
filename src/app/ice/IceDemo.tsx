@@ -85,7 +85,7 @@ export function GameFrame({
 }) {
   const next = segments[from === "small" ? "large" : "small"];
   const broken = count === total;
-  const action = "Перейти в " + next.title;
+  const action = "Перейти в " + next.title;
   const quiet = minimal || !!onPreviewNext;
   const title = revealed ? next.slides[0].alt : count >= total - 2 ? "Ещё немного" : "Расколите лёд";
   return (

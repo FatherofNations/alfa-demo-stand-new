@@ -2,7 +2,7 @@ import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { type CSSProperties } from "react";
 import { Picture } from "@/components/Picture/Picture";
-import type { AssetName } from "@/lib/assetFormat";
+import { CompanyLogo, type CompanyLogoName } from "@/components/CompanyLogo/CompanyLogo";
 import { asset } from "@/lib/basePath";
 import { BEFORE_EXCHANGE, type ExchangeBalance } from "../benefits/exchange";
 import s from "./HomeDashboard.module.css";
@@ -16,13 +16,13 @@ export const HOME_POINTS: HomeNotice = {
 };
 
 export const HOME_SALARY: HomeNotice = {
-  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
+  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
   action: "Узнать детали",
   icon: "more",
 };
 
 export const HOME_INVOICE: HomeNotice = {
-  text: "Пришёл счёт от «Печатного двора» на 35 000 ₽. Всё подготовил — оплатим?",
+  text: "Пришёл счёт от «Печатного двора» на 35 000 ₽. Всё подготовил — оплатим?",
   action: "Оплатить",
   icon: "pay",
 };
@@ -31,13 +31,13 @@ export const HOME_FEED_SCROLL = 730;
 
 type FeedVariant = "lapas" | "rating";
 
-/** Меню предпринимателя — единое для всех его экранов (макет 6832:182014) */
+/** Меню предпринимателя — единое для всех его экранов (Figma 7050:141298) */
 const menu = [
   ["Все сервисы", "services"],
   ["Альфа-Выгодно", "bonuses"],
   ["Новый платёж", "payment"],
   ["Лента операций", "feed"],
-  ["Платежи в работе", "progress"],
+  ["Платежи в работе", "progress"],
   ["Ещё", "chevron"],
 ] as const;
 
@@ -47,17 +47,17 @@ const extras = [
 ] as const;
 
 const tabs = ["Ваш бизнес", "Сводка", "Мои продукты", "Тарифы", "Моя отрасль"];
-const filters = ["Дела в работе", "Настроить банк", "Быстрые действия", "Новый продукт"];
+const filters = ["Дела в работе", "Настроить банк", "Быстрые действия", "Новый продукт"];
 
 const offers = [
-  { kind: "fund", title: "Фонд немалого бизнеса", copy: <>Поддержка бизнеса<br />по всей стране</> },
-  { kind: "guarantee", title: "До 300 000 000 ₽", copy: <>Онлайн-гарантия<br />до 10+ лет</> },
-  { kind: "acquiring", title: "Снижаем ставку", copy: "По торговому эквайрингу за оборот" },
+  { kind: "fund", title: "Фонд немалого бизнеса", copy: <>Поддержка бизнеса<br />по всей стране</> },
+  { kind: "guarantee", title: "До 300 000 000 ₽", copy: <>Онлайн-гарантия<br />до 10+ лет</> },
+  { kind: "acquiring", title: "Снижаем ставку", copy: "По торговому эквайрингу за оборот" },
 ] as const;
 
 const tasks = [
   ["Изучить условия тарифа", "tariff"],
-  ["Защитить бизнес от блокировок", "protection"],
+  ["Защитить бизнес от блокировок", "protection"],
   ["Заполнить СНИЛС", "snils"],
 ] as const;
 
@@ -66,11 +66,10 @@ function Icon({ name, size = 20, className }: { name: string; size?: number; cla
   return <img src={asset(`/svg/home/${name}.svg`)} alt="" width={size} height={size} draggable={false} className={className} />;
 }
 
-/** Меню предпринимателя — одно на все его экраны (главная, «Альфа-Выгодно» и т. д.) */
 export function EntrepreneurSidebar({ className, balance }: { className?: string; balance: ExchangeBalance }) {
   const balances = [
     { icon: "ruble", value: balance.rubles, description: "1 счёт" },
-    { icon: "percent", value: "5 000 000 ₽", description: "Бесплатно на тарифе" },
+    { icon: "percent", value: "5 000 000 ₽", description: "Кредит для бизнеса" },
   ];
   return (
     <aside className={className ? `${s.sidebar} ${className}` : s.sidebar} data-part="sidebar">
@@ -87,8 +86,9 @@ export function EntrepreneurSidebar({ className, balance }: { className?: string
               <dt>{value}</dt>
               <dd>{description}</dd>
             </div>
-            {icon === "ruble" && <Picture name="home/card-stack" className={s.cardStack} />}
-            {icon === "percent" && <span className={s.closeBalance}><Icon name="menu-cross" /></span>}
+            <span className={s.balanceAddon}>
+              {icon === "ruble" ? <Picture name="home/card-stack" className={s.cardStack} /> : <Icon name="menu-cross" />}
+            </span>
           </div>
         ))}
       </dl>
@@ -99,7 +99,7 @@ export function EntrepreneurSidebar({ className, balance }: { className?: string
               <Icon name={`menu-${icon}`} />
               {label}
               {icon === "bonuses" && (
-                <span className={s.loyalty}>{balance.points}<Icon name="menu-bonuses" /></span>
+                <span className={s.loyalty}>{balance.points}<Icon name="points" /></span>
               )}
             </li>
           ))}
@@ -147,7 +147,7 @@ function Greeting({ notice }: { notice: HomeNotice }) {
       </div>
       <ul className={s.filters}>
         {filters.map((label) => <li key={label}>{label}<Icon name="chip-chevron" /></li>)}
-        <li className={s.lucky}>На удачу<Picture name="home/lucky-switch" className={s.luckySwitch} /></li>
+        <li className={s.lucky}>На удачу<Picture name="home/lucky-switch" className={s.luckySwitch} /></li>
       </ul>
     </section>
   );
@@ -176,13 +176,13 @@ function SectionTitle({ children }: { children: string }) {
 function Onboarding() {
   return (
     <section>
-      <SectionTitle>С чего начать</SectionTitle>
+      <SectionTitle>С чего начать</SectionTitle>
       <div className={s.tasks}>
         <article className={`${s.task} ${s.loan}`}>
           <Icon name="loan-light" className={s.loanLight} />
           <span className={`${s.status} ${s.rejected}`}>Просрочено</span>
-          <p>Платёж<br />по кредиту</p>
-          <small>от 04.12.26<br />32 000,00 ₽</small>
+          <p>Платёж<br />по кредиту</p>
+          <small>от 04.12.26<br />32 000,00 ₽</small>
           <div className={s.taskFooter}>Ещё <span className={s.count}>2</span></div>
         </article>
         <article className={`${s.task} ${s.work}`}>
@@ -223,7 +223,7 @@ function Onboarding() {
 type Operation = {
   id: string;
   /** ассет логотипа; "bank" — знак Альфа-Банка на тёмной подложке */
-  logo: AssetName | "bank";
+  logo: CompanyLogoName | "bank";
   title: string;
   description: string;
   reference: string;
@@ -236,7 +236,7 @@ const advance: Operation = {
   id: "advance",
   logo: "feed/absolut",
   title: "ООО «Абсолют»",
-  description: "Аванс по договору №51/9-12 от 08.12.2026",
+  description: "Аванс по договору №51/9-12 от 08.12.2026",
   reference: "№63677, Т-Банк, ·· 9909",
   amount: "+240 870,00 ₽",
 };
@@ -245,7 +245,7 @@ const kostin: Operation = {
   id: "kostin",
   logo: "home/company-operation",
   title: "ИП  «Костин Иван Федорович»",
-  description: "Перевод себе в Альфа-Банк",
+  description: "Перевод себе в Альфа-Банк",
   reference: "№105, Альфа-Банк, ·· 5370",
   amount: "−1 000,00 ₽",
   rejected: true,
@@ -255,16 +255,16 @@ const lapas: Operation = {
   id: "lapas",
   logo: "home/lapas-feed-logo",
   title: "ИП Царева Кристина Дмитриевна",
-  description: "Оплата дождевика для собаки по счёту № 142",
+  description: "Оплата дождевика для собаки по счёту № 142",
   reference: "№105, Альфа-Банк, ·· 5370",
   amount: "−27 500,45 ₽",
 };
 
 const courier: Operation = {
   id: "courier",
-  logo: "feed/courier",
+  logo: "courier",
   title: "ООО «Курьер Сервис»",
-  description: "Платёж по счёту №554 от 09.12.2026 за предоставленные услуги по доставке согласно договору №15 НДС 20%",
+  description: "Платёж по счёту №554 от 09.12.2026 за предоставленные услуги по доставке согласно договору №15 НДС 20%",
   reference: "№87896",
   amount: "−10 507,90 ₽",
   long: true,
@@ -274,7 +274,7 @@ const deposit: Operation = {
   id: "deposit",
   logo: "feed/moulin",
   title: "ООО «Моулин Роз»",
-  description: "Аванс по договору №51/9-12 от 09.12.2026",
+  description: "Аванс по договору №51/9-12 от 09.12.2026",
   reference: "№1015, ПСБ, ·· 9909",
   amount: "−52 990,00 ₽",
 };
@@ -294,7 +294,7 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
     >
       <span className={s.checkbox} aria-hidden="true" />
       <div className={s.operationLogo} data-bank={row.logo === "bank" || undefined}>
-        {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <Picture name={row.logo} />}
+        {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <CompanyLogo name={row.logo} className={s.operationMark} />}
         {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
       </div>
       <div className={s.operationDetails}>
@@ -367,10 +367,10 @@ function LapasContent() {
       </div>
       <div className={s.lapasCopy}>
         <h2><Picture name="home/lapas-logo" className={s.lapasLogo} />LAPA’S</h2>
-        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
+        <p>Создаём удобную повседневную одежду для собак небольших пород. Шьём локально и выпускаем сезонные коллекции небольшими тиражами.</p>
         <div className={s.lapasCategory} data-lapas="category">
           <span className={s.lapasCategoryBadge}><Icon name="trophy" size={12} />#1</span>
-          <span>товары для животных</span>
+          <span>товары для животных</span>
         </div>
       </div>
     </>
@@ -397,7 +397,7 @@ const rating = [
 function RatingContent() {
   return (
     <>
-      <h2>Москва <span>· Товары для животных</span></h2>
+      <h2>Москва <span>· Товары для животных</span></h2>
       <ol>
         {rating.map(({ place, title, score, logo }) => (
           <li key={place} data-rating={place === 1 ? "tsareva" : undefined}>
@@ -408,7 +408,7 @@ function RatingContent() {
             <Picture name={`home/${logo}`} className={s.ratingLogo} />
             <div>
               <p>{title}</p>
-              {place === 1 && <small>Вы в <span>топ-14%</span> магазинов для животных в Москве</small>}
+              {place === 1 && <small>Вы в&nbsp;<span>топ-14%</span> магазинов для животных в Москве</small>}
             </div>
             <span className={s.score}>{score}</span>
           </li>

@@ -8,7 +8,7 @@ import styles from "./LoginPage.module.css";
  * и внизу — другие способы входа. `scan` — проиграть анимацию Face ID → галочка.
  */
 export function LoginPage({
-  buttonLabel = "Войти по биометрии",
+  buttonLabel = "Войти по биометрии",
   gradient,
   scan = false,
   scanned = false,

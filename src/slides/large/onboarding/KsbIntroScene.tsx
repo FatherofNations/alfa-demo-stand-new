@@ -16,14 +16,14 @@ const PHONE = PHONE_PARTS.join("");
 const roles = [
   {
     photo: "onboarding-ksb/intro-boss",
-    title: "Для руководителя",
-    description: <>Делегируйте задачи,<br />следите за финансами<br />и решайте любые вопросы<br />в чате с менеджером</>,
+    title: "Для руководителя",
+    description: <>Делегируйте задачи,<br />следите за финансами<br />и решайте любые вопросы<br />в чате с менеджером</>,
     track: "boss-card",
     portrait: styles.boss,
   },
   {
     photo: "onboarding-ksb/intro-expert",
-    title: "Для эксперта",
+    title: "Для эксперта",
     description: <>Ведите операционный учёт,<br />готовьте документы,<br />отправляйте ведомости<br />и платежи</>,
     portrait: styles.expert,
   },
@@ -32,12 +32,12 @@ const roles = [
 const benefits = [
   {
     title: <>Управляйте группой<br />компаний</>,
-    description: <>Подписывайте документы и платежи,<br />узнавайте всё о тарифах<br />подключённых продуктов</>,
+    description: <>Подписывайте документы и платежи,<br />узнавайте всё о тарифах<br />подключённых продуктов</>,
     icon: <><circle cx="12" cy="8" r="4" /><path d="M8.2 9a4 4 0 1 0 3.8 6.5A4 4 0 1 0 15.8 9M12 12a4 4 0 0 0 0 3.5" /></>,
   },
   {
-    title: <>Следите за статусами<br />ваших заявок</>,
-    description: <>Вы всегда будете знать актуальный<br />статус сделки — без звонков<br />и визитов в офис</>,
+    title: <>Следите за статусами<br />ваших заявок</>,
+    description: <>Вы всегда будете знать актуальный<br />статус сделки — без звонков<br />и визитов в офис</>,
     icon: <path d="M12 20H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h13m-11 0V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2m0 14 3.5-9 3.5 9m-6-3h5" />,
   },
   {
@@ -46,8 +46,8 @@ const benefits = [
     icon: <path d="M9 4a8 8 0 1 0 11 11m-8-3V3a9 9 0 0 1 9 9Z" />,
   },
   {
-    title: <>Чат с вашим<br />менеджером</>,
-    description: <>Решайте любые вопросы в чате<br />с личным менеджером прямо<br />в приложении банка</>,
+    title: <>Чат с вашим<br />менеджером</>,
+    description: <>Решайте любые вопросы в чате<br />с личным менеджером прямо<br />в приложении банка</>,
     icon: <><circle cx="9" cy="8" r="3" /><circle cx="17.5" cy="10" r="2" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-5a4 4 0 0 1 4 4" /></>,
   },
 ] as const;
@@ -78,7 +78,7 @@ function Progress() {
         <div className={styles.progressBar} aria-hidden="true">
           <span data-track="progress-fill" />
         </div>
-        <span className={styles.progressLabel} data-in={ROLE.start} data-out={ROLE.until} data-fade>Роль в банке</span>
+        <span className={styles.progressLabel} data-in={ROLE.start} data-out={ROLE.until} data-fade>Роль в банке</span>
         <span className={styles.progressLabel} data-in={PROTECT.title} data-fade>Данные сотрудника</span>
       </div>
     </div>
@@ -94,7 +94,7 @@ function RoleStep() {
     <section className={styles.step} aria-label="Роль в банке" data-in={ROLE.start} data-out={ROLE.until} data-fade>
       <LetterTitle className={styles.stepTitle} from={ROLE.title} until={ROLE.until}>— Помогу настроить главную</LetterTitle>
       <div className={styles.messages}>
-        <Bubble at={ROLE.prompt}>Осталось настроить главную. Выберите один<br />из вариантов, его потом можно будет поменять</Bubble>
+        <Bubble at={ROLE.prompt}>Осталось настроить главную. Выберите один<br />из вариантов, его потом можно будет поменять</Bubble>
         <Bubble at={ROLE.choose} own>Я — руководитель</Bubble>
         <Bubble at={ROLE.reply}>Отличный выбор</Bubble>
       </div>
@@ -145,10 +145,10 @@ function ProtectStep() {
       <section className={styles.step} aria-label="Данные сотрудника" data-in={PROTECT.title} data-out={PROTECT.until} data-fade>
         <LetterTitle className={styles.stepTitle} from={PROTECT.title} until={PROTECT.until}>— Повысьте защиту</LetterTitle>
         <div className={styles.messages}>
-          <Bubble at={PROTECT.prompt}>Надёжнее и безопаснее, когда у сотрудника есть свой доступ.<br />Просто укажите телефон — отправлю ему приглашение</Bubble>
+          <Bubble at={PROTECT.prompt}>Надёжнее и безопаснее, когда у сотрудника есть свой доступ.<br />Просто укажите телефон — отправлю ему приглашение</Bubble>
           <span className={styles.skip} data-in={PROTECT.prompt + 0.38} data-out={PROTECT.submit}>Пропустить шаг</span>
           <Bubble at={PROTECT.submit} own>Хочу добавить сотрудника {PHONE}</Bubble>
-          <Bubble at={PROTECT.reply}>Я отправил ему приглашение. После того,<br />как он его примет, добавлю его в систему</Bubble>
+          <Bubble at={PROTECT.reply}>Я отправил ему приглашение. После того,<br />как он его примет, добавлю его в систему</Bubble>
         </div>
         <PhoneForm />
       </section>
@@ -172,7 +172,7 @@ function BossBenefits() {
       <div className={styles.benefitsAction} data-in={BENEFITS.button}>
         {/* ползунок: курсор берёт стрелку и тянет её к правому краю, подпись тает */}
         <div className={styles.cta}>
-          <span className={styles.ctaLabel} data-track="enter-label">Перейти в Альфа-Босс</span>
+          <span className={styles.ctaLabel} data-track="enter-label">Перейти в Альфа-Босс</span>
           <span className={styles.ctaArrow} data-track="enter-knob" aria-hidden="true">
             <svg className={styles.enterIcon} viewBox="0 0 24 24">
               <path d="M4 12h15m-6-6 6 6-6 6" />

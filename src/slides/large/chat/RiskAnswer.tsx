@@ -1,8 +1,8 @@
 import styles from "./RiskAnswer.module.css";
 
 const payments = [
-  ["Остаток на счёте ••1376", "1 775 000,00 ₽"],
-  ["Ведомость на 23 декабря", "4 575 000,00 ₽"],
+  ["Остаток на счёте ••1376", "1 775 000,00 ₽"],
+  ["Ведомость на 23 декабря", "4 575 000,00 ₽"],
   ["Выплата маркетплейса, 24 декабря", "4 200 000,00 ₽"],
 ] as const;
 
@@ -22,7 +22,7 @@ const payroll = 4.575;
 function BalanceChart() {
   return (
     <figure className={styles.chart} data-node-id="6895:113014">
-      <figcaption>Остаток на зарплатном счёте без перевода, млн ₽</figcaption>
+      <figcaption>Остаток на зарплатном счёте без перевода, млн ₽</figcaption>
       <div className={styles.plot}>
         <div className={styles.bars}>
           {balances.map(({ day, value, belowPayroll }) => (
@@ -48,7 +48,7 @@ function BalanceChart() {
 export function RiskAnswer() {
   return (
     <div className={styles.answer}>
-      <p className={styles.summary}>На зарплату 23 декабря не хватает 2,8 млн ₽</p>
+      <p className={styles.summary}>На зарплату 23 декабря не хватает 2,8 млн ₽</p>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -72,7 +72,7 @@ export function RiskAnswer() {
         </tfoot>
       </table>
       <BalanceChart />
-      <p className={styles.advice}>Переведите сегодня 2,8 млн ₽ со счёта ••5250 на зарплатный счёт ••1376: маркетплейс перечислит деньги на день позже выплаты.</p>
+      <p className={styles.advice}>Переведите сегодня 2,8 млн ₽ со счёта ••5250 на зарплатный счёт ••1376: маркетплейс перечислит деньги на день позже выплаты.</p>
       <div className={styles.actions}>
         <button type="button" className={styles.transfer}>Подготовить перевод</button>
         <button type="button">Открыть ведомость</button>

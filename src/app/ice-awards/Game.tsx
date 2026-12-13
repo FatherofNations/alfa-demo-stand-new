@@ -172,7 +172,7 @@ export default function Game({ kind, melting = false, from, onReady, onFailure, 
       count={count}
       total={total}
       revealed={revealed}
-      hint="Вращайте компас и нажимайте на лёд, чтобы очистить циферблат"
+      hint="Вращайте компас и нажимайте на лёд, чтобы очистить циферблат"
       reset={() => {
         cancel();
         setCue("waiting");

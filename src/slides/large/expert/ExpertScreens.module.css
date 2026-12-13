@@ -1,5 +1,7 @@
 .accountsChat {
   --ksb-chat-offset: 7.5px;
+  /* Та же заливка сообщений (6% на белом), непрозрачная над свечением поля ввода. */
+  --assistant-message-bg: color-mix(in srgb, rgb(38 55 88) 6%, white);
   --assistant-message-bottom: 5px;
   --assistant-suggestions-gap: 0px;
 }

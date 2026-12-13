@@ -88,7 +88,7 @@ export function AccountantZoom({ active, onDone }: SlideProps) {
     void playTapChain(
       [
         { targets: () => find("[data-role-button]"), onPress: () => setPressed(true), say: "Сменим вид главной" },
-        { targets: () => find('[data-role="Предприниматель"]'), say: "Главная под вас ✨" },
+        { targets: () => find('[data-role="Предприниматель"]'), say: "Главная под вас ✨" },
       ],
       abort.signal,
       // окно ролей раскрылось — время его рассмотреть перед вторым кликом

@@ -2,7 +2,7 @@
 
 import { demoUser } from "@/lib/demoUser";
 import { EntrepreneurSidebar } from "../home/HomeDashboard";
-import type { ExchangeBalance } from "../benefits/exchange";
+import { BEFORE_EXCHANGE, type ExchangeBalance } from "../benefits/exchange";
 import { useEffect, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import styles from "./Dashboard.module.css";
@@ -16,22 +16,8 @@ type DashboardNotice = {
   action: string;
 };
 
-const primaryMenu = [
-  ["Все сервисы", "services"],
-  ["Альфа-Выгодно", "loyalty"],
-  ["Новый платёж", "plus"],
-  ["Лента операций", "operations"],
-  ["Платежи в работе", "working-payments"],
-  ["Ещё", "down"],
-] as const;
-
-const secondaryMenu = [
-  ["Госзакупки", "procurement"],
-  ["Депозиты", "deposits"],
-] as const;
-
 const quickActions = [
-  "Перевести в Альфу",
+  "Перевести в Альфу",
   "Импорт платежей",
   "Импорт платежей",
   "Импорт платежей",
@@ -42,16 +28,16 @@ const offers = [
   {
     kind: "acquiring",
     title: "Снижаем ставку",
-    copy: "По торговому эквайрингу за оборот",
+    copy: "По торговому эквайрингу за оборот",
   },
   {
     kind: "guarantee",
-    title: "До 300 000 000 ₽",
+    title: "До 300 000 000 ₽",
     copy: (
       <>
         Онлайн-гарантия
         <br />
-        до 10+ лет
+        до 10+ лет
       </>
     ),
   },
@@ -73,7 +59,7 @@ const taskStates = ["Оплатить", "Подписать", "Отправит�
 
 const onboarding = [
   ["tariff", "Изучить условия тарифа"],
-  ["protection", "Защитить бизнес от блокировок"],
+  ["protection", "Защитить бизнес от блокировок"],
 ] as const;
 
 function Icon({
@@ -99,93 +85,6 @@ function Icon({
       className={className}
       draggable={false}
     />
-  );
-}
-
-function Sidebar() {
-  return (
-    <aside className={styles.sidebar} data-part="sidebar">
-      <div className={styles.brand} data-flip="brand">
-        <span className={styles.bankMark}>
-          <Icon name="bank-mark" width={24} height={24} />
-        </span>
-        <Icon
-          name="wordmark"
-          alt="Альфа-Бизнес"
-          width={123}
-          height={16}
-          className={styles.wordmark}
-        />
-      </div>
-      <div className={styles.balances}>
-        <div className={styles.balance}>
-          <span className={styles.balanceIcon}>
-            <Icon name="balance-ruble" />
-          </span>
-          <div className={styles.balanceDetails}>
-            <strong>570 880,95 ₽</strong>
-            <p>1 счёт</p>
-          </div>
-          <span className={styles.balanceAddon}>
-            <Icon
-              name="cards-stack"
-              width={28}
-              height={20}
-              className={styles.cardsStack}
-            />
-            <span className={styles.cardCover}>
-              <Picture name="dashboard/card-silver" />
-              <Picture name="dashboard/card-red" />
-              <Picture name="dashboard/card-mir" />
-            </span>
-          </span>
-        </div>
-        <div className={styles.balance}>
-          <span className={styles.balanceIcon}>
-            <Icon name="balance-percent" />
-          </span>
-          <div className={styles.balanceDetails}>
-            <strong>5 000 000 ₽</strong>
-            <p>
-              Бесплатно на тарифе
-              <br />
-              Быстрое развитие
-            </p>
-          </div>
-          <span className={styles.balanceAddon}>
-            <Icon name="close" />
-          </span>
-        </div>
-      </div>
-      <div className={styles.sidebarRule} />
-      <nav className={styles.sidebarNav} aria-label="Разделы">
-        <ul>
-          {primaryMenu.map(([label, icon]) => (
-            <li className={styles.navItem} key={icon}>
-              <Icon name={icon} />
-              {label}
-              {icon === "loyalty" && (
-                <span className={styles.loyalty}>
-                  100 <Icon name="points" />
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className={styles.navRule} />
-        <ul>
-          {secondaryMenu.map(([label, icon]) => (
-            <li className={styles.navItem} key={icon}>
-              <span className={styles.navOutline}>
-                <Picture name="dashboard/outlined-tile" />
-                <Icon name={icon} />
-              </span>
-              {label}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </aside>
   );
 }
 
@@ -261,7 +160,7 @@ function QuickActions() {
       ))}
       <li>
         <Picture name="dashboard/clover" className={styles.clover} />
-        На удачу
+        На удачу
       </li>
       <li>
         <Icon
@@ -323,10 +222,10 @@ function Tasks() {
         <p>
           Платёж
           <br />
-          по кредиту
+          по кредиту
         </p>
         <small>
-          от 04.12.26
+          от 04.12.26
           <br />
           32 000,00 ₽
         </small>
@@ -452,7 +351,7 @@ export function Dashboard({
 }) {
   return (
     <div className={className ? `${styles.page} ${className}` : styles.page}>
-      <Sidebar />
+      <EntrepreneurSidebar className={styles.chromeSidebar} balance={BEFORE_EXCHANGE} />
       <AccountBar />
       <main
         className={`${styles.content} ${styles.noticeContent}`}
@@ -463,7 +362,7 @@ export function Dashboard({
         <Offers />
         <nav className={styles.tabs} aria-label="Разделы сводки">
           <span aria-current="page">Сводка</span>
-          <span>Счета на главной</span>
+          <span>Счета на главной</span>
           <span>Обзор отрасли</span>
         </nav>
         <Tasks />
@@ -505,12 +404,12 @@ export const HOME_NOTICE: DashboardNotice = {
 
 export const SALARY_NOTICE: DashboardNotice = {
   icon: "salary",
-  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
+  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
   action: "Подробнее",
 };
 
 export const INVOICE_NOTICE: DashboardNotice = {
   icon: "invoice",
-  text: "Пришёл счёт от «Печатного двора» на 35 000 ₽. Всё подготовил — оплатим?",
+  text: "Пришёл счёт от «Печатного двора» на 35 000 ₽. Всё подготовил — оплатим?",
   action: "Оплатить",
 };

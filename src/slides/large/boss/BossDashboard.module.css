@@ -720,6 +720,11 @@
   letter-spacing: 0.3px;
 }
 
+.story:last-child h3 {
+  padding-inline: 11px;
+  letter-spacing: -0.2px;
+}
+
 .feed {
   margin-top: 64px;
 }

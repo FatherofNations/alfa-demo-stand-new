@@ -9,8 +9,8 @@ import { useTour } from "./useTour";
 import styles from "./office.module.css";
 
 const people = {
-  small: { name: "Предприниматель", segment: "ММБ", floor: 1, to: "К предпринимателю" },
-  large: { name: "Финансист", segment: "КСБ", floor: 3, to: "К финансисту" },
+  small: { name: "Предприниматель", segment: "ММБ", floor: 1, to: "К предпринимателю" },
+  large: { name: "Финансист", segment: "КСБ", floor: 3, to: "К финансисту" },
 };
 type Id = keyof typeof people;
 
@@ -156,7 +156,7 @@ export default function Tour({ initial, auto }: { initial: Stop; auto: boolean }
                 onClick={() => navigate(target === "street" ? "start" : target + "/dashboard")}
               >
                 <ArrowRightIcon className={styles.flip} />
-                {target === "street" ? "К выбору сегмента" : "Дашборд"}
+                {target === "street" ? "К выбору сегмента" : "Дашборд"}
               </button>
               {target !== "street" && (
                 <button className={styles.pill} onClick={() => go("street")}>

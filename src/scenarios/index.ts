@@ -143,9 +143,9 @@ type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | 
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
-  entrepreneur: { title: "Предприниматель", lines: ["Упрощённый интерфейс", "для быстрого доступа", "к операциям"], photo: "mmb" },
-  accountant: { title: "Бухгалтер", lines: ["Продвинутый интерфейс", "для работы с документами", "и платежами"], photo: "mmb" },
-  boss: { title: "Альфа-Босс", lines: ["Делегируйте задачи,", "следите за финансами", "и решайте вопросы в чате"], photo: "ksb" },
+  entrepreneur: { title: "Предприниматель", lines: ["Упрощённый интерфейс", "для быстрого доступа", "к операциям"], photo: "mmb" },
+  accountant: { title: "Бухгалтер", lines: ["Продвинутый интерфейс", "для работы с документами", "и платежами"], photo: "mmb" },
+  boss: { title: "Альфа-Босс", lines: ["Делегируйте задачи,", "следите за финансами", "и решайте вопросы в чате"], photo: "ksb" },
   expert: { title: "Финансовый эксперт", lines: ["Ведите операционный учёт,", "готовьте документы", "и отправляйте платежи"], photo: "ksb" },
 } satisfies Record<string, Persona>;
 
@@ -258,7 +258,7 @@ const LARGE: Chapter[] = [
       { component: still(ExpertDashboard), preload: EXPERT, skeleton: true, tap: "[data-bank-tab]", say: "А если все банки сразу?", persona: PERSONAS.expert },
       // пока открывается окно мультибанка, курсора нет — проявляется перед «Подключить банки»
       { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!", hideCursor: true },
-      { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
+      { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
       { component: BalancesPrompt, preload: EXPERT, enter: "cut", tap: "[data-assistant-field]", auto: 0 },
     ],
@@ -278,10 +278,10 @@ const LARGE: Chapter[] = [
       { component: BalancesComment, preload: EXPERT, enter: "cut", tap: "[data-fb-send]", auto: 700 },
       // «Отправить»: отзыв уходит в шарик, из него — «Альфа-Интеллект готов помочь»; курсор жмёт «Перейти в чат»
       { component: BalancesHelp, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-help-chat]" },
-      // новый чат про депозит: форма из трёх шагов заполняется сама, без курсора; ассистент присылает файл
+      // В чате про депозит форма из трёх шагов заполняется сама.
       { component: DepositChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 0 },
       { component: DepositSteps, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
-      // готовая выписка остаётся в чате до нажатия «Далее»
+      // Курсор нажимает «Сформировать выписку». Файл остаётся в чате до нажатия «Далее».
       { component: DepositReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
     ],
   ],

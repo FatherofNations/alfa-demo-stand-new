@@ -66,18 +66,18 @@ function RublesForm() {
         <div className={s.intro}>
           <CardLoop />
           <h2 className={s.formTitle}>Получить рубли</h2>
-          <p>Зачисляется на основной счёт и облагается налогом как доход</p>
+          <p>Зачисляется на основной счёт и облагается налогом как доход</p>
         </div>
         <div className={s.store} data-node-id="6848:511744">
           <Picture name="benefits/rubles-store" className={s.storeImage} />
-          <span className={s.storeText}>Баллы можно потратить ещё и на витрине</span>
+          <span className={s.storeText}>Баллы можно потратить ещё и на витрине</span>
           <span className={s.storeChevron}>
             <Icon path="benefits/rubles-chevron-right" width={24} />
           </span>
         </div>
         <section className={s.amount} data-node-id="6848:511746">
           <h3 className={s.sectionTitle}>Сумма</h3>
-          <p className={s.limit}>В декабре можно получить ещё <strong>{EXCHANGE_AMOUNT} ₽</strong></p>
+          <p className={s.limit}>В декабре можно получить ещё <strong>{EXCHANGE_AMOUNT} ₽</strong></p>
           <div className={s.field} data-node-id="6848:511751">
             <span>{EXCHANGE_AMOUNT}</span>
             <span className={s.stepper} aria-hidden="true">
@@ -86,7 +86,7 @@ function RublesForm() {
               <Icon path="benefits/rubles-plus" width={24} />
             </span>
           </div>
-          <p className={s.hint}>От 3&#8239;000, кратно 1&#8239;000. 1 балл = 1 ₽</p>
+          <p className={s.hint}>От 3&#8239;000, кратно 1&#8239;000. 1 балл = 1 ₽</p>
         </section>
         <div className={s.details} data-node-id="6848:511753">
           <h3 className={s.sectionTitle}>Как это работает</h3>
@@ -138,8 +138,8 @@ function RublesDone() {
         <Icon path="benefits/rubles-success" width={72} />
       </span>
       <h2 className={s.sectionTitle}>Получено {EXCHANGE_AMOUNT} ₽</h2>
-      <p className={s.doneNote}>Деньги поступят на счёт сразу, редко — в течение дня</p>
-      <span className={s.allOffers} data-rubles="all" data-node-id="6848:512008">На Главную</span>
+      <p className={s.doneNote}>Деньги поступят на счёт сразу, редко — в течение дня</p>
+      <span className={s.allOffers} data-rubles="all" data-node-id="6848:512008">На Главную</span>
     </div>
   );
 }

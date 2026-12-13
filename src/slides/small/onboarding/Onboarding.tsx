@@ -1,5 +1,6 @@
+import { useId } from "react";
 import { demoUser } from "@/lib/demoUser";
-import { Picture } from "@/components/Picture/Picture";
+import { Picture, type AssetName } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import styles from "./Onboarding.module.css";
 
@@ -7,16 +8,40 @@ const personas = [
   {
     id: "entrepreneur",
     title: "Предприниматель",
-    lines: ["Легкий интерфейс", "для ведения бизнеса"],
+    lines: ["Легкий интерфейс", "для ведения бизнеса"],
     photo: "onboarding/entrepreneur",
   },
   {
     id: "accountant",
     title: "Бухгалтер",
-    lines: ["Продвинутый интерфейс", "для углубленной работы"],
+    lines: ["Продвинутый интерфейс", "для углубленной работы"],
     photo: "onboarding/accountant",
   },
 ] as const;
+
+/** В экспортах ММБ белая подложка запечена в портрет. Плавно убираем её
+ * в диапазоне 234–251, чтобы сохранить тонкие волосы и сглаживание краёв. */
+export function PersonaPortrait({ name, className }: { name: AssetName; className?: string }) {
+  const filterId = useId();
+  return (
+    <>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <filter id={filterId} colorInterpolationFilters="sRGB">
+          <feColorMatrix values="1 0 0 0 0
+                                 0 1 0 0 0
+                                 0 0 1 0 0
+                                -5 -5 -5 0 14.76" />
+          <feComposite operator="in" in2="SourceGraphic" />
+        </filter>
+      </svg>
+      <Picture
+        name={name}
+        className={[styles.portrait, className].filter(Boolean).join(" ")}
+        style={{ filter: `url(#${filterId})` }}
+      />
+    </>
+  );
+}
 
 function SoundButton() {
   return (
@@ -84,14 +109,14 @@ export function MmbPersona({ className }: { className?: string }) {
           возможности банка будут доступны как обычно
         </p>
         <p className={styles.note}>
-          Вид главной можно изменить в любой<br />
-          момент на главной странице
+          Вид главной можно изменить в любой<br />
+          момент на главной странице
         </p>
       </div>
       <div className={styles.cards}>
         {personas.map(({ id, title, lines, photo }) => (
           <article className={styles.card} key={id} data-persona={id}>
-            <Picture name={photo} className={styles.portrait} />
+            <PersonaPortrait name={photo} />
             <h2>{title}</h2>
             <p>{lines[0]}<br />{lines[1]}</p>
           </article>

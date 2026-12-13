@@ -366,7 +366,7 @@ export default function Game({ from, onReady, onFailure, onPreviewNext }: GamePr
       count={count}
       total={sphereHits}
       revealed={revealed}
-      hint="Вращайте лёд и нажимайте на него, чтобы освободить шар"
+      hint="Вращайте лёд и нажимайте на него, чтобы освободить шар"
       reset={() => {
         drag.current = null;
         stopSound();

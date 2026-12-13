@@ -21,7 +21,7 @@ function Icon({ name, size = 20, className }: { name: string; size?: number; cla
 const menu = [
   ["services", "Все сервисы"],
   ["statement", "Выписка"],
-  ["payments-in-progress", "Платежи в работе"],
+  ["payments-in-progress", "Платежи в работе"],
   ["accounts", "Счета"],
   ["operations", "Лента операций"],
   ["new-payment", "Новый платёж"],
@@ -88,12 +88,12 @@ const taskCounts = [
   ["Доработать", 0],
   ["Отклонённые", 0],
   ["Черновики", 1],
-  ["В работе у банка", 0],
+  ["В работе у банка", 0],
 ] as const;
 
 const banners = [
-  { image: "ksb-boss/rate", title: "Снижаем ставку", lines: ["По торговому", "эквайрингу за оборот"] },
-  { image: "ksb-boss/guarantee", title: "До 300 000 000₽", lines: ["Онлайн гарантия", "до 10+ лет"] },
+  { image: "ksb-boss/rate", title: "Снижаем ставку", lines: ["По торговому", "эквайрингу за оборот"] },
+  { image: "ksb-boss/guarantee", title: "До 300 000 000₽", lines: ["Онлайн гарантия", "до 10+ лет"] },
   { image: "ksb-boss/discount", title: "Скидка 33%", lines: ["Активные расчёты", "3 месяца — 2690 ₽"] },
 ] as const;
 
@@ -108,7 +108,7 @@ function BalancePanel() {
             <span className={s.balanceTile}><Icon name="plus" size={24} /></span>
             <div>
               <p>5 000 000 ₽</p>
-              <p className={s.balanceNote}>Кредит для бизнеса</p>
+              <p className={s.balanceNote}>Кредит для бизнеса</p>
             </div>
           </div>
           <div className={s.balanceLinks}>
@@ -116,11 +116,11 @@ function BalancePanel() {
               <span className={s.balanceTile}>
                 <Icon name="products" />
               </span>
-              <div><p>Мои продукты</p><p className={s.balanceNote}>Скоро платёж по кредиту</p></div>
+              <div><p>Мои продукты</p><p className={s.balanceNote}>Скоро платёж по кредиту</p></div>
             </div>
             <div>
               <span className={s.balanceTile}><Icon name="accounts" size={24} /></span>
-              <div><p>Счета</p><p className={s.balanceNote}>5 счетов в рублях</p></div>
+              <div><p>Счета</p><p className={s.balanceNote}>5 счетов в рублях</p></div>
             </div>
           </div>
         </section>
@@ -128,7 +128,7 @@ function BalancePanel() {
       </div>
 
       <section className={s.tasks} data-node-id="6853:207291">
-        <h2>Дела в работе</h2>
+        <h2>Дела в работе</h2>
         <ul>
           {taskCounts.map(([label, count]) => (
             <li key={label} className={count === 0 ? s.noTasks : undefined}>
@@ -153,9 +153,9 @@ function BalancePanel() {
 }
 
 const deals = [
-  { title: "Кредитная линия невозобновляемая", amount: "4 000 000 ₽", company: "ООО «Центрсвет Бутово»", status: "На подпись", tone: "blue", step: "Шаг 2 из 5" },
-  { title: "Лизинг", amount: "5 000 000 ₽", company: "ООО «Центрсвет Измайлово»", status: "Требуются данные", tone: "orange", step: "Шаг 2 из 5" },
-  { title: "Открытие счёта", company: "ООО «Центрсвет Измайлово»", status: "Подключено", tone: "green", step: "Шаг 2 из 5" },
+  { title: "Кредитная линия невозобновляемая", amount: "4 000 000 ₽", company: "ООО «Центрсвет Бутово»", status: "На подпись", tone: "blue", step: "Шаг 2 из 5" },
+  { title: "Лизинг", amount: "5 000 000 ₽", company: "ООО «Центрсвет Измайлово»", status: "Требуются данные", tone: "orange", step: "Шаг 2 из 5" },
+  { title: "Открытие счёта", company: "ООО «Центрсвет Измайлово»", status: "Подключено", tone: "green", step: "Шаг 2 из 5" },
 ] as const;
 
 function Deals() {
@@ -209,10 +209,10 @@ function Risk() {
 }
 
 const stories = [
-  { image: "ksb-boss/story-money", label: <>Как получить<br />деньги<br />на бизнес</> },
+  { image: "ksb-boss/story-money", label: <>Как получить<br />деньги<br />на бизнес</> },
   { image: "ksb-boss/story-summit", alt: "Альфа-Саммит" },
-  { image: "ksb-boss/story-finance", label: <>Аналитика<br />финансов<br />в декабре</> },
-  { image: "ksb-boss/story-credit", label: <>Льготный кредит<br />с господдержкой 💸</> },
+  { image: "ksb-boss/story-finance", label: <>Аналитика<br />финансов<br />в декабре</> },
+  { image: "ksb-boss/story-credit", label: <>Льготный кредит<br />с господдержкой 💸</> },
 ] as const;
 
 /**
@@ -225,7 +225,7 @@ const companyBalances = [
   { name: "ООО «ПРАВОВАЯ ПОДДЕРЖКА»", icon: "ksb-boss/company-3", accounts: "4 счёта", rub: "7 842 130,00 RUB", fx: "1 240 000,00 CNY" },
   { name: "ООО «УЧЕТ И ОТЧЕТНОСТЬ»", icon: "ksb-boss/company-4", accounts: "6 счетов", rub: "6 205 480,75 RUB", fx: "86 300,00 USD" },
   { name: "ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", icon: "lime-fan", accounts: "3 счёта", rub: "5 118 904,30 RUB", fx: "54 720,00 EUR" },
-  { name: "ООО «БИЗНЕС ПОДДЕРЖКА»", icon: "ksb-boss/company-6", accounts: "5 счетов", rub: "4 367 250,00 RUB", fx: "412 800,00 CNY" },
+  { name: "ООО «БИЗНЕС ПОДДЕРЖКА»", icon: "courier", accounts: "5 счетов", rub: "4 367 250,00 RUB", fx: "412 800,00 CNY" },
   { name: "ООО «ЭКСПЕРТНЫЙ ЦЕНТР»", icon: "ksb-boss/company-7", accounts: "2 счёта", rub: "2 954 318,60 RUB", fx: "21 650,00 USD" },
   { name: "ООО «КОРПОРАТИВНЫЕ КОНСУЛЬТАЦИИНТР»", icon: "ksb-boss/company-8", accounts: "3 счёта", rub: "1 586 262,20 RUB", fx: "9 480,00 EUR" },
 ] as const;
@@ -253,7 +253,7 @@ function Overview({ balances }: { balances: boolean }) {
       <div className={s.tabs}>
         <div className={s.tabLabels}>
           <span data-current={!balances}>Сводка</span>
-          <button type="button" data-boss-balances="" data-current={balances}>Остатки по компаниям</button>
+          <button type="button" data-boss-balances="" data-current={balances}>Остатки по компаниям</button>
         </div>
         <span className={s.visibility}>
           <span><Icon name="eye" /></span>
@@ -286,7 +286,7 @@ function Overview({ balances }: { balances: boolean }) {
 
 const advance = {
   title: "ООО «Центрсвет Бутово» → ООО «Умные и свободные»",
-  details: "Аванс по договору №51/9-12 от 08.12.2026",
+  details: "Аванс по договору №51/9-12 от 08.12.2026",
   amount: "−3 000,00 ₽",
   logo: "ksb-boss/logo-svet",
 } as const;
@@ -298,7 +298,7 @@ const operationGroups = [
       { ...advance, status: "Исполнен", tone: "green", reference: "№63677, Т-Банк, ·· 9909" },
       {
         title: "ИП «Костин Иван Федорович» → ООО «Центрсвет Измайлово»",
-        details: "Перевод себе в Альфа-Банк",
+        details: "Перевод себе в Альфа-Банк",
         amount: "+1 234 567,00 ₽",
         logo: "ksb-boss/logo-kostin",
         status: "Исполнен",
@@ -307,7 +307,7 @@ const operationGroups = [
       },
       {
         title: "ООО «Центрсвет Бутово» → АО «Альфа-Банк»",
-        details: "Комиссия за SMS-оповещение за декабрь 2026 Согласно тарифам Банка ИП Костин Иван Федорович",
+        details: "Комиссия за SMS-оповещение за декабрь 2026 Согласно тарифам Банка ИП Костин Иван Федорович",
         amount: "−1 000,00 ₽",
         logo: "ksb-boss/logo-alfa",
         status: "Отклонён",
@@ -318,7 +318,7 @@ const operationGroups = [
   },
   {
     date: "9 декабря",
-    rows: [{ ...advance, status: "На подпись", tone: "blue", reference: "№ 105, Т-Банк, ·· 9909" }],
+    rows: [{ ...advance, status: "На подпись", tone: "blue", reference: "№ 105, Т-Банк, ·· 9909" }],
   },
 ] as const;
 
@@ -366,7 +366,7 @@ const modes = [
     id: "boss",
     title: "Альфа-Босс",
     image: "ksb-boss/portrait-boss",
-    text: <>Делегируйте задачи, следите за финансами<br />и решайте любые вопросы в чате с менеджером</>,
+    text: <>Делегируйте задачи, следите за финансами<br />и решайте любые вопросы в чате с менеджером</>,
   },
   {
     id: "expert",
@@ -392,7 +392,7 @@ function ModePopover() {
       <div className={s.personalized}>
         <Picture name="ksb-boss/personalized" className={s.personalizedImage} />
         <h3>Персонализированный банк <span>БЕТА</span></h3>
-        <p>Мы уже подстроили главную под ваши задачи и дальше шаг за шагом будем делать сервис ещё удобнее именно для вас</p>
+        <p>Мы уже подстроили главную под ваши задачи и дальше шаг за шагом будем делать сервис ещё удобнее именно для вас</p>
       </div>
     </aside>
   );

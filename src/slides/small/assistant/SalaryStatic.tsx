@@ -21,7 +21,7 @@ const invoiceThreads = [
 ];
 
 const salarySuggestions = [
-  "Перевести деньги из другого банка",
+  "Перевести деньги из другого банка",
   "Воспользоваться овердрафтом",
   "Оформить кредит",
 ];
@@ -38,11 +38,11 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
           <>
             {screen === 11 && <DateTag>Сегодня</DateTag>}
             <UserMessage width={336} time="12:30">
-              У меня накопились баллы. Можно перевести их в рубли?
+              У меня накопились баллы. Можно перевести их в рубли?
             </UserMessage>
             <AssistantText>
-              На счёте 860 000 ₽, во вторник на зарплату нужно 1 240 000 ₽. На графике видно, что деньги от
-              маркетплейса ожидаются в четверг — на два дня позже.
+              На счёте 860 000 ₽, во вторник на зарплату нужно 1 240 000 ₽. На графике видно, что деньги
+              от маркетплейса ожидаются в четверг — на два дня позже.
             </AssistantText>
             <Placeholder label="какой-то график" height={163} />
             <AssistantActions />
@@ -55,7 +55,7 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
                   time="12:30"
                   style={{ marginTop: "2rem", marginBottom: screen === 12 ? "2rem" : undefined }}
                 >
-                  Перевести деньги из другого банка
+                  Перевести деньги из другого банка
                 </UserMessage>
                 {screen === 12 ? (
                   <>
@@ -65,7 +65,7 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
                 ) : (
                   <>
                     <AssistantText style={{ marginTop: "28rem" }}>
-                      380 000 ₽ поступили. Теперь на счёте 1 240 000 ₽. На завтрашнюю зарплату хватает
+                      380 000 ₽ поступили. Теперь на счёте 1 240 000 ₽. На завтрашнюю зарплату хватает
                     </AssistantText>
                     <AssistantActions />
                   </>
@@ -75,22 +75,22 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
           </>
         ) : (
           <>
-            <AssistantText first>На почту пришёл счёт за печать упаковки:</AssistantText>
+            <AssistantText first>На почту пришёл счёт за печать упаковки:</AssistantText>
             <Placeholder label={invoicePlaceholder} height={227} />
             <AssistantText>Проверил получателя и срок оплаты</AssistantText>
             <Placeholder label={invoicePlaceholder} height={227} />
             {screen >= 16 && (
               <>
-                <AssistantText>Денег на счёте хватает, можно оплатить сразу.</AssistantText>
+                <AssistantText>Денег на счёте хватает, можно оплатить сразу.</AssistantText>
                 <Placeholder label={invoicePlaceholder} height={227} />
               </>
             )}
             {screen === 17 && (
               <>
                 <AssistantText>
-                  Готово, оплатил. Квитанция — в истории платежей. Что сделано на этой неделе:
+                  Готово, оплатил. Квитанция — в истории платежей. Что сделано на этой неделе:
                 </AssistantText>
-                <Placeholder label="какое-то саммари за неделю" height={227} />
+                <Placeholder label="какое-то саммари за неделю" height={227} />
               </>
             )}
             <AssistantActions />

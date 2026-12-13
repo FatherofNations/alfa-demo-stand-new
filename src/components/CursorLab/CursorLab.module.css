@@ -132,7 +132,8 @@
 
 .swapCard {
   top: 39%;
-  left: 50%;
+  /* С открытой панелью на планшете оставляем 20px до карточки оценки. */
+  left: min(50%, calc(96% - 508px));
   width: 360px;
   margin-left: -180px;
   text-align: center;
@@ -339,6 +340,76 @@
   color: #fff;
 }
 
+.effect {
+  flex: none;
+  min-width: 0;
+  border: 0;
+}
+
+.effectSwitch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 6PX;
+  padding: 3PX;
+  border-radius: 12PX;
+  background: #f2f3f5;
+}
+
+.effectSwitch::before {
+  position: absolute;
+  inset: 3PX 50% 3PX 3PX;
+  border-radius: 9PX;
+  background: white;
+  box-shadow: 0 1PX 4PX rgba(38, 55, 88, 0.13);
+  content: "";
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.effectSwitch:has(input[value="rings"]:checked)::before {
+  transform: translateX(100%);
+}
+
+.effectSwitch label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7PX;
+  min-height: 36PX;
+  color: rgba(4, 4, 21, 0.6);
+  font-weight: 500;
+  transition: color 180ms;
+}
+
+.effectSwitch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.effectSwitch label:has(:checked) {
+  color: #212124;
+}
+
+.effectSwitch input:checked + svg {
+  color: #e8406a;
+}
+
+.effectSwitch label:has(:focus-visible) {
+  border-radius: 9PX;
+  outline: 2PX solid #e8406a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effectSwitch::before {
+    transition: none;
+  }
+}
+
 .slider {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -386,4 +457,35 @@
   height: 16PX;
   margin: 0;
   accent-color: #e8406a;
+}
+
+/* На небольших экранах сохраняем размер текста и переключателя. */
+@media (max-height: 920px) {
+  .panel {
+    gap: 12PX;
+  }
+}
+
+@media (max-height: 890px) {
+  .panel {
+    gap: 8PX;
+  }
+}
+
+@media (max-height: 830px) {
+  .panel {
+    padding-block: 8PX 12PX;
+  }
+
+  .panel .fold {
+    padding-block: 5PX;
+  }
+
+  .slider {
+    row-gap: 1PX;
+  }
+
+  .slider input {
+    height: 18PX;
+  }
 }

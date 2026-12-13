@@ -26,7 +26,7 @@ function BankDialog({ open, park = false }: { open: boolean; park?: boolean }) {
           <img src={asset("/svg/ksb/bank-dialog-close.svg")} width={16} height={16} alt="" />
         </span>
         <Picture name="ksb-expert/bank-modal" className={s.banks} />
-        <h1 id="multibank-title">Все счета в одном банке</h1>
+        <h1 id="multibank-title">Все счета в одном банке</h1>
         <p>Покажем остатки, обороты<br />и историю платежей</p>
         <button type="button" className={s.connect} data-bank-connect="">Подключить</button>
       </section>

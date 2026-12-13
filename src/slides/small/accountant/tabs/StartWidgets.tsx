@@ -4,10 +4,10 @@ import { Picture, type AssetName } from "@/components/Picture/Picture";
 import styles from "./StartWidgets.module.css";
 
 const tasks = [
-  { title: "Защитить бизнес\nот блокировок", art: "accountant/start/protect", node: "7145:218500" },
+  { title: "Защитить бизнес\nот блокировок", art: "accountant/start/protect", node: "7145:218500" },
   { title: "Пополнить счёт", art: "accountant/start/deposit", node: "7145:218501", fit: "deposit" },
   { title: "Изучить условия\nтарифа", art: "accountant/start/tariff", node: "7145:218502", fit: "tariff" },
-  { title: "Переводить\nбез комиссии\nс подпиской", art: "accountant/start/transfer", node: "7145:218503" },
+  { title: "Переводить\nбез комиссии\nс подпиской", art: "accountant/start/transfer", node: "7145:218503" },
   { title: "Подключить\nналоговую копилку", art: "accountant/start/tax", node: "7145:218504" },
 ] as const satisfies readonly { title: string; art: AssetName; node: string; fit?: string }[];
 

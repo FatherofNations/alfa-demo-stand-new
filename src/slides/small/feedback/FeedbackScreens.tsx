@@ -30,7 +30,7 @@ type Stage = "rate" | "comment" | "sent";
 
 const RATING = 3;
 // «на рубли» — принудительно на второй строке, без висячего предлога
-const COMMENT = "Не сразу поняла, как обменять баллы\nна рубли";
+const COMMENT = "Не сразу поняла, как обменять баллы\nна рубли";
 
 /** Звёзды по очереди, затем карточка растёт, затем комментарий набирается по буквам */
 const STAR_TIMES = [120, 230, 340];
@@ -137,12 +137,12 @@ function FeedbackCard({ stage, active, gone }: { stage: Stage; active: boolean; 
       <h2 className={s.cardTitle}>Ваше мнение – это важно</h2>
       <img className={s.close} src={asset("/svg/feedback/cross.svg")} alt="" width={24} height={24} draggable={false} />
       <p className={s.cardText} aria-hidden={open || undefined}>
-        Поделитесь, насколько вы довольны обменом баллов на рубли. Ваши отзывы помогают нам улучшать удобство
-        <br />и функциональность для вас
+        Поделитесь, насколько вы довольны обменом баллов на рубли. Ваши отзывы помогают нам улучшать удобство
+        <br />и функциональность для вас
       </p>
       <p className={s.cardText} data-swap="" aria-hidden={!open || undefined}>
         Поделитесь, насколько вы довольны сервисом. Ваши отзывы помогают нам улучшать удобство, функциональность
-        и безопасность для вас
+        и безопасность для вас
       </p>
       <Stars filled={filled} />
       <div className={s.more} aria-hidden={!open || undefined}>

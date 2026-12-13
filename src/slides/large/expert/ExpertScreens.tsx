@@ -20,8 +20,8 @@ const EXPERT_ACCOUNT = {
   role: "Финансовый эксперт",
 };
 
-const ACCOUNTS_THREADS = [{ title: "Платёж по кредиту", active: true }];
-const RISK_THREADS = [{ title: "Риск по зарплате", active: true }];
+const ACCOUNTS_THREADS = [{ title: "Платёж по кредиту", active: true }];
+const RISK_THREADS = [{ title: "Риск по зарплате", active: true }];
 
 const ACCOUNTS: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
@@ -35,9 +35,9 @@ const REMINDER_CLOSE_DELAY = 60;
 
 const RISK: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
-  { kind: "user", text: "Хватит ли денег на выплату зарплаты завтра?", time: "12:30" },
+  { kind: "user", text: "Хватит ли денег на выплату зарплаты завтра?", time: "12:30" },
   { kind: "assistant", content: <RiskAnswer />, actions: true },
-  { kind: "suggestions", items: ["Какие ещё поступления ожидаются?", "Какой остаток будет после выплаты?"] },
+  { kind: "suggestions", items: ["Какие ещё поступления ожидаются?", "Какой остаток будет после выплаты?"] },
 ];
 
 /** «Прогноз» (Figma 7278:467347): чат с выпиской закрывается — на дашборде сводка ИИ про депозит */

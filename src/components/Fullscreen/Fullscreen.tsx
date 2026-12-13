@@ -38,10 +38,10 @@ export function Fullscreen({ corner = true }: { corner?: boolean }) {
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Полноэкранный режим">
           <button type="button" className={styles.enter} onClick={() => void enterFullscreen()}>
             <ExpandIcon />
-            На весь экран
+            На весь экран
           </button>
           <button type="button" className={styles.skip}>
-            Продолжить в окне
+            Продолжить в окне
           </button>
         </div>
       ) : corner ? (
@@ -57,7 +57,7 @@ export function Fullscreen({ corner = true }: { corner?: boolean }) {
 
       {fullscreen ? (
         <div className={styles.hint} role="status">
-          Полноэкранный режим. {corner ? <>Выйти — кнопка <CollapseIcon className={styles.hintIcon} /> в правом верхнем углу<span className={styles.keyboard}> или клавиша Esc</span></> : <>Выйти — клавиша Esc</>}
+          Полноэкранный режим. {corner ? <>Выйти — кнопка <CollapseIcon className={styles.hintIcon} /> в правом верхнем углу<span className={styles.keyboard}> или клавиша Esc</span></> : <>Выйти — клавиша Esc</>}
         </div>
       ) : null}
     </>

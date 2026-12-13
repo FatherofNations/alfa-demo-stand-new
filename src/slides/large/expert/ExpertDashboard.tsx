@@ -28,7 +28,7 @@ const menu = [
   ["Единый остаток", "expert-balance"],
   ["ВЭД", "expert-foreign-trade"],
   ["Расширенное БСК", "expert-bsc"],
-  ["Расчёты за ЖКУ", "expert-utility"],
+  ["Расчёты за ЖКУ", "expert-utility"],
 ];
 const actions = [
   ["Пополнить счёт", "expert-top-up"],
@@ -40,7 +40,7 @@ const actions = [
 const balances = [
   {
     title: "Единый остаток",
-    subtitle: "в 3 компаниях",
+    subtitle: "в 3 компаниях",
     amount: "300",
     note: "пул активен",
     barClass: styles.poolProgress,
@@ -54,7 +54,7 @@ const balances = [
   },
 ];
 const tabs = ["Счета", "Заявки", "Операции", "Кредиты"];
-const groupLabels = { companies: "По компаниям", banks: "По банкам", currencies: "По валютам" };
+const groupLabels = { companies: "По компаниям", banks: "По банкам", currencies: "По валютам" };
 export type AccountView = "preview" | "connected" | "banks" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
 const bankTableStyle = {
@@ -143,7 +143,7 @@ function SummaryCard() {
   return (
     <button type="button" className={`${styles.widget} ${styles.depositSummary}`} data-summary="" data-node-id="7278:469113">
       <Icon name="assistant" size={32} />
-      <strong>Депозит на 23 млн ₽<br />продлится 27 декабря</strong>
+      <strong>Депозит на 23 млн ₽<br />продлится 27 декабря</strong>
       <span>Покажу, как отложить<br />4,5 млн ₽ на платёж<br />по кредиту</span>
     </button>
   );
@@ -154,7 +154,7 @@ function Widgets() {
     <div className={styles.widgets}>
       <SummaryCard />
       <article className={styles.widget}>
-        <h2>Дела в работе</h2>
+        <h2>Дела в работе</h2>
         <div className={styles.workList}>
           {["Оплатить", "Подписать", "Отправить"].map((label, index) => (
             <div className={styles.workItem} key={label}>
@@ -181,16 +181,16 @@ function Widgets() {
         <Picture name="ksb-expert/salary-art" className={styles.payrollArt} />
         <h2>Зарплатный проект</h2>
         <p className={styles.widgetSubtitle}>
-          Новые условия<br />для вашего<br />бизнеса
+          Новые условия<br />для вашего<br />бизнеса
         </p>
         <span className={styles.timer}><Icon name="expert-lightning" size={16} />23 ч 59 м</span>
       </article>
       <article className={styles.widget}>
         <h2>Задания</h2>
-        <p className={styles.widgetSubtitle}>4 из 8 выполнено</p>
+        <p className={styles.widgetSubtitle}>4 из 8 выполнено</p>
         <Icon name="chevron-right" className={styles.widgetChevron} />
         <div className={styles.tasks}>
-          <p>Защитите бизнес<br />от блокировок</p>
+          <p>Защитите бизнес<br />от блокировок</p>
           <p>Изучить условия<br />тарифа</p>
         </div>
       </article>

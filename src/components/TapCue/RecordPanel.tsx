@@ -68,7 +68,7 @@ export function RecordPanel() {
         {waiting.map((k) => (
           <li key={k}>○ {k.slice(scope.length)}</li>
         ))}
-        {!here.length && !waiting.length && <li className={s.muted}>на этом экране кликов нет — «Далее»</li>}
+        {!here.length && !waiting.length && <li className={s.muted}>на этом экране кликов нет — «Далее»</li>}
       </ul>
       <div className={s.buttons}>
         <button type="button" onClick={download} disabled={!keys.length}>Скачать</button>

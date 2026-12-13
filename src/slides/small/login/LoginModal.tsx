@@ -27,7 +27,7 @@ export function LoginModal({
       <div className={styles.icon}>{icon}</div>
       <p className={styles.instruction}>Используйте Face ID</p>
       <p className={styles.description}>
-        Вы войдёте в сервис «id.alfabank.ru», используя ключ входа для учетной записи
+        Вы войдёте в сервис «id.alfabank.ru», используя ключ входа для учетной записи
       </p>
     </div>
   );

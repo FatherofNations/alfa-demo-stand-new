@@ -3,25 +3,28 @@ import { DEFAULT_TUNING, type CursorTuning } from "./cursorSim";
 
 /** Настройки площадки: переживают перезагрузку, одна копия на вкладку */
 const KEY = "cursor-lab";
+type LabSettings = CursorTuning & { clickEffect: "dots" | "rings" };
+const defaults: LabSettings = { ...DEFAULT_TUNING, clickEffect: "dots" };
 const listeners = new Set<() => void>();
-let current: CursorTuning | null = null;
+let current: LabSettings | null = null;
 
-function read(): CursorTuning {
+function read(): LabSettings {
   if (current) return current;
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<CursorTuning>;
-    current = { ...DEFAULT_TUNING };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<LabSettings>;
+    current = { ...defaults };
+    if (saved.clickEffect === "rings") current.clickEffect = "rings";
     for (const key of Object.keys(DEFAULT_TUNING) as (keyof CursorTuning)[]) {
       const value = saved[key];
       if (typeof value === "number" && Number.isFinite(value)) current[key] = value;
     }
   } catch {
-    current = DEFAULT_TUNING;
+    current = defaults;
   }
   return current;
 }
 
-export function saveTuning(next: CursorTuning) {
+export function saveTuning(next: LabSettings) {
   current = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
@@ -36,4 +39,4 @@ const subscribe = (fn: () => void) => {
   return () => void listeners.delete(fn);
 };
 
-export const useTuning = () => useSyncExternalStore(subscribe, read, () => DEFAULT_TUNING);
+export const useTuning = () => useSyncExternalStore(subscribe, read, () => defaults);

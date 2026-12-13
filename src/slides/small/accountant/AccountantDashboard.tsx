@@ -24,7 +24,7 @@ const services = [
 
 const menu = [
   ["nav-statement", "Выписка"],
-  ["nav-progress", "Платежи в работе"],
+  ["nav-progress", "Платежи в работе"],
   ["nav-pay", "Новый платёж"],
   ["wallet", "Зарплатный проект"],
   ["nav-import", "Импорт реестров"],
@@ -36,17 +36,17 @@ const quickActions = [
   ["curQaStatement", "Скачать выписку"],
   ["curQaCreatePay", "Создать платёж"],
   ["deposit", "Открыть депозит"],
-  ["template", "Платёж по шаблону"],
+  ["template", "Платёж по шаблону"],
 ] as const;
 
 const promos = [
   { title: "Накопительный счёт", description: <>Лизинг, бизнес-карты<br />и другие продукты</>, art: "accountant/savings-banner", tone: styles.savings },
-  { title: "До 300 000 000₽", description: "Онлайн-гарантия до 10+ лет", art: "accountant/guarantee-banner", tone: styles.guarantee },
+  { title: "До 300 000 000₽", description: "Онлайн-гарантия до 10+ лет", art: "accountant/guarantee-banner", tone: styles.guarantee },
   { title: "Кредитная карта", description: "Льготный период 60 дней", art: "accountant/credit-card-banner", tone: styles.creditCard },
 ] satisfies { title: string; description: ReactNode; art: AssetName; tone: string }[];
 
 /** «Мультибанк» убран из прототипа */
-export const ACCOUNTANT_TABS = ["Сводка", "С чего начать", "Тарифы и подписки"] as const;
+export const ACCOUNTANT_TABS = ["Сводка", "С чего начать", "Тарифы и подписки"] as const;
 const riskCriteria = ["Контрагенты", "Налоговые платежи", "Хозяйственные платежи"];
 
 const counterparties = [
@@ -73,12 +73,12 @@ const roles = [
   {
     title: "Предприниматель",
     portrait: "accountant/avatar-entrepreneur",
-    description: "Легкий интерфейс для ведения бизнеса",
+    description: "Легкий интерфейс для ведения бизнеса",
   },
   {
     title: "Бухгалтер",
     portrait: "accountant/avatar-accountant",
-    description: <>Продвинутый интерфейс для работы<br />с финансами</>,
+    description: <>Продвинутый интерфейс для работы<br />с финансами</>,
     selected: true,
   },
 ] satisfies { title: string; portrait: AssetName; description: ReactNode; selected?: boolean }[];
@@ -112,7 +112,7 @@ function RolePopover() {
         <div className={styles.personalized}>
           <Picture name="accountant/role-banner" className={styles.personalizedImage} />
           <h3>Персонализированный банк <span>Бета</span></h3>
-          <p>Мы уже подстроили главную под ваши задачи и дальше шаг за шагом будем делать сервис ещё удобнее именно для вас</p>
+          <p>Мы уже подстроили главную под ваши задачи и дальше шаг за шагом будем делать сервис ещё удобнее именно для вас</p>
         </div>
       </div>
     </aside>
@@ -157,10 +157,7 @@ function Sidebar() {
     <aside className={styles.sidebar} data-part="sidebar">
       <ul className={styles.navList}>
         {services.map(([icon, label]) => (
-          <li key={icon}>
-            <Icon name={icon} />{label}
-            {icon === "nav-bonus" && <span className={styles.points}>{BEFORE_EXCHANGE.points}</span>}
-          </li>
+          <li key={icon}><Icon name={icon} />{label}</li>
         ))}
       </ul>
       <div className={styles.menuDivider} />
@@ -182,7 +179,7 @@ function Balance() {
         <div className={styles.offer}>
           <span className={`${styles.accountTile} ${styles.greenTile}`}><Icon name="curBalPlus" size={24} /></span>
           <div className={styles.accountCopy}>
-            <div className={styles.offerHeading}>500 000 ₽ <span>Доступно к подключению</span></div>
+            <div className={styles.offerHeading}>500 000 ₽ <span>Доступно к подключению</span></div>
             <span>Переводите себе бесплатно</span>
           </div>
           <span className={styles.offerClose}><Icon name="offer-close" size={16} /></span>
@@ -214,11 +211,11 @@ function Today() {
     <section className={styles.today}>
       <Icon name="spotlight-dbc5c" size={32} />
       <h2>Поступления растут быстрее расходов</h2>
-      <p>За квартал поступления выросли на 24%, а расходы — на 8%</p>
+      <p>За квартал поступления выросли на 24%, а расходы — на 8%</p>
       {/* подсказки-действия Альфа-Интеллекта (Figma, экран 6) */}
       <ul className={styles.todayLinks}>
         <li><Icon name="arrow-right-desc" />Сравнить кварталы</li>
-        <li><Icon name="arrow-right-desc" />Разложить по категориям</li>
+        <li><Icon name="arrow-right-desc" />Разложить по категориям</li>
       </ul>
       <span className={styles.learnMore}>Узнать больше</span>
     </section>
@@ -274,7 +271,7 @@ function RiskWidget() {
 
 function TurnoverWidget() {
   return (
-    <Widget title="Обороты за декабрь">
+    <Widget title="Обороты за декабрь">
       <div className={styles.turnoverTotals}>
         {turnoverTotals.map(({ amount, label, color }) => (
           <div className={styles.metric} key={label}>
@@ -356,7 +353,7 @@ const feedRows: FeedRow[] = [
     number: "384",
     amount: "−24 500,00 ₽",
     date: "12.12.2026",
-    purpose: "Оплата услуг по подготовке флористических композиций. НДС 22%",
+    purpose: "Оплата услуг по подготовке флористических композиций. НДС 22%",
   },
   {
     logo: "lime-fan",
@@ -365,16 +362,16 @@ const feedRows: FeedRow[] = [
     amount: "+32 000,00 ₽",
     positive: true,
     date: "11.12.2026",
-    purpose: "Оплата по счёту №1284 от 04.12.26. НДС 22%",
+    purpose: "Оплата по счёту №1284 от 04.12.26. НДС 22%",
   },
   {
-    logo: "feed/courier",
+    logo: "courier",
     company: "ООО «Курьер Сервис»",
     number: "383",
     amount: "−4 000,00 ₽",
     date: "11.12.2026",
     purpose:
-      "Платёж по счёту №1027 от 10.12.2026 за предоставленные услуги по доставке согласно договору №15 от 1 декабря 2026 года. НДС 22%",
+      "Платёж по счёту №1027 от 10.12.2026 за предоставленные услуги по доставке согласно договору №15 от 1 декабря 2026 года. НДС 22%",
   },
   {
     logo: "feed/corp",
@@ -383,7 +380,7 @@ const feedRows: FeedRow[] = [
     amount: "−8 990,00 ₽",
     date: "10.12.2026",
     purpose:
-      "Оплата услуг по проведению скоростного интернета в филиале №2 по договору № 123 от 03.12.2026 года. НДС 22%",
+      "Оплата услуг по проведению скоростного интернета в филиале №2 по договору № 123 от 03.12.2026 года. НДС 22%",
   },
   {
     logo: "feed/absolut",
@@ -391,7 +388,7 @@ const feedRows: FeedRow[] = [
     number: "381",
     amount: "−64 900,00 ₽",
     date: "09.12.2026",
-    purpose: "Платёж за поставку оборудования по договору №8451 от 07.12.2026 г. НДС 22%",
+    purpose: "Платёж за поставку оборудования по договору №8451 от 07.12.2026 г. НДС 22%",
   },
 ];
 
@@ -477,7 +474,7 @@ function OperationsFeed() {
           </div>
         ))}
         <div className={styles.feedPagination}>
-          <span className={styles.feedPageSize}>Показывать по 5<Icon name="table-chevron-down" size={16} /></span>
+          <span className={styles.feedPageSize}>Показывать по 5<Icon name="table-chevron-down" size={16} /></span>
           <span className={styles.feedPages}>
             <Icon name="table-page-next" size={16} />
             <b>1</b>

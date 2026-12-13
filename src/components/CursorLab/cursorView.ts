@@ -24,7 +24,8 @@ const PILL_GAP = 12;
 /** Сколько фраза держится после нажатия, с */
 const SAY_TAIL = 1.1;
 const WAVE_DURATION = 0.9;
-type Wave = { x: number; y: number; radius: number; start: number };
+type WavePainter = (ctx: CanvasRenderingContext2D, radius: number, progress: number) => void;
+type Wave = { x: number; y: number; radius: number; start: number; paint?: WavePainter };
 
 const layer = (style: Partial<CSSStyleDeclaration>) => {
   const el = document.createElement("div");
@@ -52,6 +53,8 @@ export class CursorView {
   showPath = false;
   /** На маленьком холсте можно сохранить читаемый шаг и размер точек в CSS-пикселях. */
   waveDotScale = 1;
+  /** Площадка может подменить рисунок волны, не меняя физику и профиль стенда. */
+  wavePainter?: WavePainter;
   onPress: (target: CursorTarget) => void = () => {};
   onRest: () => void = () => {};
   beforeFrame?: (now: number) => void;
@@ -124,7 +127,8 @@ export class CursorView {
 
     this.sim.onPress = (at) => {
       const radius = this.sim.tuning.wave;
-      if (radius > 0) this.waves.push({ ...this.visibleTip(at), radius, start: this.time });
+      // Текущий эффект доигрывает даже при смене настроек во время клика.
+      if (radius > 0) this.waves.push({ ...this.visibleTip(at), radius, start: this.time, paint: this.wavePainter });
       this.marks.push({ ...at, press: true });
       if (this.say.until) this.say.until = this.time + (this.target?.linger ?? SAY_TAIL);
       if (this.target?.el) this.push(this.target.el, at);
@@ -351,27 +355,23 @@ export class CursorView {
   }
 
   /** Гребень проходит через поле точек. Сами точки слегка расходятся, но не растут с радиусом. */
-  private drawWave(ctx: CanvasRenderingContext2D, wave: Wave, k: number) {
-    const t = (this.time - wave.start) / WAVE_DURATION;
+  private drawDots(ctx: CanvasRenderingContext2D, limit: number, t: number) {
     const travel = 1 - (1 - t) ** 2;
-    const crest = wave.radius * (0.05 + 0.75 * travel);
-    const spread = Math.min(36, wave.radius * (0.08 + 0.1 * travel));
+    const crest = limit * (0.05 + 0.75 * travel);
+    const spread = Math.min(36, limit * (0.08 + 0.1 * travel));
     const fade = 1 - t * t * (3 - 2 * t);
     const drift = 0.8 + 0.2 * travel;
 
-    ctx.save();
-    ctx.translate(wave.x * k, wave.y * k);
-    ctx.scale(k, k);
     ctx.strokeStyle = "#ff408c";
     ctx.lineCap = "round";
     // Один штрих нулевой длины с круглыми концами — одна точка.
     // Число точек в ряду постоянно, поэтому они не перескакивают между кадрами.
-    const step = Math.min(4 * this.waveDotScale, wave.radius / 6);
-    for (let row = 1; row * step < wave.radius; row++) {
+    const step = Math.min(4 * this.waveDotScale, limit / 6);
+    for (let row = 1; row * step < limit; row++) {
       const radius = row * step * drift;
       const distance = (radius - crest) / spread;
       const profile = Math.exp(-0.5 * distance * distance);
-      const edge = clamp((wave.radius - radius) / (wave.radius * 0.2), 0, 1);
+      const edge = clamp((limit - radius) / (limit * 0.2), 0, 1);
       const alpha = fade * profile * edge;
       if (alpha < 0.004) continue;
 
@@ -385,7 +385,6 @@ export class CursorView {
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.restore();
   }
 
   /** Элемент проседает под остриём и отпускается пружиной */
@@ -424,11 +423,20 @@ export class CursorView {
     }
     const k = rem() * dpr;
     ctx.clearRect(0, 0, W, H);
-    for (const wave of this.waves) this.drawWave(ctx, wave, k);
+    for (const wave of this.waves) {
+      ctx.save();
+      ctx.translate(wave.x * k, wave.y * k);
+      ctx.scale(k, k);
+      const progress = (this.time - wave.start) / WAVE_DURATION;
+      if (wave.paint) wave.paint(ctx, wave.radius, progress);
+      else this.drawDots(ctx, wave.radius, progress);
+      ctx.restore();
+    }
     if (!this.showPath) return;
 
     // Отладка: план пути пунктиром и след острия (чаще точки — медленнее).
     if (this.sim.phase !== "rest") this.marks.push(this.sim.tip);
+    ctx.save();
     ctx.setLineDash([6 * dpr, 6 * dpr]);
     ctx.strokeStyle = "rgba(38,55,88,.28)";
     ctx.lineWidth = 1.5 * dpr;
@@ -441,5 +449,6 @@ export class CursorView {
       ctx.arc(m.x * k, m.y * k, (m.press ? 5 : 2) * dpr, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
   }
 }

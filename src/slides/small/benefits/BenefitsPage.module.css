@@ -631,7 +631,3 @@
 .page {
   isolation: isolate;
 }
-
-.page > :global([data-part="sidebar"]) {
-  bottom: 70px;
-}

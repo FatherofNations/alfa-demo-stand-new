@@ -11,12 +11,13 @@ import { Confetti } from "../Confetti";
 import {
   createIntroTimeline, PASSWORD, PERSONA, SMS, WORD,
 } from "./introSceneTimeline";
+import { PersonaPortrait } from "./Onboarding";
 import onboarding from "./Onboarding.module.css";
 import styles from "./IntroScene.module.css";
 
 const photos = [
-  { id: "entrepreneur", title: "Предприниматель", description: <>Лёгкий интерфейс<br />для ведения бизнеса</> },
-  { id: "accountant", title: "Бухгалтер", description: <>Продвинутый интерфейс<br />для работы с финансами</> },
+  { id: "entrepreneur", title: "Предприниматель", description: <>Лёгкий интерфейс<br />для ведения бизнеса</> },
+  { id: "accountant", title: "Бухгалтер", description: <>Продвинутый интерфейс<br />для работы с финансами</> },
 ] as const;
 
 function Chrome() {
@@ -41,7 +42,7 @@ function Progress() {
         { label: "Код подтверждения", from: 10.65, until: 15.79 },
         { label: "Установите пароль", from: 15.89, until: 20.19 },
         { label: "Кодовое слово", from: 20.29, until: 23.64 },
-        { label: "Роль в банке", from: 23.76, until: 29.67 },
+        { label: "Роль в банке", from: 23.76, until: 29.67 },
       ].map(({ label, from, until }) => (
         <span className={styles.progressLabel} key={label} data-in={from} data-out={until}>{label}</span>
       ))}
@@ -154,8 +155,8 @@ function PasswordField({ label, length, fill }: { label: string; length: number;
   );
 }
 
-const passwordRequirements = ["Цифра", "Символ !_,.-@#$%^&", "От 12 символов", "Английская буква"];
-const wordRequirements = ["Цифра", "От 5 до 35 символов", "Русские буквы"];
+const passwordRequirements = ["Цифра", "Символ !_,.-@#$%^&", "От 12 символов", "Английская буква"];
+const wordRequirements = ["Цифра", "От 5 до 35 символов", "Русские буквы"];
 
 function Requirements({ items, fill, submit }: { items: string[]; fill: number; submit: number }) {
   return (
@@ -213,7 +214,7 @@ function PersonaCards() {
       {photos.map(({ id, title, description }) => (
         <article className={`${onboarding.card} ${styles.card}`} key={id} data-track={id === "accountant" ? "accountant-card" : undefined}>
           <div className={styles.cardContent} data-in={24.12} data-speed="0.44">
-            <Picture name={`onboarding/intro-${id}`} className={`${onboarding.portrait} ${styles[id]}`} />
+            <PersonaPortrait name={`onboarding/intro-${id}`} className={styles[id]} />
             <h2>{title}</h2>
             <p>{description}</p>
           </div>
@@ -233,7 +234,7 @@ function Dialogue() {
       <Progress />
       <StepTitle />
       <Step className={styles.smsStep} title="Введите код" until={15.88}>
-        <Bubble at={12.88}>Отправил код в сообщении на +7 ··· ··· 82-31</Bubble>
+        <Bubble at={12.88}>Отправил код в сообщении на +7 ··· ··· 82-31</Bubble>
         <Bubble at={SMS.submit} own>{SMS_CODE}</Bubble>
         <Bubble at={SMS.reply} celebration>Отлично, код подходит</Bubble>
       </Step>
@@ -241,7 +242,7 @@ function Dialogue() {
       <SmsForm />
 
       <Step className={styles.passwordStep} title="Установите пароль" until={20.2}>
-        <Bubble at={16.86}>Вы вошли с временным паролем, для безопасности необходимо<br />
+        <Bubble at={16.86}>Вы вошли с временным паролем, для безопасности необходимо<br />
           создать новый, я помогу сделать его надёжным</Bubble>
         <Bubble at={PASSWORD.submit} own>Временный пароль ••••••••<br />Новый пароль ••••••••••••</Bubble>
         <Bubble at={PASSWORD.reply} celebration>Принято, спасибо</Bubble>
@@ -262,8 +263,8 @@ function Dialogue() {
       <Step className={styles.personaStep} title="Выберите вид главной" until={28.96}>
         <Bubble at={24.35}>Меняется только набор виджетов — остальные<br />
           возможности банка будут доступны как обычно</Bubble>
-        <Bubble at={25.07}>Вид главной можно изменить в любой<br />
-          момент на главной странице</Bubble>
+        <Bubble at={25.07}>Вид главной можно изменить в любой<br />
+          момент на главной странице</Bubble>
         <Bubble at={PERSONA.select} own>Я — бухгалтер</Bubble>
         <Bubble at={PERSONA.select + 0.71} celebration>Отличный выбор</Bubble>
       </Step>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { drawClickRings } from "./clickRings";
 import { DEFAULT_TUNING, type CursorTuning } from "./cursorSim";
 import { CursorView, type CursorTarget } from "./cursorView";
 import { saveTuning, useTuning } from "./settings";
@@ -18,7 +19,7 @@ const SLIDERS: { key: keyof CursorTuning; label: string; min: number; max: numbe
   { key: "inertia", label: "Инерция", min: 0, max: 1, step: 0.05 },
   { key: "bend", label: "Изгиб пути", min: 0, max: 1.6, step: 0.05 },
   { key: "turn", label: "Плавность разворота", min: 0.5, max: 2, step: 0.05 },
-  { key: "dip", label: "Наклон при клике", min: 0, max: 65, step: 1, unit: "°" },
+  { key: "dip", label: "Наклон при клике", min: 0, max: 65, step: 1, unit: "°" },
   { key: "wave", label: "Радиус волны", min: 0, max: 400, step: 10 },
   { key: "size", label: "Размер стрелки", min: 0.8, max: 2.2, step: 0.05, unit: "×" },
 ];
@@ -89,6 +90,7 @@ export function CursorLab() {
     const v = view.current;
     if (!v) return;
     v.tuning = tuning;
+    v.wavePainter = tuning.clickEffect === "rings" ? drawClickRings : undefined;
     v.timeScale = slow ? 0.2 : 1;
     v.showPath = path;
   }, [tuning, slow, path]);
@@ -153,7 +155,7 @@ export function CursorLab() {
         <section className={s.toggleCard}>
           <div>
             <h2>Автопродление депозита</h2>
-            <p>{auto ? "Включено до 27 декабря" : "Выключено"}</p>
+            <p>{auto ? "Включено до 27 декабря" : "Выключено"}</p>
           </div>
           <span className={s.toggle} data-target="toggle" data-on={auto || undefined} />
         </section>
@@ -162,13 +164,13 @@ export function CursorLab() {
           <p>Баллы</p>
           <strong>{points.toLocaleString("ru-RU")}</strong>
           <span className={s.primary} data-target="swap" data-say="Меняем баллы!">
-            Обменять на рубли
+            Обменять на рубли
           </span>
         </section>
 
         <section className={s.notice} data-closed={!notice || undefined}>
           <h2>{notice ? "Завтра зарплата" : "Уведомление закрыто"}</h2>
-          <p>{notice ? "На счёте не хватает 380 000 ₽" : "Нажмите ещё раз, чтобы вернуть"}</p>
+          <p>{notice ? "На счёте не хватает 380 000 ₽" : "Нажмите ещё раз, чтобы вернуть"}</p>
           <span className={s.close} data-target="close" aria-label="Закрыть">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />
@@ -188,7 +190,7 @@ export function CursorLab() {
         </section>
 
         <div className={s.pager}>
-          <span>{page} из 5</span>
+          <span>{page} из 5</span>
           <span className={s.next} data-target="next" aria-label="Дальше">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M5 12h14M13 6l6 6-6 6" />
@@ -221,19 +223,47 @@ export function CursorLab() {
         {open && (
           <>
             <button type="button" className={s.tour} data-on={touring || undefined} onClick={() => setTouring(!touring)}>
-              {touring ? "Остановить прогон" : "Прогнать по элементам"}
+              {touring ? "Остановить прогон" : "Прогнать по элементам"}
             </button>
             <div className={s.presets}>
               {PRESETS.map((p) => {
                 const full = { ...DEFAULT_TUNING, ...p.tuning };
                 const same = (Object.keys(full) as (keyof CursorTuning)[]).every((k) => full[k] === tuning[k]);
                 return (
-                  <button type="button" key={p.name} data-on={same || undefined} onClick={() => saveTuning(full)}>
+                  <button
+                    type="button"
+                    key={p.name}
+                    data-on={same || undefined}
+                    onClick={() => saveTuning({ ...full, clickEffect: tuning.clickEffect })}
+                  >
                     {p.name}
                   </button>
                 );
               })}
             </div>
+            <fieldset className={s.effect}>
+              <legend>Эффект клика</legend>
+              <div className={s.effectSwitch}>
+                {(["dots", "rings"] as const).map((value) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="clickEffect"
+                      value={value}
+                      checked={tuning.clickEffect === value}
+                      onChange={() => saveTuning({ ...tuning, clickEffect: value })}
+                    />
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+                      <g strokeWidth={value === "dots" ? 2 : 1.5} strokeLinecap="round" strokeDasharray={value === "dots" ? "0 25" : undefined}>
+                        <circle cx="10" cy="10" r="8" pathLength="400" />
+                        <circle cx="10" cy="10" r="4" pathLength="200" />
+                      </g>
+                    </svg>
+                    {value === "dots" ? "Точки" : "Круги"}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             {SLIDERS.map(({ key, label, min, max, step, unit = "" }) => (
               <label key={key} className={s.slider}>
                 <span>{label}</span>
@@ -243,6 +273,7 @@ export function CursorLab() {
                 </output>
                 <input
                   type="range"
+                  aria-label={label}
                   min={min}
                   max={max}
                   step={step}
@@ -252,7 +283,7 @@ export function CursorLab() {
               </label>
             ))}
             <label className={s.words}>
-              <span>Реплика у курсора</span>
+              <span>Реплика у курсора</span>
               <input
                 type="text"
                 value={words}
@@ -263,7 +294,7 @@ export function CursorLab() {
             </label>
             <label className={s.check}>
               <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} />
-              Замедлить в 5 раз
+              Замедлить в 5 раз
             </label>
             <label className={s.check}>
               <input type="checkbox" checked={path} onChange={(e) => setPath(e.target.checked)} />

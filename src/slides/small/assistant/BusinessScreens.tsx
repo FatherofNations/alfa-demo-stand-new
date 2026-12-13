@@ -34,8 +34,8 @@ const SALARY_ASK: ChatStep[] = [
     thinking: "Считаю деньги...",
     content: (
       <>
-        Завтра зарплата. На счёте не хватает <b>380 000 ₽</b>, а выплата маркетплейса ожидается в четверг. На счёте{" "}
-        <b>860 000 ₽</b>, во вторник на зарплату нужно <b>1 240 000 ₽</b>
+        Завтра зарплата. На счёте не хватает <b>380 000 ₽</b>, а выплата маркетплейса ожидается в четверг. На счёте{" "}
+        <b>860 000 ₽</b>, во вторник на зарплату нужно <b>1 240 000 ₽</b>
       </>
     ),
   },
@@ -44,27 +44,27 @@ const SALARY_ASK: ChatStep[] = [
     kind: "assistant",
     typingMs: 0,
     actions: true,
-    content: "Закрыть разрыв можно тремя способами. Выгоднее всего — свои деньги из другого банка.",
+    content: "Закрыть разрыв можно тремя способами. Выгоднее всего — свои деньги из другого банка.",
   },
   {
     kind: "suggestions",
     id: "salary-suggestions",
     // в макете — две подсказки (третья не помещается и не нарисована)
-    items: ["Перевести деньги из другого банка", "Воспользоваться овердрафтом"],
+    items: ["Перевести деньги из другого банка", "Воспользоваться овердрафтом"],
   },
 ];
 
 /** 93 (7361:175495): выбрали «Перевести деньги из другого банка» — затем поле вырастает в форму */
 const SALARY_PICK: ChatStep[] = [
   { kind: "remove", id: "salary-suggestions" },
-  { kind: "user", text: "Перевести деньги из другого банка", time: "12:30", width: 336 },
+  { kind: "user", text: "Перевести деньги из другого банка", time: "12:30", width: 336 },
 ];
 
 /** 95–97: форма перевода — банк, счёт, сумма */
 const TRANSFER: WizardStep[] = [
   {
     label: "Выберите банк",
-    title: "Выберите из какого банка переведём средства",
+    title: "Выберите из какого банка переведём средства",
     options: [
       { label: "Альфа-Банк", icon: "/assets/salary/bank-alfa.png" },
       { label: "Банк ВТБ", icon: "/assets/salary/bank-vtb.png" },
@@ -76,7 +76,7 @@ const TRANSFER: WizardStep[] = [
   {
     label: "Выберите счёт",
     back: true,
-    title: "С какого счёта перевести средства?",
+    title: "С какого счёта перевести средства?",
     options: [
       { label: "Счёт ••9090 — 1 340 005,10 ₽" },
       { label: "Счёт ••4723 — 405 550,25 ₽" },
@@ -124,7 +124,7 @@ const SALARY_DONE: ChatStep[] = [
     thinking: "Думаю...",
     typingMs: 1800,
     actions: true,
-    content: "Поступило 380 000 ₽ из Альфа-Банк. На зарплату во вторник теперь хватает!",
+    content: "Поступило 380 000 ₽ из Альфа-Банк. На зарплату во вторник теперь хватает!",
   },
 ];
 
@@ -142,7 +142,7 @@ export const INVOICE_THREADS = [
 const DETAIL = "какая-то деталка платежа";
 
 const S15: ChatStep[] = [
-  { kind: "assistant", first: true, content: "На почту пришёл счёт за печать упаковки:" },
+  { kind: "assistant", first: true, content: "На почту пришёл счёт за печать упаковки:" },
   { kind: "placeholder", label: DETAIL, height: 227 },
   { kind: "assistant", typingMs: 700, content: "Проверил получателя и срок оплаты" },
   { kind: "placeholder", label: DETAIL, height: 227 },
@@ -151,7 +151,7 @@ const S15: ChatStep[] = [
 
 const S16: ChatStep[] = [
   { kind: "remove", id: "invoice-actions-1" },
-  { kind: "assistant", typingMs: 900, content: "Денег на счёте хватает, можно оплатить сразу." },
+  { kind: "assistant", typingMs: 900, content: "Денег на счёте хватает, можно оплатить сразу." },
   { kind: "placeholder", label: DETAIL, height: 227 },
   { kind: "actions", id: "invoice-actions-2" },
 ];
@@ -161,9 +161,9 @@ const S17: ChatStep[] = [
   {
     kind: "assistant",
     typingMs: 900,
-    content: "Готово, оплатил. Квитанция — в истории платежей. Что сделано на этой неделе:",
+    content: "Готово, оплатил. Квитанция — в истории платежей. Что сделано на этой неделе:",
   },
-  { kind: "placeholder", label: "какое-то саммари за неделю", height: 227 },
+  { kind: "placeholder", label: "какое-то саммари за неделю", height: 227 },
   { kind: "actions", id: "invoice-actions-3" },
 ];
 

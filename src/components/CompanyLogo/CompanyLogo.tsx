@@ -1,9 +1,14 @@
 import { Picture, type AssetName } from "@/components/Picture/Picture";
+import { asset } from "@/lib/basePath";
 
-export type CompanyLogoName = AssetName | "lime-fan";
+export type CompanyLogoName = AssetName | "lime-fan" | "courier";
 
-/** Один и тот же знак в остатках Альфа-Босса и в ленте бухгалтера. */
+/** Общие логотипы в остатках Альфа-Босса и в лентах операций ММБ. */
 export function CompanyLogo({ name, className }: { name: CompanyLogoName; className: string }) {
+  if (name === "courier") {
+    // eslint-disable-next-line @next/next/no-img-element -- локальный векторный знак
+    return <img src={asset("/svg/companies/courier.svg")} className={className} alt="" draggable={false} />;
+  }
   if (name !== "lime-fan") return <Picture name={name} className={className} />;
 
   return (
