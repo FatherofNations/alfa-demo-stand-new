@@ -367,10 +367,9 @@
 
 .submit {
   display: inline-flex;
-  gap: 4px;
   align-items: center;
   height: 40px;
-  padding: 0 12px 0 16px;
+  padding: 0 16px;
   border-radius: 999px;
   background: #212124;
   font: 500 14px / 20px var(--font-ui);

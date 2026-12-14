@@ -167,20 +167,13 @@
 }
 
 .roleAvatar {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  mask: url("../../../public/svg/assistant/hdr-shape24.svg") center / contain no-repeat;
-  background: linear-gradient(128.66deg, rgb(242, 185, 236) 3%, rgb(237, 198, 200) 92%);
+  flex: none;
 }
 
-/* квадратный портрет 192×192 (тот же, что в «Вид главной») — чёткий и без искажений */
 .roleImage {
-  position: absolute;
-  inset: 0;
   width: 24px;
   height: 24px;
-  object-fit: cover;
+  border-radius: 50%;
 }
 
 .roleLabel {
@@ -309,16 +302,21 @@
   background: rgba(38, 55, 88, 0.06);
 }
 
+/* Лента, поле ввода и раскрывающаяся форма занимают одну колонку. */
+.messages,
+.inputArea {
+  width: min(824px, 100%);
+  margin-inline: auto;
+}
+
 .messages {
   position: absolute;
   bottom: var(--ksb-chat-bottom, 156rem);
-  /* по центру колонки чата (в кадре 1600 — 256.5); страница бывает шире */
-  left: calc(50% - 419.5px + var(--ksb-chat-offset, 0rem));
+  inset-inline: 0;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 824px;
   /* лента плавно поднимается/опускается, когда поле ввода вырастает в форму */
   transition: bottom var(--chat-rise, 0.7s cubic-bezier(0.32, 0.72, 0, 1));
 }
@@ -342,7 +340,7 @@
 .footer {
   position: absolute;
   inset: auto 0 0;
-  padding: 60px 264px 24px;
+  padding: 60px 0 24px;
 }
 
 .footerBackground {

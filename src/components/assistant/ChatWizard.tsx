@@ -152,7 +152,6 @@ export function ChatWizard({
           <span className={s.placeholder}>{placeholder}</span>
           <span className={s.submit} data-wizard-next="">
             {submit}
-            <img src={asset("/svg/ksb/chevron-right-16-white.svg")} alt="" aria-hidden="true" width={16} height={16} draggable={false} />
           </span>
         </div>
       </div>

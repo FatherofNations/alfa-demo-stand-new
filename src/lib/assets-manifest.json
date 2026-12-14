@@ -20,9 +20,9 @@
     "alpha": false
   },
   "accountant/avatar": {
-    "width": 24,
-    "height": 24,
-    "alpha": true
+    "width": 96,
+    "height": 96,
+    "alpha": false
   },
   "accountant/business-one": {
     "width": 44,
@@ -410,8 +410,8 @@
     "alpha": true
   },
   "home/profile-avatar": {
-    "width": 40,
-    "height": 40,
+    "width": 96,
+    "height": 96,
     "alpha": false
   },
   "home/rating-gravity": {
@@ -520,14 +520,14 @@
     "alpha": true
   },
   "ksb-boss/portrait-boss": {
-    "width": 67,
-    "height": 67,
-    "alpha": true
+    "width": 96,
+    "height": 96,
+    "alpha": false
   },
   "ksb-boss/portrait-expert": {
-    "width": 67,
-    "height": 67,
-    "alpha": true
+    "width": 96,
+    "height": 96,
+    "alpha": false
   },
   "ksb-boss/rate": {
     "width": 287,
@@ -575,8 +575,8 @@
     "alpha": true
   },
   "ksb-expert/expert-avatar": {
-    "width": 48,
-    "height": 48,
+    "width": 96,
+    "height": 96,
     "alpha": false
   },
   "ksb-expert/risk-avatar": {
@@ -719,12 +719,22 @@
     "height": 1080,
     "alpha": true
   },
-  "player/persona-ksb": {
+  "player/persona-accountant": {
     "width": 359,
     "height": 400,
     "alpha": true
   },
-  "player/persona-mmb": {
+  "player/persona-boss": {
+    "width": 359,
+    "height": 400,
+    "alpha": true
+  },
+  "player/persona-entrepreneur": {
+    "width": 359,
+    "height": 400,
+    "alpha": true
+  },
+  "player/persona-expert": {
     "width": 359,
     "height": 400,
     "alpha": true

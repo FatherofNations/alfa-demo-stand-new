@@ -921,15 +921,7 @@
 .modePortrait {
   width: 34px;
   height: 34px;
-  border-radius: 11px;
-}
-
-.mode[data-mode="boss"] .modePortrait {
-  background: linear-gradient(140deg, #100303, #46090a);
-}
-
-.mode[data-mode="expert"] .modePortrait {
-  background: linear-gradient(140deg, #ccc, #ebebeb);
+  mask: url("../../../../public/svg/accountant/squircle.svg") center / contain no-repeat;
 }
 
 .modeDescription {
@@ -1020,6 +1012,7 @@
 }
 
 .overviewPanels {
+  --company-row-height: 164px;
   position: relative;
   height: 384px;
   margin-top: 24px;
@@ -1027,7 +1020,7 @@
 }
 
 .overview[data-balances="true"] .overviewPanels {
-  height: 337px;
+  height: var(--company-row-height);
 }
 
 .summaryPanel,
@@ -1045,27 +1038,17 @@
 }
 
 .companyGrid {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  row-gap: 9px;
   overflow: hidden;
   border-radius: 16px;
   background: white;
 }
 
-.companyGrid::after {
-  position: absolute;
-  inset: 168px 32px auto;
-  height: 1px;
-  background: var(--line);
-  content: "";
-}
-
 .companyCard {
   position: relative;
   min-width: 0;
-  height: 164px;
+  height: var(--company-row-height);
   padding: 20px 28px;
 }
 

@@ -1,11 +1,13 @@
 "use client";
 
+import { demoCalendar } from "@/lib/demoCalendar";
+import { AFTER_EXCHANGE, AFTER_TRANSFER, SALARY_TRANSFER } from "../benefits/exchange";
 import { useState } from "react";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { Link } from "@/components/assistant/messages";
 import { ReminderCard } from "@/components/assistant/ReminderCard";
 import { useLater } from "@/components/motion/Camera";
-import { useTapThen } from "@/components/TapCue/tapCue";
+import { useTapThen, useWaitForNext } from "@/components/TapCue/tapCue";
 import { PointsLinks } from "./PointsScreen";
 import { ForecastChart } from "./ForecastChart";
 import s from "./PointsScreen.module.css";
@@ -57,7 +59,7 @@ const OFFER: ChatStep[] = [
 
 const CONFIRMATION: ChatStep[] = [
   { kind: "remove", id: reminder.id, withNext: true },
-  { kind: "user", text: reminder.items[0], time: "12:30", withNext: true },
+  { kind: "user", text: reminder.items[0], time: "12:30", grouped: true, withNext: true },
   {
     kind: "assistant",
     thinking: "Создаю напоминание...",
@@ -90,8 +92,8 @@ const SALARY_NOTICE: ChatStep[] = [
     content: (
       <>
         <p className={s.p}>
-          Кстати, заметил, что завтра зарплата, а на счёте не хватает <b>380 000 ₽</b>.
-          Выплата от маркетплейса ожидается только в четверг.
+          Кстати, заметил, что завтра зарплата, а на счёте не хватает <b>{SALARY_TRANSFER}</b>.
+          Выплата от маркетплейса ожидается только в пятницу, {demoCalendar.marketplace}.
         </p>
         <p>Я уже нашёл несколько способов выплатить зарплату вовремя.</p>
       </>
@@ -108,8 +110,8 @@ const SALARY_PLAN: ChatStep[] = [
     thinking: "Считаю деньги...",
     content: (
       <>
-        На счёте <b>860 000 ₽</b>, а во вторник на зарплату нужно <b>1 240 000 ₽</b>.
-        Пополните счёт сегодня на <b>380 000 ₽</b>, чтобы выплатить зарплату вовремя.
+        На счёте <b>{AFTER_EXCHANGE.rubles}</b>. В четверг, {demoCalendar.payday}, на зарплату нужно <b>{AFTER_TRANSFER.rubles}</b>.
+        Пополните счёт сегодня на <b>{SALARY_TRANSFER}</b>, чтобы выплатить зарплату вовремя.
       </>
     ),
   },
@@ -149,10 +151,11 @@ function SuggestedReply({ active, group, offer, reply, startDelay, readMs, onDon
 
 export function PointsReminder({ active }: { active: boolean }) {
   const [confirmed, setConfirmed] = useState(false);
+  const salaryStarted = useWaitForNext(active && confirmed);
   const [done, setDone] = useState(false);
   return (
     <>
-      {!done && <span data-cue-busy="" hidden />}
+      {(!confirmed || (salaryStarted && !done)) && <span data-cue-busy="" hidden />}
       <SuggestedReply
         active={active}
         group={reminder.id}
@@ -163,11 +166,11 @@ export function PointsReminder({ active }: { active: boolean }) {
         onDone={() => setConfirmed(true)}
       />
       <SuggestedReply
-        active={active && confirmed}
+        active={active && salaryStarted}
         group={plan.id}
         offer={SALARY_NOTICE}
         reply={SALARY_PLAN}
-        startDelay={1500}
+        startDelay={150}
         readMs={1450}
         onDone={() => setDone(true)}
       />

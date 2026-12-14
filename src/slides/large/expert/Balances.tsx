@@ -13,10 +13,11 @@ import { Picture } from "@/components/Picture/Picture";
 import { FeedbackCard, FeedbackResult } from "@/components/FeedbackCard/FeedbackCard";
 import { useTapThen } from "@/components/TapCue/tapCue";
 import { reducedMotion } from "@/components/motion/reducedMotion";
+import { demoCalendar } from "@/lib/demoCalendar";
 import { asset } from "@/lib/basePath";
 import { BalancesAnswer, KSB_BALANCES_QUESTION, KSB_STATEMENT_SUGGESTION } from "@/slides/large/chat/BalancesAnswer";
 import { ExpertDashboard } from "./ExpertDashboard";
-import { EXPERT_ACCOUNT } from "./scenarioData";
+import { DEPOSIT, EXPERT_ACCOUNT } from "./scenarioData";
 import s from "./Balances.module.css";
 
 /**
@@ -48,7 +49,7 @@ const BALANCES: ChatStep[] = [
 
 const ASK: ChatStep[] = [
   { kind: "remove", id: "statement-hint" },
-  { kind: "user", text: <>Скачать выписку за месяц<br />по всем счетам</>, time: "12:30", width: 336 },
+  { kind: "user", text: <>Скачать выписку за месяц<br />по всем счетам</>, time: "12:30" },
   {
     kind: "assistant",
     content: "Для формирования выписки понадобится уточнить несколько деталей. Выберите параметры далее",
@@ -58,7 +59,7 @@ const ASK: ChatStep[] = [
 const READY: ChatStep[] = [
   {
     kind: "assistant",
-    content: <StatementAnswer account="всем счетам" through={12} />,
+    content: <StatementAnswer account="всем счетам" />,
     actions: true,
   },
 ];
@@ -200,12 +201,12 @@ const DEPOSIT_READY: ChatStep[] = [
       <>
         Счёт
         <br />
-        Депозитный счёт ••9090 — 405 550,25 ₽
+        {DEPOSIT.account}
         <br />
         <br />
         Период
         <br />
-        Этот месяц (1–11 декабря)
+        Этот месяц ({demoCalendar.monthToDate})
         <br />
         <br />
         Формат
@@ -218,17 +219,17 @@ const DEPOSIT_READY: ChatStep[] = [
     kind: "assistant",
     thinking: "Думаю...",
     typingMs: 1800,
-    content: <StatementAnswer account="депозитному счёту ••9090" through={11} />,
+    content: <StatementAnswer account="депозитному счёту ••9090" />,
     actions: true,
   },
 ];
 
 const DEPOSIT_ALL = [...DEPOSIT_ASK, ...DEPOSIT_READY];
 
-function StatementAnswer({ account, through }: { account: string; through: number }) {
+function StatementAnswer({ account }: { account: string }) {
   return (
     <>
-      <p>Выписка в PDF по {account} с 1 по {through} декабря 2026 года уже готова.</p>
+      <p>Выписка в PDF по {account} с 1 по {demoCalendar.today} {demoCalendar.year} года уже готова</p>
       <div className={s.file}>
         <span className={s.fileIcon}>
           <img src={asset("/svg/ksb/document-pdf.svg")} alt="" width={16} height={20} draggable={false} />
@@ -247,7 +248,7 @@ const WIZARD: WizardStep[] = [
     label: "Уточняю данные",
     back: true,
     title: "Какой счёт проверить?",
-    options: [{ label: "Депозитный счёт ••9090 — 405 550,25 ₽" }, { label: "Депозитный счёт ••4723 — 540 500,38 ₽" }],
+    options: [{ label: DEPOSIT.account }, { label: "Депозитный счёт ••4723 — 540 500,38 ₽" }],
     pick: 0,
     submit: "Далее",
   },

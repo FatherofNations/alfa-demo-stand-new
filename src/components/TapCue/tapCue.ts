@@ -135,6 +135,21 @@ export function useNavLocked() {
   return useSyncExternalStore(subscribeLock, isNavLocked, () => false);
 }
 
+const continuations = new WeakMap<HTMLElement, () => void>();
+
+/** Одна пауза внутри слайда. Первое «Далее» продолжает сцену без смены экрана. */
+export function useWaitForNext(waiting: boolean) {
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    if (!waiting || resumed) return;
+    const slide = activeSlide();
+    if (!slide) return;
+    continuations.set(slide, () => setResumed(true));
+    return () => { continuations.delete(slide); };
+  }, [waiting, resumed]);
+  return resumed;
+}
+
 /**
  * Обёртка «Далее» для ведущего (кнопка, клавиши, свайп): если у слайда задан `tap` и элемент
  * на экране, сначала касание, потом `onNext`. Пока касание идёт или слайд доигрывает
@@ -182,6 +197,13 @@ export function useTapNext(
   return useCallback(() => {
     if (isNavLocked()) return;
     const slide = activeSlide();
+    const resume = slide && continuations.get(slide);
+    if (resume) {
+      // Блокируем повторный клик до ближайшей проверки анимаций в SlideViewport.
+      setSlideAnimating(true);
+      resume();
+      return;
+    }
     // селектор может выбрать несколько элементов — курсор встанет в центр их общей рамки
     const targets =
       selector && slide

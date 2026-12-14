@@ -1,30 +1,30 @@
-/* eslint-disable @next/next/no-img-element -- локальные SVG */
-import { asset } from "@/lib/basePath";
+import { demoCalendar } from "@/lib/demoCalendar";
 import s from "./ForecastChart.module.css";
 
 const DAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
+const payday = demoCalendar.paydayIndex;
+const x = (day: number) => 9 + day * 79;
+const low = x(payday);
 
-/**
- * «Прогноз остатка» в чате о зарплате (Figma 7320:154779, 502×218): факт — сплошная линия до вторника,
- * прогноз — пунктир; во вторник остаток уходит ниже нуля (красная точка и подсветка дня).
- */
+/** Прогноз без пополнения. Минимум приходится на зарплату, восстановление — на следующий день. */
 export function ForecastChart() {
   return (
     <div className={s.chart} data-msg="chart">
       <p className={s.title}>Прогноз остатка</p>
-      <p className={s.period}>23–29 декабря</p>
-      <div className={s.plot}>
-        <i className={s.negative} />
-        <img className={s.zero} src={asset("/svg/salary/forecast-zero.svg")} alt="" draggable={false} />
-        <img className={s.forecast} src={asset("/svg/salary/forecast-forecast.svg")} alt="" draggable={false} />
-        <img className={s.actual} src={asset("/svg/salary/forecast-actual.svg")} alt="" draggable={false} />
-        <i className={s.point} />
-      </div>
+      <p className={s.period}>{demoCalendar.week}</p>
+      <svg className={s.plot} viewBox="0 0 502 126" role="img"
+        aria-label={`${demoCalendar.payday} остаток уйдёт в минус. ${demoCalendar.marketplace} поступит выплата от маркетплейса.`}>
+        <rect x={low - 33} y="94" width="66" height="30" fill="#e04538" fillOpacity=".08" />
+        <path d="M0 94H502" stroke="#cfd1d8" strokeWidth="1.5" strokeDasharray="4 5" strokeLinecap="round" />
+        <g fill="none" strokeWidth="3.5" strokeLinejoin="round">
+          <path d={`M9 14 L${x(1)} 17 L${x(payday - 1)} 14 L${low} 114`} stroke="#6c5df6" />
+          <path d={`M${low} 114 L${x(payday + 1)} 30 L501 20`} stroke="#aba4ff" strokeDasharray="9 5" />
+        </g>
+        <circle cx={low} cy="114" r="7.5" stroke="white" strokeWidth="3" fill="#ec2d20" />
+      </svg>
       <div className={s.days}>
-        {DAYS.map((day) => (
-          <span key={day} data-low={day === "вт" || undefined}>
-            {day}
-          </span>
+        {DAYS.map((day, i) => (
+          <span key={day} data-low={i === payday || undefined}>{day}</span>
         ))}
       </div>
     </div>

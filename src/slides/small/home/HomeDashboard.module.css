@@ -282,8 +282,8 @@
 .profileAvatar {
   width: 20px;
   height: 20px;
-  border: 2px solid #f9f9fa;
   border-radius: 50%;
+  box-shadow: 0 0 0 2px #f9f9fa;
 }
 
 .topbarDivider {
@@ -927,7 +927,7 @@
   text-align: center;
 }
 
-.operations[data-feed="lapas"] .operationGroup:first-child .operationStatus { left: 677px; }
+.operations:is([data-feed="lapas"], [data-feed="funded"]) .operationGroup:first-child .operationStatus { left: 677px; }
 
 .rowDots {
   position: absolute;

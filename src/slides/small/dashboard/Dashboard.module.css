@@ -111,11 +111,7 @@
 .roleAvatar {
   width: 24px;
   height: 24px;
-  /* портрет 2:3 — обрезаем по кругу, лицо по центру (не сплющивая) */
-  object-fit: cover;
-  object-position: 50% 25%;
-  mask: url("../../../../public/svg/dashboard/role-mask.svg") center / 100% 100% no-repeat;
-  background: linear-gradient(128.66deg, #f2b9ec 3.0093%, #edc6c8 91.898%);
+  border-radius: 50%;
 }
 
 .content {

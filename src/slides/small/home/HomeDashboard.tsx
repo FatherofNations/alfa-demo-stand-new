@@ -1,10 +1,11 @@
+import { demoCalendar } from "@/lib/demoCalendar";
 import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { type CSSProperties } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { CompanyLogo, type CompanyLogoName } from "@/components/CompanyLogo/CompanyLogo";
 import { asset } from "@/lib/basePath";
-import { BEFORE_EXCHANGE, type ExchangeBalance } from "../benefits/exchange";
+import { BEFORE_EXCHANGE, SALARY_CREDIT, SALARY_TRANSFER, type ExchangeBalance } from "../benefits/exchange";
 import s from "./HomeDashboard.module.css";
 
 export type HomeNotice = { text: string; action: string; icon?: "more" | "pay" };
@@ -16,8 +17,14 @@ export const HOME_POINTS: HomeNotice = {
 };
 
 export const HOME_SALARY: HomeNotice = {
-  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
+  text: `Завтра зарплата. На счёте не хватает ${SALARY_TRANSFER}, а выплата маркетплейса ожидается в пятницу`,
   action: "Узнать детали",
+  icon: "more",
+};
+
+export const HOME_FUNDED: HomeNotice = {
+  text: `На счёт поступило ${SALARY_TRANSFER}. На зарплату ${demoCalendar.payday} денег хватает`,
+  action: "Посмотреть перевод",
   icon: "more",
 };
 
@@ -29,7 +36,7 @@ export const HOME_INVOICE: HomeNotice = {
 
 export const HOME_FEED_SCROLL = 730;
 
-type FeedVariant = "lapas" | "rating";
+type FeedVariant = "lapas" | "rating" | "funded";
 
 /** Меню предпринимателя — единое для всех его экранов (Figma 7050:141298) */
 const menu = [
@@ -330,7 +337,17 @@ const deposit: Operation = {
   amount: "−52 990,00 ₽",
 };
 
+const transfer: Operation = {
+  id: "transfer",
+  logo: "bank",
+  title: "ООО «Умные и свободные»",
+  description: "Перевод собственных средств",
+  reference: "Альфа-Банк, ·· 9090",
+  amount: `+${SALARY_CREDIT}`,
+};
+
 const feedRows: Record<FeedVariant, readonly Operation[]> = {
+  funded: [transfer, lapas, courier],
   lapas: [advance, lapas, courier],
   rating: [advance, kostin, courier],
 };
@@ -368,15 +385,15 @@ function OperationRow({ row }: { row: Operation }) {
 
 function Operations({ feed }: { feed: FeedVariant }) {
   const groups = [
-    { date: "10 декабря", rows: feedRows[feed] },
-    { date: "9 декабря", rows: [deposit] },
+    { date: demoCalendar.today, rows: feedRows[feed] },
+    { date: demoCalendar.yesterday, rows: [deposit] },
   ];
 
   return (
     <section className={s.operations} data-feed={feed}>
       <SectionTitle>Лента операций</SectionTitle>
       <div className={s.feedToolbar}>
-        <span className={s.period}>Период: <strong>1 декабря — 10 декабря</strong><Icon name="chevron-down" size={16} /></span>
+        <span className={s.period}>Период: <strong>1 декабря — {demoCalendar.today}</strong><Icon name="chevron-down" size={16} /></span>
         <span className={s.allFilters}>Все фильтры</span>
         <span className={s.search}><Icon name="search" size={16} />Контрагент, ИНН</span>
       </div>

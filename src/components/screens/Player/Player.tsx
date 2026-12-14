@@ -4,12 +4,12 @@ import { useCallback, useEffect } from "react";
 import { Stage } from "@/components/Stage/Stage";
 import { Picture } from "@/components/Picture/Picture";
 import { BakedBackground } from "@/components/Baked/Baked";
-import { PersonaCard, type PersonaCardProps } from "@/components/PersonaCard/PersonaCard";
+import { PersonaCard } from "@/components/PersonaCard/PersonaCard";
 import { RestartButton } from "@/components/PlayerControls/RestartButton";
 import { PlayerControls } from "@/components/PlayerControls/PlayerControls";
 import { SlideViewport } from "@/components/SlideViewport/SlideViewport";
 import { isTapping, useNavLocked, useTapNext } from "@/components/TapCue/tapCue";
-import { keepsCursor, type Scenario } from "@/scenarios";
+import { keepsCursor, type Persona, type Scenario } from "@/scenarios";
 import styles from "./Player.module.css";
 
 type PlayerProps = {
@@ -19,7 +19,7 @@ type PlayerProps = {
   onNext: () => void;
   /** Назад; на первом слайде — возврат к выбору сегмента */
   onPrev: () => void;
-  persona?: PersonaCardProps;
+  persona?: Persona;
   onRestart?: () => void;
 };
 

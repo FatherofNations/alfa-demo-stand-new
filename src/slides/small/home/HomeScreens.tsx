@@ -8,8 +8,8 @@ import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, useLater } from "@/components/motion/Camera";
 import { useTapThen } from "@/components/TapCue/tapCue";
 import { SALARY_HISTORY, SalaryThread } from "@/slides/small/assistant/BusinessScreens";
-import { AFTER_EXCHANGE } from "../benefits/exchange";
-import { HOME_FEED_SCROLL, HOME_SALARY, HomeDashboard } from "./HomeDashboard";
+import { AFTER_TRANSFER } from "../benefits/exchange";
+import { HOME_FEED_SCROLL, HOME_FUNDED, HomeDashboard } from "./HomeDashboard";
 import s from "./HomeScreens.module.css";
 
 /** Главная «Предприниматель» («Как менять баллы на рубли»): блоки подъезжают по очереди */
@@ -41,10 +41,10 @@ export function FeedLapas({ active }: SlideProps) {
         <div className={s.page} data-cue-busy={active && !popped ? "" : undefined}>
           <Scroll>
             <HomeDashboard
-              balance={AFTER_EXCHANGE}
-              notice={HOME_SALARY}
+              balance={AFTER_TRANSFER}
+              notice={HOME_FUNDED}
               scrollY={scrolled ? HOME_FEED_SCROLL : 0}
-              feed="lapas"
+              feed="funded"
               overlay={popped ? "lapas" : undefined}
             />
           </Scroll>
@@ -66,7 +66,7 @@ export function FeedRating({ active }: SlideProps) {
   const open = useLater(active, 120);
   return (
     <div className={s.page}>
-      <HomeDashboard balance={AFTER_EXCHANGE} notice={HOME_SALARY} scrollY={HOME_FEED_SCROLL} feed="lapas" overlay={open ? "rated" : "rating"} />
+      <HomeDashboard balance={AFTER_TRANSFER} notice={HOME_FUNDED} scrollY={HOME_FEED_SCROLL} feed="funded" overlay={open ? "rated" : "rating"} />
     </div>
   );
 }

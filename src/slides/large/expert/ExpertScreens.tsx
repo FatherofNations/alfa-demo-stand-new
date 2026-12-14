@@ -12,7 +12,7 @@ import { REMINDER_REQUEST, REMINDER_RESULT, REMINDER_STEPS, REMINDER_SUGGESTION 
 import { RiskAnswer } from "@/slides/large/chat/RiskAnswer";
 import { DepositChatDone } from "./Balances";
 import { ExpertDashboard } from "./ExpertDashboard";
-import { EXPERT_ACCOUNT } from "./scenarioData";
+import { DEPOSIT, EXPERT_ACCOUNT } from "./scenarioData";
 import s from "./ExpertScreens.module.css";
 
 const ACCOUNTS_THREADS = [{ title: "Платёж по кредиту", active: true }];
@@ -22,7 +22,7 @@ const ACCOUNTS: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
   { kind: "user", text: KSB_ACCOUNTS_QUESTION, time: "12:30", width: 336 },
   { kind: "assistant", content: <AccountsAnswer />, actions: true },
-  { kind: "suggestions", id: "forecast-suggestions", items: [REMINDER_SUGGESTION, "Составь план размещения 18,5 млн ₽"] },
+  { kind: "suggestions", id: "forecast-suggestions", items: [REMINDER_SUGGESTION, `Составь план размещения ${DEPOSIT.remainder}`] },
 ];
 
 const AFTER_REQUEST = [...ACCOUNTS, ...REMINDER_REQUEST];
@@ -127,7 +127,7 @@ export function RiskChat({ active }: SlideProps) {
         threads={RISK_THREADS}
         account={EXPERT_ACCOUNT}
         companyLogo="ksb-expert/risk-company"
-        roleAvatar="ksb-expert/risk-avatar"
+        roleAvatar="ksb-expert/expert-avatar"
         className={s.riskChat}
         scrollMessages
       >

@@ -1,3 +1,4 @@
+import { AFTER_EXCHANGE, AFTER_TRANSFER, SALARY_TRANSFER } from "../benefits/exchange";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import {
   AssistantActions,
@@ -41,8 +42,8 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
               У меня накопились баллы. Можно перевести их в рубли?
             </UserMessage>
             <AssistantText>
-              На счёте 860 000 ₽, во вторник на зарплату нужно 1 240 000 ₽. На графике видно, что деньги
-              от маркетплейса ожидаются в четверг — на два дня позже.
+              На счёте {AFTER_EXCHANGE.rubles}, в четверг на зарплату нужно {AFTER_TRANSFER.rubles}. На графике видно, что деньги
+              от маркетплейса ожидаются в пятницу — на день позже.
             </AssistantText>
             <Placeholder label="какой-то график" height={163} />
             <AssistantActions />
@@ -65,7 +66,7 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
                 ) : (
                   <>
                     <AssistantText style={{ marginTop: "28rem" }}>
-                      380 000 ₽ поступили. Теперь на счёте 1 240 000 ₽. На завтрашнюю зарплату хватает
+                      {SALARY_TRANSFER} поступили. Теперь на счёте {AFTER_TRANSFER.rubles}. На завтрашнюю зарплату хватает
                     </AssistantText>
                     <AssistantActions />
                   </>

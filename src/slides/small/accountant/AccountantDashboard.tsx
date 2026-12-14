@@ -1,3 +1,4 @@
+import { demoCalendar } from "@/lib/demoCalendar";
 import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { CompanyLogo, type CompanyLogoName } from "@/components/CompanyLogo/CompanyLogo";
@@ -140,7 +141,7 @@ function Topbar({ rolePopover }: { rolePopover: boolean }) {
         <span className={styles.topDivider} />
         <div className={styles.roleSlot}>
           <span className={styles.role} data-role-button="">
-            <Picture name="accountant/avatar-accountant" className={styles.avatar} alt={demoUser.firstName} />
+            <span aria-hidden="true"><Picture name="accountant/avatar" className={styles.avatar} /></span>
             Бухгалтер
           </span>
           {rolePopover && <RolePopover />}
@@ -175,7 +176,7 @@ function Balance() {
   return (
     <section className={styles.balance} aria-label="Баланс">
       <div className={styles.balanceBody}>
-        <strong className={styles.amount}>1 570 880,95 ₽</strong>
+        <strong className={styles.amount}>{BEFORE_EXCHANGE.rubles}</strong>
         <div className={styles.offer}>
           <span className={`${styles.accountTile} ${styles.greenTile}`}><Icon name="curBalPlus" size={24} /></span>
           <div className={styles.accountCopy}>
@@ -352,7 +353,7 @@ const feedRows: FeedRow[] = [
     company: "ООО «Моулин Роз»",
     number: "384",
     amount: "−24 500,00 ₽",
-    date: "12.12.2026",
+    date: demoCalendar.todayNumeric,
     purpose: "Оплата услуг по подготовке флористических композиций. НДС 22%",
   },
   {
@@ -361,7 +362,7 @@ const feedRows: FeedRow[] = [
     number: "21907",
     amount: "+32 000,00 ₽",
     positive: true,
-    date: "11.12.2026",
+    date: demoCalendar.todayNumeric,
     purpose: "Оплата по счёту №1284 от 04.12.26. НДС 22%",
   },
   {
@@ -369,7 +370,7 @@ const feedRows: FeedRow[] = [
     company: "ООО «Курьер Сервис»",
     number: "383",
     amount: "−4 000,00 ₽",
-    date: "11.12.2026",
+    date: demoCalendar.todayNumeric,
     purpose:
       "Платёж по счёту №1027 от 10.12.2026 за предоставленные услуги по доставке согласно договору №15 от 1 декабря 2026 года. НДС 22%",
   },
@@ -378,7 +379,7 @@ const feedRows: FeedRow[] = [
     company: "ООО «Корпоративные консультации»",
     number: "382",
     amount: "−8 990,00 ₽",
-    date: "10.12.2026",
+    date: demoCalendar.yesterdayNumeric,
     purpose:
       "Оплата услуг по проведению скоростного интернета в филиале №2 по договору № 123 от 03.12.2026 года. НДС 22%",
   },
@@ -387,7 +388,7 @@ const feedRows: FeedRow[] = [
     company: "ООО «Абсолют»",
     number: "381",
     amount: "−64 900,00 ₽",
-    date: "09.12.2026",
+    date: demoCalendar.yesterdayNumeric,
     purpose: "Платёж за поставку оборудования по договору №8451 от 07.12.2026 г. НДС 22%",
   },
 ];

@@ -2,12 +2,13 @@
 
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { BranchMarks } from "@/components/BranchMarks/BranchMarks";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import { AccountLogo } from "./AccountLogo";
-import { bankGroups, companies } from "./expertAccounts";
-import { DEPOSIT_DATES, EXPERT_ACCOUNT } from "./scenarioData";
+import { CompanyLogo } from "@/components/CompanyLogo/CompanyLogo";
+import { afterMultibank, bankGroups, beforeMultibank, companies, formatAccountCount, formatBalance, initialCompanies } from "./expertAccounts";
+import { DEPOSIT, EXPERT_ACCOUNT } from "./scenarioData";
 import styles from "./ExpertDashboard.module.css";
 
 const productLinks = [
@@ -39,31 +40,10 @@ const actions = [
   ["Импорт платежей", "import-payment"],
   ["Выставить счёт", "expert-issue-invoice"],
 ];
-const balances = [
-  {
-    title: "Единый остаток",
-    subtitle: "в 3 компаниях",
-    amount: "300",
-    note: "пул активен",
-    barClass: styles.poolProgress,
-  },
-  {
-    title: "Расширенное БСК",
-    subtitle: "4 контракта",
-    amount: "78,2",
-    note: "проведённые платежи",
-    barClass: styles.contractProgress,
-  },
-];
 const tabs = ["Счета", "Заявки", "Операции", "Кредиты"];
 const groupLabels = { companies: "По компаниям", banks: "По банкам", currencies: "По валютам" };
 export type AccountView = "preview" | "connected" | "banks" | "salary";
 const columns = ["Название", "Входящий", "Поступления", "Списания", "Исходящий", "Доступно"];
-const bankAccounts = bankGroups.flatMap(({ accounts }) => accounts);
-const bankRowNumbers = new Map(bankAccounts.map(({ id }, index) => [id, index + 1]));
-const bankTableStyle = {
-  "--bank-rows": 1 + bankGroups.length + bankAccounts.length,
-} as CSSProperties;
 
 function Icon({
   name,
@@ -147,13 +127,30 @@ function SummaryCard() {
   return (
     <button type="button" className={`${styles.widget} ${styles.depositSummary}`} data-summary="" data-node-id="7278:469113">
       <Icon name="assistant" size={32} />
-      <strong>Депозит на 23 млн ₽<br />продлится {DEPOSIT_DATES.renewal}</strong>
-      <span>Покажу, как отложить<br />4,5 млн ₽ на платёж<br />по кредиту</span>
+      <strong>Депозит на {DEPOSIT.principal}<br />продлится {DEPOSIT.renewal}</strong>
+      <span>Покажу, как отложить<br />{DEPOSIT.payment} на платёж<br />по кредиту</span>
     </button>
   );
 }
 
-function Widgets() {
+function Widgets({ connected }: { connected: boolean }) {
+  const summary = connected ? afterMultibank : beforeMultibank;
+  const balances = [
+    {
+      title: "Единый остаток",
+      subtitle: `в ${connected ? companies.length : initialCompanies.length} компаниях`,
+      amount: summary.total,
+      note: `${formatAccountCount(summary.accounts.length)} в рублях`,
+      barClass: styles.poolProgress,
+    },
+    {
+      title: "Расширенное БСК",
+      subtitle: "4 контракта",
+      amount: "78,2 млн ₽",
+      note: "проведённые платежи",
+      barClass: styles.contractProgress,
+    },
+  ];
   return (
     <div className={styles.widgets}>
       <SummaryCard />
@@ -175,7 +172,7 @@ function Widgets() {
           <p className={styles.widgetSubtitle}>{balance.subtitle}</p>
           <Icon name="chevron-right" className={styles.widgetChevron} />
           <div className={styles.balance}>
-            <strong>{balance.amount} млн ₽</strong>
+            <strong>{balance.amount}</strong>
             <p>{balance.note}</p>
             <div className={`${styles.progress} ${balance.barClass}`} aria-hidden="true"><span /><span /></div>
           </div>
@@ -254,7 +251,8 @@ function GroupTabs({ active, preview }: { active: Group; preview: boolean }) {
 
 function Accounts({ view }: { view: AccountView }) {
   const active: Group = view === "banks" ? "banks" : "companies";
-  const records = active === "banks" ? bankGroups : companies;
+  const records = active === "banks" ? bankGroups : view === "preview" ? initialCompanies : companies;
+  const rowNumbers = new Map(records.flatMap(group => group.accounts).map(({ id }, i) => [id, i + 1]));
   return (
     <>
       <div className={styles.tabs}>
@@ -281,7 +279,7 @@ function Accounts({ view }: { view: AccountView }) {
             </div>
           </div>
         </div>
-        <table className={styles.table} style={active === "banks" ? bankTableStyle : undefined}>
+        <table className={styles.table}>
           <thead>
             <tr>
               <th aria-label="Номер" />
@@ -296,18 +294,24 @@ function Accounts({ view }: { view: AccountView }) {
                   <td><Icon name="chevron-down" size={12} className={styles.darkIcon} /></td>
                   <th scope="rowgroup" colSpan={6}>
                     <span>
-                      <AccountLogo name={company.logo} size={24} />
+                      {"kind" in company ? (
+                        <AccountLogo name={company.logo} size={24} />
+                      ) : (
+                        <CompanyLogo name={company.logo} className={styles.companyLogo} />
+                      )}
                       <span className={styles.groupTitle}>{`${company.name}  ·  ${company.total}`}</span>
                     </span>
                   </th>
                 </tr>
-                {company.accounts.map(({ id, bank, yuan, amounts }, index) => (
+                {company.accounts.map(({ id, bank, opening, incoming, outgoing, closing, available }) => (
                   <tr className={styles.accountRow} key={id}>
-                    <td>{active === "banks" ? bankRowNumbers.get(id) : index + 1}</td>
+                    <td>{rowNumbers.get(id)}</td>
                     <th scope="row">
-                      <span>{view === "salary" && <AccountLogo name={`expert-${bank}`} size={24} />}{yuan ? "Юаневый" : "Рублёвый"} счёт · {id}</span>
+                      <span>{view === "salary" && <AccountLogo name={`expert-${bank}`} size={24} />}Рублёвый счёт · {id}</span>
                     </th>
-                    {amounts.map((amount, column) => <td key={column}>{amount},00 {yuan ? "¥" : "₽"}</td>)}
+                    {[opening, incoming, outgoing, closing, available].map((amount, column) => (
+                      <td key={column}>{formatBalance(amount)}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -342,7 +346,7 @@ export function ExpertDashboard({
               {actions.map(([label, icon]) => <span key={label}><Icon name={icon} size={18} />{label}</span>)}
               <span className={styles.more}>Ещё</span>
             </div>
-            <Widgets />
+            <Widgets connected={view !== "preview"} />
             <Accounts view={view} />
           </div>
         </main>

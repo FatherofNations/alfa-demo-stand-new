@@ -98,7 +98,7 @@ export type Slide = {
 export type Persona = {
   title: string;
   lines: string[];
-  photo: "mmb" | "ksb";
+  photo: "entrepreneur" | "accountant" | "boss" | "expert";
 };
 
 /**
@@ -147,11 +147,11 @@ type Live = Pick<Slide, "component" | "introMusic" | "preload" | "tap" | "person
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
-  entrepreneur: { title: "Предприниматель", lines: ["Упрощённый интерфейс", "для быстрого доступа", "к операциям"], photo: "mmb" },
-  accountant: { title: "Бухгалтер", lines: ["Продвинутый интерфейс", "для работы с документами", "и платежами"], photo: "mmb" },
-  boss: { title: "Альфа-Босс", lines: ["Делегируйте задачи,", "следите за финансами", "и решайте вопросы в чате"], photo: "ksb" },
-  expert: { title: "Финансовый эксперт", lines: ["Ведите операционный учёт,", "готовьте документы", "и отправляйте платежи"], photo: "ksb" },
-} satisfies Record<string, Persona>;
+  entrepreneur: { title: "Предприниматель", lines: ["Упрощённый интерфейс", "для быстрого доступа", "к операциям"], photo: "entrepreneur" },
+  accountant: { title: "Бухгалтер", lines: ["Продвинутый интерфейс", "для работы с документами", "и платежами"], photo: "accountant" },
+  boss: { title: "Альфа-Босс", lines: ["Делегируйте задачи,", "следите за финансами", "и решайте вопросы в чате"], photo: "boss" },
+  expert: { title: "Финансовый эксперт", lines: ["Ведите операционный учёт,", "готовьте документы", "и отправляйте платежи"], photo: "expert" },
+} satisfies Record<Persona["photo"], Persona>;
 
 /** Статичный экран без анимаций (пропсы слайда ему не нужны) */
 const still = (Page: ComponentType<{ className?: string }>): ComponentType<SlideProps> => {
@@ -224,7 +224,7 @@ const SMALL: Chapter[] = [
   [
     "Предложение о ЗП",
     [
-      // Порог и план выбираются в самом чате. «Далее» — только для выбора перевода.
+      // Первое «Далее» после напоминания запускает обсуждение зарплаты, второе выбирает перевод.
       { component: SalaryChat, preload: [...HOME, ...ASSISTANT], tap: TRANSFER_TAP },
       // вопрос уходит в ленту, поле вырастает в форму
       { component: SalaryTransfer, preload: ASSISTANT, enter: "cut", auto: 0 },

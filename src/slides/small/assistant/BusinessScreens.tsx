@@ -9,7 +9,8 @@ import { HOME_INVOICE, HOME_SALARY, HomeDashboard, type HomeNotice } from "@/sli
 import { ChatWizard, useWizardPlayback, wizardShell, type WizardStep } from "@/components/assistant/ChatWizard";
 import { useLater } from "@/components/motion/Camera";
 import { useTapThen } from "@/components/TapCue/tapCue";
-import { AFTER_EXCHANGE } from "../benefits/exchange";
+import { demoCalendar } from "@/lib/demoCalendar";
+import { AFTER_EXCHANGE, AFTER_TRANSFER, SALARY_TRANSFER } from "../benefits/exchange";
 import { PointsReminder, THROUGH_FORECAST, transferOptions } from "./PointsReminder";
 import s from "./BusinessScreens.module.css";
 
@@ -41,6 +42,7 @@ const SALARY_PICK: ChatStep[] = [
 ];
 
 /** 95–97: форма перевода — банк, счёт, сумма */
+const debitAccount = "Счёт ••9090 — 1 340 005,10 ₽";
 const TRANSFER: WizardStep[] = [
   {
     label: "Выберите банк",
@@ -58,7 +60,7 @@ const TRANSFER: WizardStep[] = [
     back: true,
     title: "С какого счёта перевести средства?",
     options: [
-      { label: "Счёт ••9090 — 1 340 005,10 ₽" },
+      { label: debitAccount },
       { label: "Счёт ••4723 — 405 550,25 ₽" },
       { label: "Счёт ••5678 — 540 500,38 ₽" },
     ],
@@ -69,7 +71,7 @@ const TRANSFER: WizardStep[] = [
     label: "Сумма перевода",
     radio: true,
     title: "Перевести всю сумму сразу?",
-    options: [{ label: "Да, перевести сразу 380 000 ₽" }, { label: "Нет, перевести только часть" }],
+    options: [{ label: `Да, перевести сразу ${SALARY_TRANSFER}` }, { label: "Нет, перевести только часть" }],
     pick: 0,
     submit: "Отправить",
     placeholder: "Укажите другой размер перевода",
@@ -92,12 +94,12 @@ const SALARY_DONE: ChatStep[] = [
         <br />
         Счёт списания
         <br />
-        Счёт ••9090 — 1 340 005,10 ₽
+        {debitAccount}
         <br />
         <br />
         Сумма перевода
         <br />
-        380 000 ₽
+        {SALARY_TRANSFER}
       </>
     ),
   },
@@ -106,7 +108,7 @@ const SALARY_DONE: ChatStep[] = [
     thinking: "Думаю...",
     typingMs: 1800,
     actions: true,
-    content: "Поступило 380 000 ₽ из Альфа-Банка. На зарплату во вторник теперь хватает!",
+    content: `Поступило ${SALARY_TRANSFER} из Альфа-Банка. Теперь на счёте ${AFTER_TRANSFER.rubles}. На зарплату ${demoCalendar.payday} хватает!`,
   },
 ];
 

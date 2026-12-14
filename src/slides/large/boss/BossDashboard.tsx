@@ -1,3 +1,5 @@
+import { demoCalendar } from "@/lib/demoCalendar";
+import { beforeMultibank, formatAccountCount, initialCompanies } from "../expert/expertAccounts";
 import { demoUser } from "@/lib/demoUser";
 import { AssistantBar } from "@/components/assistant/AssistantBar";
 import { BranchMarks } from "@/components/BranchMarks/BranchMarks";
@@ -103,7 +105,7 @@ function BalancePanel() {
       <div className={s.heroArt}><Picture name="ksb-boss/hero-background" /></div>
       <div className={s.balanceColumn}>
         <section className={s.balance} data-node-id="6853:207302">
-          <h2>49 870 321,50 ₽</h2>
+          <h2>{beforeMultibank.total}</h2>
           <div className={s.transfer}>
             <span className={s.balanceTile}><Icon name="plus" size={24} /></span>
             <div>
@@ -120,7 +122,7 @@ function BalancePanel() {
             </div>
             <div>
               <span className={s.balanceTile}><Icon name="accounts" size={24} /></span>
-              <div><p>Счета</p><p className={s.balanceNote}>5 счетов в рублях</p></div>
+              <div><p>Счета</p><p className={s.balanceNote}>{formatAccountCount(beforeMultibank.accounts.length)} в рублях</p></div>
             </div>
           </div>
         </section>
@@ -215,32 +217,17 @@ const stories = [
   { image: "ksb-boss/story-credit", label: <>Льготный кредит<br />с господдержкой 💸</> },
 ] as const;
 
-/**
- * Остатки по компаниям: рубли в сумме дают остаток наверху (49 870 321,50 ₽), валюта — просто
- * для живости, в сумму не входит
- */
-const companyBalances = [
-  { name: "ООО «АНАЛИТИК РЕСЕЧ ГРУП»", icon: "ksb-boss/company-1", accounts: "7 счетов", rub: "12 480 215,40 RUB", fx: "315 400,00 USD" },
-  { name: "ООО «АУДИТОРСКИЕ РЕШЕНИЯ»", icon: "ksb-boss/company-2", accounts: "5 счетов", rub: "9 315 760,25 RUB", fx: "128 950,00 EUR" },
-  { name: "ООО «ПРАВОВАЯ ПОДДЕРЖКА»", icon: "ksb-boss/company-3", accounts: "4 счёта", rub: "7 842 130,00 RUB", fx: "1 240 000,00 CNY" },
-  { name: "ООО «УЧЕТ И ОТЧЕТНОСТЬ»", icon: "ksb-boss/company-4", accounts: "6 счетов", rub: "6 205 480,75 RUB", fx: "86 300,00 USD" },
-  { name: "ООО «ФИНАНСОВОЕ СОПРОВОЖДЕНИЕ»", icon: "lime-fan", accounts: "3 счёта", rub: "5 118 904,30 RUB", fx: "54 720,00 EUR" },
-  { name: "ООО «БИЗНЕС ПОДДЕРЖКА»", icon: "courier", accounts: "5 счетов", rub: "4 367 250,00 RUB", fx: "412 800,00 CNY" },
-  { name: "ООО «ЭКСПЕРТНЫЙ ЦЕНТР»", icon: "ksb-boss/company-7", accounts: "2 счёта", rub: "2 954 318,60 RUB", fx: "21 650,00 USD" },
-  { name: "ООО «КОРПОРАТИВНЫЕ КОНСУЛЬТАЦИИНТР»", icon: "ksb-boss/company-8", accounts: "3 счёта", rub: "1 586 262,20 RUB", fx: "9 480,00 EUR" },
-] as const;
-
 function Companies() {
   return (
     <div className={s.companyGrid} data-node-id="7266:455128">
-      {companyBalances.map(({ name, icon, accounts, rub, fx }) => (
+      {initialCompanies.map(({ name, logo, accounts, total }) => (
         <article className={s.companyCard} key={name}>
           <div className={s.companyCardHeading}>
-            <div><h3 title={name}>{name}</h3><p>{accounts}</p></div>
-            <CompanyLogo name={icon} className={s.companyCardIcon} />
+            <div><h3 title={name}>{name}</h3><p>{formatAccountCount(accounts.length)}</p></div>
+            <CompanyLogo name={logo} className={s.companyCardIcon} />
           </div>
-          <strong>{rub}</strong>
-          <p>{fx}</p>
+          <strong>{total}</strong>
+          <p>Рублёвый счёт ·· {accounts[0].id.slice(-4)}</p>
         </article>
       ))}
     </div>
@@ -293,7 +280,7 @@ const advance = {
 
 const operationGroups = [
   {
-    date: "10 декабря",
+    date: demoCalendar.today,
     rows: [
       { ...advance, status: "Исполнен", tone: "green", reference: "№63677, Т-Банк, ·· 9909" },
       {
@@ -317,7 +304,7 @@ const operationGroups = [
     ],
   },
   {
-    date: "9 декабря",
+    date: demoCalendar.yesterday,
     rows: [{ ...advance, status: "На подпись", tone: "blue", reference: "№ 105, Т-Банк, ·· 9909" }],
   },
 ] as const;

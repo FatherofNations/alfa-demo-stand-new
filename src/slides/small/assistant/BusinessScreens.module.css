@@ -5,13 +5,13 @@
 }
 
 .salary {
-  --ksb-chat-offset: 7.5px;
   --assistant-message-bg: color-mix(in srgb, rgb(38 55 88) 6%, white);
   --assistant-suggestions-gap: 0px;
 }
 
-.salary footer {
-  padding-inline: calc(50% - 412px);
+/* Под вопросом уже есть 12 px до вариантов ответа. */
+.salary [data-suggestions="points-threshold"] {
+  padding-top: 0;
 }
 
 /* Фокус на «Открыть» не должен прокручивать панель до края свечения поля ввода. */

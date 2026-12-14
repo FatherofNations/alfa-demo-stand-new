@@ -134,7 +134,6 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: linear-gradient(129deg, #fff 11.842%, #cdd2e5 91.886%);
 }
 
 .sidebar {
@@ -201,11 +200,6 @@
    До вкладок 308px (16 + 44 + 24 + 192 + 32), оставляем минимум 16px сверху. */
 .content[data-bank-focus] .contentBody {
   transform: translateY(clamp(-292px, calc(50cqh - 50% - 154px), 0%));
-}
-
-.content[data-bank-focus] .table tr {
-  /* Кроме строк в разделе есть вкладки, фильтры, рамка и внешние отступы. */
-  height: clamp(33px, calc((100cqh - 174px) / var(--bank-rows)), 48px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -705,7 +699,7 @@
   display: block;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--faint-line);
+  box-shadow: inset 0 0 0 1px var(--faint-line);
   border-spacing: 0;
   border-radius: 12px;
   text-align: left;
@@ -719,13 +713,17 @@
 
 .table tr {
   display: grid;
-  grid-template-columns: 32px 285px repeat(5, minmax(0, 1fr));
+  grid-template-columns: 33px 292px repeat(5, minmax(0, 1fr));
   height: 48px;
-  border-bottom: 1px solid var(--faint-line);
+  box-shadow: inset 0 -1px var(--faint-line);
+}
+
+.table tbody tr {
+  box-shadow: inset 0 -1px #e7e8eb;
 }
 
 .table tbody:last-child tr:last-child {
-  border-bottom: 0;
+  box-shadow: none;
 }
 
 .table :is(th, td) {
@@ -767,9 +765,13 @@
 }
 
 
+.companyLogo {
+  width: 24px;
+  height: 24px;
+}
+
 .table .companyRow {
   grid-template-columns: 32px 1fr;
-  border-color: #e7e8eb;
 }
 
 .companyRow :is(th, td) {
@@ -777,19 +779,11 @@
 }
 
 .table .companyRow th {
-  padding-left: 9px;
-}
-
-.table .accountRow {
-  border-color: #e7e8eb;
+  padding-left: 10px;
 }
 
 .accountRow :is(th, td) {
   font-weight: 400;
-}
-
-.accountRow th {
-  padding-left: 10px;
 }
 
 .accountRow td:first-child {

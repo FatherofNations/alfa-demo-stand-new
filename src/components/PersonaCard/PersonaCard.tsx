@@ -3,33 +3,28 @@
 import { demoUser } from "@/lib/demoUser";
 import { useEffect, useState } from "react";
 import { Picture } from "@/components/Picture/Picture";
+import type { Persona } from "@/scenarios";
 import styles from "./PersonaCard.module.css";
 
-export type PersonaCardProps = {
-  title: string;
-  lines: string[];
-  photo: "mmb" | "ksb";
-};
+type Layer = Persona & { key: number; leaving: boolean };
 
-type Layer = { key: number; title: string; lines: string[]; leaving: boolean };
-
-/** Сколько длится смена подписи — совпадает с анимациями в CSS */
+/** Смена портрета и подписи синхронизирована с анимациями в CSS. */
 const SWAP_MS = 560;
+const transition = (layer: Layer) => layer.leaving ? styles.leave : layer.key > 0 ? styles.enter : "";
 
 /**
  * Figma 6779:198900 и 6779:198904 — карточка «чьими глазами смотрим» справа от ноутбука (только десктоп).
- * При входе в плеер подъезжает вслед за ноутбуком; когда персона меняется (Предприниматель → Бухгалтер),
- * старая подпись уходит вверх с растворением, новая приходит снизу — плашка остаётся на месте.
+ * При смене роли портрет и подпись уходят вместе. Плашка остаётся на месте.
  */
-export function PersonaCard({ title, lines, photo }: PersonaCardProps) {
-  const [layers, setLayers] = useState<Layer[]>([{ key: 0, title, lines, leaving: false }]);
+export function PersonaCard(persona: Persona) {
+  const [layers, setLayers] = useState<Layer[]>([{ ...persona, key: 0, leaving: false }]);
 
   // смена персоны — прямо при рендере (без лишнего прохода через эффект)
   const current = layers[layers.length - 1];
-  if (current.title !== title || current.lines.join("\n") !== lines.join("\n")) {
+  if (current.photo !== persona.photo || current.title !== persona.title || current.lines !== persona.lines) {
     setLayers([
-      ...layers.filter((l) => !l.leaving).map((l) => ({ ...l, leaving: true })),
-      { key: current.key + 1, title, lines, leaving: false },
+      { ...current, leaving: true },
+      { ...persona, key: current.key + 1, leaving: false },
     ]);
   }
 
@@ -43,13 +38,20 @@ export function PersonaCard({ title, lines, photo }: PersonaCardProps) {
   return (
     <aside className={styles.card} aria-live="polite">
       <div className={styles.photo}>
-        <Picture name={`player/persona-${photo}`} className={styles.portrait} alt={demoUser.firstName} />
+        {layers.map((layer) => (
+          <Picture
+            key={layer.key}
+            name={`player/persona-${layer.photo}`}
+            className={`${styles.portrait} ${transition(layer)}`}
+            alt={layer.leaving ? "" : demoUser.firstName}
+          />
+        ))}
       </div>
       <div className={styles.role}>
         {layers.map((l) => (
           <div
             key={l.key}
-            className={`${styles.text} ${l.leaving ? styles.leave : l.key > 0 ? styles.enter : ""}`}
+            className={`${styles.text} ${transition(l)}`}
             aria-hidden={l.leaving || undefined}
           >
             <h2>{l.title}</h2>

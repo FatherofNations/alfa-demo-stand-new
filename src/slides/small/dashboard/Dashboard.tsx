@@ -1,7 +1,8 @@
 "use client";
 
 import { demoUser } from "@/lib/demoUser";
-import { EntrepreneurSidebar } from "../home/HomeDashboard";
+import { demoCalendar } from "@/lib/demoCalendar";
+import { EntrepreneurSidebar, HOME_SALARY } from "../home/HomeDashboard";
 import { BEFORE_EXCHANGE, type ExchangeBalance } from "../benefits/exchange";
 import { useEffect, useState, type ReactNode } from "react";
 import { Picture } from "@/components/Picture/Picture";
@@ -298,7 +299,7 @@ function Operations() {
         <div className={styles.operationsPeriod}>
           <span>
             <Icon name="operations/calendar" width={16} height={16} />
-            01.12.2026 – 12.12.2026
+            01.12.{demoCalendar.year} – {demoCalendar.todayNumeric}
           </span>
           <span>
             <Icon
@@ -404,7 +405,7 @@ export const HOME_NOTICE: DashboardNotice = {
 
 export const SALARY_NOTICE: DashboardNotice = {
   icon: "salary",
-  text: "Завтра зарплата. На счёте не хватает 380 000,00 ₽, а выплата маркетплейса ожидается в четверг",
+  text: HOME_SALARY.text,
   action: "Подробнее",
 };
 
