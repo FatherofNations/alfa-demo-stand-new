@@ -262,8 +262,8 @@ const LARGE: Chapter[] = [
     [
       // после выбора «Финансовый эксперт» сразу дашборд — без ролика смены персоны
       { component: still(ExpertDashboard), preload: EXPERT, skeleton: true, tap: "[data-bank-tab]", say: "А если все банки сразу?", persona: PERSONAS.expert },
-      // пока открывается окно мультибанка, курсора нет — проявляется перед «Подключить банки»
-      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!", hideCursor: true },
+      // После короткого отхода от «По банкам» стрелка возвращается только для клика по «Подключить».
+      { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!" },
       { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
       { component: BalancesPrompt, preload: EXPERT, enter: "cut", auto: 0 },

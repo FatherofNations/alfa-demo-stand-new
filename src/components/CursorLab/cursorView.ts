@@ -164,6 +164,12 @@ export class CursorView {
     }
   }
 
+  /** Обновляем слои до проявления стрелки, чтобы не мелькнула её прежняя позиция. */
+  place(pos: { x: number; y: number }, heading: number) {
+    this.sim.place(pos, heading);
+    this.draw();
+  }
+
   go(target: CursorTarget) {
     const goal = this.locate(target);
     if (!goal) return;

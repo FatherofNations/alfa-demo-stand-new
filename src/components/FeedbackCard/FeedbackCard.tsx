@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLater } from "@/components/motion/Camera";
+import { Grow } from "@/components/motion/Grow";
 import { reducedMotion } from "@/components/motion/reducedMotion";
+import { playTapChain } from "@/components/TapCue/tapChain";
 import { isNavLocked, nudgeKeptCursor, useNavLocked } from "@/components/TapCue/tapCue";
 import type { ScenarioId } from "@/scenarios";
 import s from "./FeedbackCard.module.css";
@@ -16,7 +18,7 @@ export const FEEDBACK_STAR = `[data-fb-star="${RATING}"]`;
 const COPY = {
   small: {
     question: "Поделитесь, насколько вы довольны обменом баллов на рубли.",
-    comment: "Почему нельзя получать рубли сразу? Хотела бы, чтобы баллы обменивались автоматически.",
+    comment: "Всё хорошо, но нет предела совершенству) Я вообще забыла про эти баллы. Было бы здорово, если бы они обменивались автоматически",
     title: "Увидел ваш отзыв об обмене баллов",
     help: "Пока автоматического обмена нет, но я могу напоминать вам, когда накопится нужное количество баллов.",
     action: "Настроить напоминание",
@@ -29,12 +31,13 @@ const COPY = {
     action: "Перейти в чат",
   },
 };
-const REASONS = ["Удобство использования", "Полнота информации", "Стабильность", "Наличие нужных функций"];
+const FEATURES = "Наличие нужных функций";
+const REASONS = ["Удобство использования", "Полнота информации", "Стабильность", FEATURES];
 
 const STAR_TIMES = Array.from({ length: RATING }, (_, i) => 120 + i * 110);
 const FADE_AT = STAR_TIMES[RATING - 1] + 180;
 const OPEN_AT = FADE_AT + 200;
-const TYPE_FROM = OPEN_AT + 850;
+const DETAILS_READY = OPEN_AT + 850;
 
 /** Звезда из макета (Star, 55.5×53.1 в ячейке 69×64) */
 const STAR_PATH =
@@ -82,11 +85,16 @@ type FeedbackProps = {
 /** Figma 8424:195696. На слайде отправки сразу рисуем заполненную форму без повторного входа. */
 export function FeedbackCard({ segment, stage, active, gone }: FeedbackProps) {
   const { question, comment } = COPY[segment];
+  const points = segment === "small";
   const sent = stage === "sent";
   const writing = stage === "comment" && active;
+  const checkbox = useRef<HTMLSpanElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const [filled, setFilled] = useState(sent ? RATING : 0);
   const [fading, setFading] = useState(sent);
   const [open, setOpen] = useState(sent);
+  const [checked, setChecked] = useState(sent && points);
+  const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState(sent ? comment.length : 0);
 
   useEffect(() => {
@@ -96,10 +104,18 @@ export function FeedbackCard({ segment, stage, active, gone }: FeedbackProps) {
         setFilled(RATING);
         setFading(true);
         setOpen(true);
+        setChecked(points);
         setTyped(comment.length);
       });
       return () => clearTimeout(id);
     }
+    const abort = new AbortController();
+    const typeComment = () => {
+      setFocused(true);
+      for (let i = 0; i < comment.length; i++) {
+        timers.push(setTimeout(() => setTyped(i + 1), (points ? 220 : 0) + i * 28));
+      }
+    };
     const timers = [
       ...STAR_TIMES.map((time, i) => setTimeout(() => setFilled(i + 1), time)),
       setTimeout(() => setFading(true), FADE_AT),
@@ -108,10 +124,28 @@ export function FeedbackCard({ segment, stage, active, gone }: FeedbackProps) {
         // Уводим стрелку из области, в которой появится текст.
         nudgeKeptCursor(52, 800);
       }, OPEN_AT),
-      ...Array.from(comment, (_, i) => setTimeout(() => setTyped(i + 1), TYPE_FROM + i * 28)),
+      setTimeout(() => {
+        if (!points) return typeComment();
+        void playTapChain([
+          { targets: () => checkbox.current ? [checkbox.current] : [], onPress: () => setChecked(true) },
+          { targets: () => field.current ? [field.current] : [], onPress: typeComment },
+        ], abort.signal);
+      }, DETAILS_READY),
     ];
-    return () => timers.forEach(clearTimeout);
-  }, [writing, comment]);
+    return () => {
+      abort.abort();
+      timers.forEach(clearTimeout);
+    };
+  }, [writing, comment, points]);
+
+  const commentValue = (
+    <span className={s.commentValue} data-comment={comment}>
+      <span>
+        {comment.slice(0, typed)}
+        {focused && typed < comment.length && <i className={s.caret} />}
+      </span>
+    </span>
+  );
 
   return (
     <section
@@ -134,19 +168,32 @@ export function FeedbackCard({ segment, stage, active, gone }: FeedbackProps) {
           <div className={s.reasons}>
             <h3>Что вас разочаровало?</h3>
             <ul>
-              {REASONS.map((reason) => <li key={reason}>{reason}</li>)}
+              {REASONS.map((reason) => (
+                <li key={reason}>
+                  <span
+                    ref={points && reason === FEATURES ? checkbox : undefined}
+                    className={s.checkbox}
+                    role="checkbox"
+                    aria-label={reason}
+                    aria-readonly="true"
+                    aria-checked={reason === FEATURES && checked}
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M2.5 8.5 6 12 13.5 4" pathLength="1" />
+                    </svg>
+                  </span>
+                  {reason}
+                </li>
+              ))}
             </ul>
           </div>
           <div className={s.more}>
             <p>Расскажите подробнее</p>
-            <div className={s.comment}>
-              <span className={s.commentLabel}>Комментарий</span>
-              <span className={s.commentValue} data-comment={comment}>
-                <span>
-                  {comment.slice(0, typed)}
-                  {typed > 0 && typed < comment.length && <i className={s.caret} />}
-                </span>
-              </span>
+            <div className={s.comment} ref={field} data-fb-comment="">
+              {!points && <span className={s.commentLabel}>Комментарий</span>}
+              {points ? (
+                <Grow className={s.commentGrow} appear={false} duration={240}>{commentValue}</Grow>
+              ) : commentValue}
             </div>
             <span className={s.send} data-fb-send="">Отправить</span>
           </div>

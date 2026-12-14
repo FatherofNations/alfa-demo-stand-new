@@ -8,6 +8,7 @@ import { activeSlide, recordedPath, recordedRoute } from "./cursorRecord";
 type Rect = Pick<DOMRect, "left" | "top" | "width" | "height">;
 type Cue = {
   box: () => Rect;
+  enterFromBelow?: boolean;
   key?: string;
   words?: string;
   keepLabel?: boolean;
@@ -121,10 +122,17 @@ class CursorController {
     this.cancel?.();
     clearTimeout(this.hideTimer);
     this.waiting = this.carry = false;
-    this.show();
     const view = this.view;
     const sim = view.sim;
     const anchor = this.rect(cue.box());
+    // После паузы начинаем подлёт снизу, чтобы реплика не прошла через текст окна.
+    const fromBelow = cue.enterFromBelow && view.body.style.opacity === "0";
+    if (fromBelow) {
+      const offset = anchor.height / 2 + 2 * sim.nose;
+      const start = { x: anchor.left, y: anchor.top + anchor.height / 2 + offset };
+      view.place(start, Math.atan2(-offset, anchor.width / 2));
+    }
+    this.show(fromBelow ? 180 : 80);
     const goal = this.goal(cue, anchor);
     const words = cue.words?.trim();
     const say = words === "Альфа-Интеллект" ? undefined : words;
@@ -187,7 +195,7 @@ class CursorController {
     });
   }
 
-  /** Отъезд от окна и сопровождение карточки без дополнительного клика. */
+  /** Отход после клика и сопровождение карточки без дополнительного нажатия. */
   moveBy(dx: number, dy: number, duration: number) {
     if (this.cancel || this.view.body.style.opacity === "0") return;
     const { bounds, sim } = this.view;
@@ -198,18 +206,6 @@ class CursorController {
     }
     this.view.wake(duration / 1000 + 0.4);
     sim.glideBy(dx, dy, duration / 1000);
-  }
-
-  park(avoid: HTMLElement, gap: number) {
-    const a = this.rect(avoid.getBoundingClientRect());
-    const { arrow, pill } = this.view;
-    const parts = [arrow, pill].map((el) => this.rect(el.getBoundingClientRect()));
-    const left = Math.min(...parts.map((p) => p.left));
-    const right = Math.max(...parts.map((p) => p.left + p.width));
-    if (right < a.left || left > a.left + a.width ||
-        parts.every((p) => p.top + p.height < a.top || p.top > a.top + a.height)) return;
-    const dx = a.left - gap >= right - left ? a.left - gap - right : a.left + a.width + gap - left;
-    this.moveBy(dx, 0, 400);
   }
 
   leaveScreen() {

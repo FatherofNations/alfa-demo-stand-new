@@ -53,10 +53,6 @@ export function nudgeKeptCursor(dy: number, duration = 700) {
   if (!reducedMotion() && !isRecording()) prototypeCursor()?.moveBy(0, dy, duration);
 }
 
-export function parkKeptCursor(avoid: HTMLElement, gap = 24) {
-  if (!reducedMotion() && !isRecording()) prototypeCursor()?.park(avoid, gap);
-}
-
 /** Сохраняем отклик всех частей цели, даже если нажатие приходится на текст внутри строки. */
 function pressTargets(targets: HTMLElement[]) {
   const box = contentRect(targets);
@@ -101,6 +97,7 @@ export async function playTap(
   return cursor.tap({
     ...options,
     box: () => contentRect(targets),
+    enterFromBelow: targets[0].dataset.cursorEntry === "below",
     onDip: () => pressTargets(targets),
   }, true);
 }

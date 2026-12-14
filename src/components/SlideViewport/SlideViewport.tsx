@@ -96,7 +96,7 @@ function useSlideLock(
     let fired = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const cursor = prototypeCursor();
-    // В длинной паузе и при открытии Мультибанка стрелка уступает место содержимому.
+    // В длинной паузе стрелка уступает место содержимому.
     const rest = cursor?.waiting && (hideCursor || (fromOpen && (auto ?? 0) >= 2700));
     const hideAt = rest ? setTimeout(() => cursor.hide(250), 500) : undefined;
     let showAt: ReturnType<typeof setTimeout> | undefined;
