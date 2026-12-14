@@ -29,6 +29,13 @@
   --ksb-chat-bottom: calc(156px - 4 * var(--trim));
 }
 
+/* Сохраняем верхний отступ чата, когда форма выписки поднимает историю. */
+.balances [data-part="messages"] {
+  top: 16px;
+  justify-content: flex-end;
+  overflow: clip;
+}
+
 .balances [data-msg="user"] {
   padding-top: calc(32px - var(--trim));
 }

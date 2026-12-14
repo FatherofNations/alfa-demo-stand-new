@@ -9,6 +9,7 @@ import { Final } from "@/components/screens/Final/Final";
 import { Fullscreen } from "@/components/Fullscreen/Fullscreen";
 import { PrototypeCursor } from "@/components/TapCue/PrototypeCursor";
 import { RecordPanel } from "@/components/TapCue/RecordPanel";
+import { IntroMusicContext, useIntroMusic } from "@/components/IntroPlayback/music";
 import { useViewed } from "@/lib/viewed";
 import { assetUrl, currentAssetFormat, getAssetFormat } from "@/lib/assetFormat";
 import { clearDecoded, isDecoded, slideImages, warmSlides, warmWelcome, whenDecoded } from "@/lib/decodeCache";
@@ -125,6 +126,7 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
 
   const scenarioId = screen.name === "player" ? screen.scenario : null;
   const slideIndex = screen.name === "player" ? screen.slide : 0;
+  const music = useIntroMusic(scenarioId, scenarioId ? scenarios[scenarioId].slides[slideIndex]?.introMusic : undefined);
 
   const next = useCallback(() => {
     if (!scenarioId || pending.current || currentScreen.current !== screen) return;
@@ -195,7 +197,7 @@ export function App({ version = 3 }: { version?: 1 | 2 | 3 }) {
 
   return (
     <>
-      {view}
+      <IntroMusicContext value={music}>{view}</IntroMusicContext>
       {curtain && screen.name === "player" ? (
         <div className={styles.curtain} aria-hidden onAnimationEnd={() => setCurtain(false)} />
       ) : null}

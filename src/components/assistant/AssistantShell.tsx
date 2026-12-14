@@ -198,6 +198,7 @@ export function AssistantShell({
           </div>
           <div
             className={scrollMessages ? `${styles.messages} ${styles.scrollMessages}` : styles.messages}
+            data-part="messages"
             tabIndex={scrollMessages ? 0 : undefined}
             role={scrollMessages ? "region" : undefined}
             aria-label={scrollMessages ? "Лента сообщений" : undefined}

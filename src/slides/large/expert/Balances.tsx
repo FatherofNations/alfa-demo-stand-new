@@ -41,7 +41,7 @@ const expertHeader = {
   roleAvatar: "ksb-expert/expert-avatar",
 } as const;
 
-const shellProps = { ...expertHeader, threads: THREADS, scrollMessages: true };
+const shellProps = { ...expertHeader, threads: THREADS };
 
 const BALANCES: ChatStep[] = [
   { kind: "tag", text: "Сегодня" },
@@ -73,23 +73,25 @@ const Dashboard = () => <ExpertDashboard view="banks" />;
 
 /* ── Чат ── */
 
-/** Набираем вопрос в строке дашборда. Когда он дописан, плеер нажимает на поле. */
+/** Курсор ставит фокус в строку дашборда. После набора вопроса чат поднимается автоматически. */
 export function BalancesPrompt({ active }: SlideProps) {
+  const ready = useLater(active, 120);
+  const focused = useTapThen(active && ready, "[data-assistant-field]");
   const [length, setLength] = useState(0);
   const question = KSB_BALANCES_QUESTION;
   useEffect(() => {
-    if (!active) return;
+    if (!active || !focused) return;
     if (reducedMotion()) {
       const id = setTimeout(() => setLength(question.length));
       return () => clearTimeout(id);
     }
     const timers = Array.from(question, (_, i) => setTimeout(() => setLength(i + 1), 300 + i * 55));
     return () => timers.forEach(clearTimeout);
-  }, [active, question]);
+  }, [active, focused, question]);
 
   return (
     <>
-      <ExpertDashboard view="banks" bankFocus="settled" question={question.slice(0, length)} />
+      <ExpertDashboard view="banks" bankFocus="settled" question={focused ? question.slice(0, length) : undefined} />
       {length < question.length && <span data-cue-busy="" hidden />}
     </>
   );

@@ -29,7 +29,7 @@ async function* walk(dir, segments = []) {
 }
 
 function group(url) {
-  if (url.startsWith("/video/onboarding.")) return "intro";
+  if (url.startsWith("/audio/first-login.") || url.startsWith("/video/onboarding.")) return "intro";
   if (url.startsWith("/video/")) return "video";
   if (/^\/(assets|svg)\/(onboarding-ksb|ksb[-/])/.test(url)) return "large";
   if (/^\/assets\/(welcome|player|final)\//.test(url)) return "shell";

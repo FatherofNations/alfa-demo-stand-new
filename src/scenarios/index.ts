@@ -52,6 +52,8 @@ export type Slide = {
   /** Картинка-заглушка из public/assets — для слайда без `component` */
   image?: AssetName;
   component?: ComponentType<SlideProps>;
+  /** Одна дорожка от нажатия «Войти по биометрии» до завершения настройки. */
+  introMusic?: "biometrics" | "scene";
   /**
    * Куда «нажать» перед переходом дальше (CSS-селектор внутри слайда): имитация касания,
    * см. components/TapCue. В макете — розовый круг (Ellipse 28250) на кадре.
@@ -139,7 +141,7 @@ const EXPERT: AssetName[] = [
   "ksb-boss/companies",
 ];
 
-type Live = Pick<Slide, "component" | "preload" | "tap" | "persona" | "enter" | "exitMs" | "skeleton" | "auto" | "autoAt" | "say" | "hideCursor">;
+type Live = Pick<Slide, "component" | "introMusic" | "preload" | "tap" | "persona" | "enter" | "exitMs" | "skeleton" | "auto" | "autoAt" | "say" | "hideCursor">;
 
 /** Персоны плеера (Figma 6779:198904 «Роль»). В сценарии задаём на первом слайде отрезка — дальше она наследуется */
 const PERSONAS = {
@@ -160,7 +162,7 @@ type Chapter = [title: string, slides: Live[]];
 /** Общее начало обоих сценариев: Альфа ID → Face ID */
 const START: Live[] = [
   { component: LoginIntro, preload: LOGIN, tap: "[data-login-action]" },
-  { component: LoginFaceId, preload: LOGIN },
+  { component: LoginFaceId, preload: LOGIN, introMusic: "biometrics" },
 ];
 
 // false возвращает вводный ролик.
@@ -178,6 +180,7 @@ const SMALL: Chapter[] = [
       START[1],
       {
         component: INTRO_AS_LAYOUT ? IntroScene : IntroVideo,
+        introMusic: INTRO_AS_LAYOUT ? "scene" : undefined,
         preload: INTRO_AS_LAYOUT ? [...ACCOUNTANT, ...assetsIn("onboarding")] : ACCOUNTANT,
         persona: PERSONAS.accountant,
       },
@@ -244,7 +247,7 @@ const LARGE: Chapter[] = [
     [
       { ...START[0], persona: PERSONAS.boss },
       START[1],
-      { component: KsbIntroScene, preload: KSB_ONBOARDING, persona: PERSONAS.boss },
+      { component: KsbIntroScene, preload: KSB_ONBOARDING, persona: PERSONAS.boss, introMusic: "scene" },
       { component: BossScreen, preload: BOSS, skeleton: true },
       { component: BossScroll, preload: BOSS },
       // как у МСБ: курсор жмёт «Альфа-Босс», затем «Финансовый эксперт» — слайд сам переходит к дашборду
@@ -260,7 +263,7 @@ const LARGE: Chapter[] = [
       { component: MultibankDialog, preload: EXPERT, enter: "cut", tap: "[data-bank-connect]", auto: 1200, say: "Подключаем!", hideCursor: true },
       { component: MultibankConnected, preload: EXPERT, enter: "cut", tap: "[data-bank-tab]", say: "Всё в одном месте 🙌" },
       { component: MultibankByBank, preload: EXPERT, enter: "cut" },
-      { component: BalancesPrompt, preload: EXPERT, enter: "cut", tap: "[data-assistant-field]", auto: 0 },
+      { component: BalancesPrompt, preload: EXPERT, enter: "cut", auto: 0 },
     ],
   ],
   [

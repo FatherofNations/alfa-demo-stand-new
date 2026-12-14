@@ -1,8 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
+import { IntroMusicContext } from "./music";
+import type { ScenePlayback } from "./timeline";
 
 export function IntroIcon({ path, className, track }: { path: string; className: string; track?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -27,19 +29,27 @@ export function IntroPlayback({ children, className, onDone, timeline, scene = t
   children: ReactNode;
   className: string;
   onDone: () => void;
-  timeline: (stage: HTMLElement, reduced: boolean, done: () => void) => () => void;
+  timeline: (stage: HTMLElement, reduced: boolean, done: () => void) => ScenePlayback;
   scene?: string | true;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
+  const playback = useRef<ScenePlayback | null>(null);
+  const music = useContext(IntroMusicContext);
 
   useLayoutEffect(() => {
     done.current = onDone;
   }, [onDone]);
 
   useLayoutEffect(() => {
-    if (stage.current) return timeline(stage.current, reducedMotion(), () => done.current());
+    if (!stage.current) return;
+    playback.current = timeline(stage.current, reducedMotion(), () => done.current());
+    return playback.current.stop;
   }, [timeline]);
+
+  useEffect(() => {
+    if (playback.current) music?.(playback.current);
+  }, [music, timeline]);
 
   return <div ref={stage} className={className} data-intro-scene={scene}>{children}</div>;
 }

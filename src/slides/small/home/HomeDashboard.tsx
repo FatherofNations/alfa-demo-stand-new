@@ -293,7 +293,11 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
       data-positive={row.amount.startsWith("+") || undefined}
     >
       <span className={s.checkbox} aria-hidden="true" />
-      <div className={s.operationLogo} data-bank={row.logo === "bank" || undefined}>
+      <div
+        className={s.operationLogo}
+        data-bank={row.logo === "bank" || undefined}
+        data-lapas={row.id === "lapas" ? "logo" : undefined}
+      >
         {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <CompanyLogo name={row.logo} className={s.operationMark} />}
         {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
       </div>

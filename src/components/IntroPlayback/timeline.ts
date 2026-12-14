@@ -8,6 +8,11 @@ export const IN_OUT = "cubic-bezier(0.45, 0, 0.55, 1)";
 
 export type Frame = [seconds: number, style: Keyframe];
 export type Pose = [seconds: number, ...values: number[]];
+export type ScenePlayback = {
+  start: number; // миллисекунды на шкале document.timeline
+  duration: number; // секунды с учётом сценарных пауз
+  stop: () => void;
+};
 
 export const set = (opacity: number): Keyframe => ({ opacity, easing: IN_OUT });
 export const move = (x: number, y: number, scale = 1): Keyframe => ({
@@ -216,7 +221,7 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
     return pressed;
   }
 
-  function play(scriptDuration: number, drawAssistant: (time: number) => void, done: () => void) {
+  function play(scriptDuration: number, drawAssistant: (time: number) => void, done: () => void): ScenePlayback {
     const duration = warp(scriptDuration);
     let raf = 0;
     // Дорожки браузера и отрисовка лица используют одну шкалу.
@@ -231,13 +236,15 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
       else done();
     }
 
-    tick(start);
-    return () => {
+    function stop() {
       cancelAnimationFrame(raf);
       animations.forEach((animation) => animation.cancel());
       abort.abort();
       recordCancels.forEach((cancel) => cancel());
-    };
+    }
+
+    tick(start);
+    return { start, duration, stop };
   }
 
   return { find, warp, animate, track, cueCursor, play };

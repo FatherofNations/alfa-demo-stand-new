@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { armIntroMusic } from "@/components/IntroPlayback/music";
 import type { SlideProps } from "@/scenarios";
 import { LoginPage } from "./LoginPage";
 import { LoginGradient } from "./LoginGradient";
 
 /** Экран 1 (Figma 6854:676389): страница входа, градиент плавно поднимается снизу */
 export function LoginIntro({ active }: SlideProps) {
+  useEffect(() => {
+    if (active) return armIntroMusic();
+  }, [active]);
   return <LoginPage gradient={<LoginGradient rise={active} />} />;
 }
 

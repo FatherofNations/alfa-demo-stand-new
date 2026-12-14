@@ -7,6 +7,7 @@ import { AssistantRise } from "@/components/assistant/AssistantRise";
 import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, useLater } from "@/components/motion/Camera";
+import { useTapThen } from "@/components/TapCue/tapCue";
 import { SALARY_HISTORY, SALARY_THREADS } from "@/slides/small/assistant/BusinessScreens";
 import { AFTER_EXCHANGE } from "../benefits/exchange";
 import { HOME_FEED_SCROLL, HOME_SALARY, HomeDashboard } from "./HomeDashboard";
@@ -23,21 +24,22 @@ export function HomeScreen() {
 
 /**
  * «Фантех в ленте», 1: ассистент с разбором зарплаты закрывается,
- * главная прокручивается к ленте операций, у строки LAPA'S всплывает карточка компании.
+ * главная прокручивается к ленте операций, курсор нажимает логотип LAPA'S и открывает видеовизитку.
  */
 export function FeedLapas({ active }: SlideProps) {
   const [closed, setClosed] = useState(false);
   // прокрутку начинаем, когда AssistantRise снял свои анимации (fill: both держит transform
-  // контента — CSS-переход под ней не идёт, и страница прыгала); карточка — когда доехали
+  // контента — CSS-переход под ней не идёт, и страница прыгала)
   const scrolled = useLater(closed, 280);
-  const popped = useLater(closed, 1780);
+  const ready = useLater(scrolled, 1500); // прокрутка Scroll длится 1,4 с
+  const popped = useTapThen(active && ready, '[data-lapas="logo"]');
   return (
     <AssistantRise
       reverse
       active={active}
       onOpened={() => setClosed(true)}
       from={
-        <div className={s.page}>
+        <div className={s.page} data-cue-busy={active && !popped ? "" : undefined}>
           <Scroll>
             <HomeDashboard
               balance={AFTER_EXCHANGE}

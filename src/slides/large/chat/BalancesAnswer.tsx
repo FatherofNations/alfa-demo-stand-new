@@ -1,7 +1,3 @@
-"use client";
-
-import { useId, useLayoutEffect, useRef, useState } from "react";
-import { reducedMotion } from "@/components/motion/reducedMotion";
 import { asset } from "@/lib/basePath";
 import { AccountLogo } from "../expert/AccountLogo";
 import { balancePreviewSize, balanceRows } from "../expert/expertAccounts";
@@ -13,45 +9,17 @@ export const KSB_STATEMENT_SUGGESTION = "Скачать выписку за м�
 
 const format = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB" });
 const total = format.format(balanceRows.reduce((sum, account) => sum + account.balance, 0));
-const hiddenCount = Math.max(0, balanceRows.length - balancePreviewSize);
+const visibleRows = balanceRows.slice(0, balancePreviewSize);
+const hiddenCount = balanceRows.length - visibleRows.length;
 const plural = new Intl.PluralRules("ru-RU");
 
 function moreLabel(count: number) {
-  if (!count) return "К началу";
   const form = plural.select(count);
   const word = form === "one" ? "счёт" : form === "few" ? "счёта" : "счетов";
   return `Ещё ${count} ${word}`;
 }
 
-function rowsBelow(body: HTMLTableSectionElement) {
-  const rowHeight = body.scrollHeight / balanceRows.length;
-  const passed = Math.max(0, Math.round(body.scrollTop / rowHeight));
-  return Math.max(0, hiddenCount - passed);
-}
-
-/** Во время смены слайда предыдущая копия чата ещё видна под новой. */
-function restoreScroll(list: HTMLTableSectionElement | null) {
-  if (!list) return;
-  const previous = list.closest('[aria-roledescription="слайд"]')?.previousElementSibling;
-  const accounts = previous?.getElementsByClassName(styles.accounts)[0];
-  if (accounts) list.scrollTop = accounts.scrollTop;
-}
-
 export function BalancesAnswer() {
-  const listId = useId();
-  const list = useRef<HTMLTableSectionElement>(null);
-  const [remaining, setRemaining] = useState(hiddenCount);
-  useLayoutEffect(() => restoreScroll(list.current), []);
-
-  function showOtherAccounts() {
-    const body = list.current;
-    if (!body) return;
-    body.scrollTo({
-      top: remaining ? body.scrollTop + body.clientHeight : 0,
-      behavior: reducedMotion() ? "instant" : "smooth",
-    });
-  }
-
   return (
     <div className={styles.answer} data-node-id="7293:157331">
       <p className={styles.summary}>
@@ -65,16 +33,8 @@ export function BalancesAnswer() {
             <th scope="col" className={styles.balance}>Остаток</th>
           </tr>
         </thead>
-        <tbody
-          id={listId}
-          ref={list}
-          className={styles.accounts}
-          aria-label="Рублёвые счета"
-          tabIndex={0}
-          data-slide-action=""
-          onScrollEnd={({ currentTarget }) => setRemaining(rowsBelow(currentTarget))}
-        >
-          {balanceRows.map(({ id, bank, logo, balance }) => (
+        <tbody aria-label="Рублёвые счета">
+          {visibleRows.map(({ id, bank, logo, balance }) => (
             <tr key={id}>
               <th scope="row">
                 <AccountLogo name={logo} size={20} alt={bank} />
@@ -85,14 +45,14 @@ export function BalancesAnswer() {
           ))}
         </tbody>
         {hiddenCount > 0 && (
-          <tfoot data-slide-action="">
+          <tfoot>
             <tr>
               <td colSpan={2}>
-                <button className={styles.more} type="button" aria-controls={listId} onClick={showOtherAccounts}>
-                  {moreLabel(remaining)}
+                <span className={styles.more}>
+                  {moreLabel(hiddenCount)}
                   {/* eslint-disable-next-line @next/next/no-img-element -- локальная иконка чата */}
-                  <img src={asset("/svg/assistant/chevron-down.svg")} alt="" width={20} height={20} data-up={!remaining || undefined} />
-                </button>
+                  <img src={asset("/svg/assistant/chevron-down.svg")} alt="" width={20} height={20} />
+                </span>
               </td>
             </tr>
           </tfoot>

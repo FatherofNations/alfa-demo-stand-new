@@ -16,9 +16,9 @@ test("Переключение «По банкам» сохраняет все �
   assert.equal(rubles.reduce((sum, account) => sum + available(account), 0), 109_955_000);
 });
 
-test("Альфа-Интеллект показывает по два рублёвых счёта каждого банка и ещё шесть по кнопке", () => {
+test("Альфа-Интеллект показывает по два счёта каждого банка и учитывает все 12 в итоге", () => {
   const first = balanceRows.slice(0, balancePreviewSize);
-  assert.equal(first.length, 6);
+  assert.deepEqual(first.map(({ id }) => id.slice(-4)), ["5250", "1376", "7184", "9036", "8902", "1154"]);
   assert.equal(balanceRows.length - first.length, 6);
   assert.equal(new Set(balanceRows.map(({ id }) => id)).size, balanceRows.length);
   for (const { name, logo, accounts } of bankGroups) {

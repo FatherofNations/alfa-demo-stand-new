@@ -121,7 +121,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request, { cache: "no-store" }));
   } else if (request.mode === "navigate") {
     event.respondWith(navigate(request));
-  } else if (/^\/(assets|svg|video|_next\/static)\//.test(pathname)
+  } else if (/^\/(assets|audio|svg|video|_next\/static)\//.test(pathname)
     || /^\/(?:[^/]*icon[^/]*\.(?:ico|png|svg|webp)|manifest\.webmanifest)$/i.test(pathname)) {
     const range = request.headers.get("Range");
     // Next.js добавляет к favicon query, а PWA-манифест ссылается на тот же файл без него.
