@@ -216,7 +216,11 @@ export function AssistantChat({
         return (
           <Grow
             key={item.id ?? i}
-            className={item.kind === "user" && item.grouped ? `${s.row} ${s.grouped}` : s.row}
+            className={[
+              s.row,
+              item.kind === "user" && item.grouped && s.grouped,
+              item.kind === "user" && item.withNext && s.withNext,
+            ].filter(Boolean).join(" ")}
             innerClassName={item.kind === "tag" ? s.center : undefined}
             appear={!isPast}
             collapsed={!!item.id && removed.has(item.id)}
@@ -247,7 +251,7 @@ function Item({ item, phase, animate }: { item: Shown; phase: Phase; animate: bo
     case "widget":
       return <div className={a(s.text)}>{item.content}</div>;
     case "suggestions":
-      return <Suggestions items={item.items} className={a(s.suggestions)} />;
+      return <Suggestions group={item.id} items={item.items} className={a(s.suggestions)} />;
     case "placeholder":
       if (phase === "typing") return <Typing />;
       return <Placeholder label={item.label} height={item.height} className={a(s.text)} />;

@@ -24,6 +24,7 @@ class CursorController {
   readonly view: CursorView;
   private stage: HTMLElement;
   private unit = 1;
+  private pendingFit?: () => void;
   private follow?: () => void;
   private cancel?: () => void;
   private lastPress = -Infinity;
@@ -35,7 +36,10 @@ class CursorController {
     this.stage = stage;
     this.view = new CursorView(stage, PROTOTYPE_TUNING, createCursorLabel());
     this.hide(0);
-    this.view.beforeFrame = () => this.follow?.();
+    this.view.beforeFrame = () => {
+      this.pendingFit?.();
+      this.follow?.();
+    };
   }
 
   show(duration = 80) {
@@ -49,8 +53,16 @@ class CursorController {
     this.view.body.style.opacity = "0";
   }
 
+  /** При resize плеер ещё может менять масштаб. Измеряем после всех обработчиков,
+   * до того как курсор подстроится под движущуюся цель в ближайшем кадре. */
+  requestFit(page?: HTMLElement | null) {
+    this.pendingFit = () => this.fit(page);
+    this.view.wake();
+  }
+
   /** Стрелка живёт над слайдами: растворение, скелет и смена экрана её не перезапускают. */
   fit(page?: HTMLElement | null) {
+    this.pendingFit = undefined;
     const rect = page?.getBoundingClientRect();
     const scale = page ? scaleOf(page) || 1 : 1;
     const w = (rect?.width || window.innerWidth) / scale;

@@ -1,4 +1,5 @@
 import { createElement, type ComponentType } from "react";
+import { FEEDBACK_CHAT, FEEDBACK_STAR } from "@/components/FeedbackCard/FeedbackCard";
 import type { AssetName } from "@/components/Picture/Picture";
 import manifest from "@/lib/assets-manifest.json";
 import { LoginFaceId, LoginIntro } from "@/slides/small/login/LoginScreens";
@@ -8,6 +9,7 @@ import { AccountantScreen, AccountantScroll, AccountantZoom } from "@/slides/sma
 import { FeedLapas, FeedRating } from "@/slides/small/home/HomeScreens";
 import { HomeDashboard } from "@/slides/small/home/HomeDashboard";
 import { PointsScreen } from "@/slides/small/assistant/PointsScreen";
+import { TRANSFER_TAP } from "@/slides/small/assistant/PointsReminder";
 import { BenefitsScreen, RublesDone, RublesForm } from "@/slides/small/benefits/BenefitsScreen";
 import { SalaryChat, SalaryDone, SalarySteps, SalaryTransfer } from "@/slides/small/assistant/BusinessScreens";
 import { FeedbackComment, FeedbackRate, FeedbackSent } from "@/slides/small/feedback/FeedbackScreens";
@@ -212,17 +214,18 @@ const SMALL: Chapter[] = [
   [
     "Оставить отзыв",
     [
-      { component: FeedbackRate, preload: FEEDBACK, tap: '[data-fb-star="3"]', say: "Честно-честно?" },
+      { component: FeedbackRate, preload: FEEDBACK, tap: FEEDBACK_STAR, say: "Честно-честно?" },
       // звёзды загораются, карточка растёт, комментарий набирается — курсор жмёт «Отправить»
       { component: FeedbackComment, preload: FEEDBACK, enter: "cut", tap: "[data-fb-send]", auto: 700 },
-      // карточка складывается в шарик, на главной приходит уведомление о зарплате — курсор жмёт его
-      { component: FeedbackSent, preload: [...FEEDBACK, ...ASSISTANT], enter: "cut", tap: "[data-notice-action]" },
+      // Прямое нажатие или «Далее» с кликом курсора по «Настроить напоминание».
+      { component: FeedbackSent, preload: [...FEEDBACK, ...ASSISTANT], enter: "cut", tap: FEEDBACK_CHAT },
     ],
   ],
   [
     "Предложение о ЗП",
     [
-      { component: SalaryChat, preload: [...HOME, ...ASSISTANT], tap: '[data-suggestion="0"]' },
+      // Порог и план выбираются в самом чате. «Далее» — только для выбора перевода.
+      { component: SalaryChat, preload: [...HOME, ...ASSISTANT], tap: TRANSFER_TAP },
       // вопрос уходит в ленту, поле вырастает в форму
       { component: SalaryTransfer, preload: ASSISTANT, enter: "cut", auto: 0 },
       // Банк, счёт и сумма выбираются автоматически.
@@ -276,11 +279,11 @@ const LARGE: Chapter[] = [
       { component: StatementFormat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-statement-submit]", auto: 700 },
       // после ответа о выписке ждём «Далее», чтобы закрыть чат
       { component: StatementReady, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },
-      // чат закрылся — из шарика выезжает опрос; две звезды, комментарий, «Отправить»
-      { component: BalancesFeedback, preload: EXPERT, enter: "cut", tap: '[data-fb-star="2"]' },
+      // чат закрылся — из шарика выезжает опрос, затем комментарий и «Отправить»
+      { component: BalancesFeedback, preload: EXPERT, enter: "cut", tap: FEEDBACK_STAR },
       { component: BalancesComment, preload: EXPERT, enter: "cut", tap: "[data-fb-send]", auto: 700 },
       // «Отправить»: отзыв уходит в шарик, из него — «Альфа-Интеллект готов помочь»; курсор жмёт «Перейти в чат»
-      { component: BalancesHelp, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: "[data-help-chat]" },
+      { component: BalancesHelp, preload: [...EXPERT, ...ASSISTANT], enter: "cut", tap: FEEDBACK_CHAT },
       // В чате про депозит форма из трёх шагов заполняется сама.
       { component: DepositChat, preload: [...EXPERT, ...ASSISTANT], enter: "cut", auto: 0 },
       { component: DepositSteps, preload: [...EXPERT, ...ASSISTANT], enter: "cut" },

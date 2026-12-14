@@ -512,13 +512,14 @@
 }
 
 .cards {
+  /* Сохраняем полную ширину карточек из макета 6854:628931. */
+  width: max-content;
+  bottom: 40px;
   flex-direction: row;
-  gap: 7px;
+  gap: 8px;
 }
 
 .cards .card {
-  width: calc((100% - 7px) / 2);
-  height: 216px;
   padding: 0;
   background: var(--paper);
 }
@@ -540,22 +541,6 @@
   line-height: 20px;
 }
 
-.cards .entrepreneur,
-.cards .accountant {
-  height: 216px;
-  object-fit: fill;
-}
-
-/* новое фото из макета 6854:628931 (7266:211122) — 145×196 у правого нижнего угла */
-.cards .entrepreneur {
-  width: 145px;
-  height: 196px;
-}
-
-.cards .accountant {
-  width: 140px;
-}
-
 .selected {
   position: absolute;
   left: 19px;
@@ -569,12 +554,6 @@
   color: var(--green);
   font-size: 18px;
   font-weight: 700;
-}
-
-.cursorAnchor {
-  position: absolute;
-  right: calc((100% - 7px) / 4);
-  top: 50%;
 }
 
 .confetti {

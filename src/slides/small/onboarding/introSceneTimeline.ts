@@ -131,7 +131,7 @@ export function createIntroTimeline(
     }
   }
 
-  cueCursor(find("cursor-anchor"), find("accountant-card"), PERSONA.select);
+  cueCursor(find("accountant-card"), PERSONA.select);
 
   return play(SETUP_AT + SETUP_DURATION, drawAssistant, done);
 }

@@ -214,7 +214,7 @@ function PersonaCards() {
       {photos.map(({ id, title, description }) => (
         <article className={`${onboarding.card} ${styles.card}`} key={id} data-track={id === "accountant" ? "accountant-card" : undefined}>
           <div className={styles.cardContent} data-in={24.12} data-speed="0.44">
-            <PersonaPortrait name={`onboarding/intro-${id}`} className={styles[id]} />
+            <PersonaPortrait id={id} />
             <h2>{title}</h2>
             <p>{description}</p>
           </div>
@@ -223,7 +223,6 @@ function PersonaCards() {
           )}
         </article>
       ))}
-      <span className={styles.cursorAnchor} data-track="cursor-anchor" aria-hidden="true" />
     </div>
   );
 }

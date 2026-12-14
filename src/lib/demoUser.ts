@@ -1,5 +1,5 @@
 export const demoUser = {
   firstName: "Анна",
-  firstNameAndPatronymic: "Анна Дмитриевна",
-  surnameWithInitials: "Высоцкая А.Д.",
+  firstNameAndPatronymic: "Анна Ивановна",
+  surnameWithInitials: "Высоцкая А.И.",
 };

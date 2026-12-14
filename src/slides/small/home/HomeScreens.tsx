@@ -4,11 +4,10 @@ import { useState } from "react";
 import type { SlideProps } from "@/scenarios";
 import { AssistantChat } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
-import { AssistantShell } from "@/components/assistant/AssistantShell";
 import { Entrance } from "@/components/motion/Entrance";
 import { Scroll, useLater } from "@/components/motion/Camera";
 import { useTapThen } from "@/components/TapCue/tapCue";
-import { SALARY_HISTORY, SALARY_THREADS } from "@/slides/small/assistant/BusinessScreens";
+import { SALARY_HISTORY, SalaryThread } from "@/slides/small/assistant/BusinessScreens";
 import { AFTER_EXCHANGE } from "../benefits/exchange";
 import { HOME_FEED_SCROLL, HOME_SALARY, HomeDashboard } from "./HomeDashboard";
 import s from "./HomeScreens.module.css";
@@ -52,9 +51,9 @@ export function FeedLapas({ active }: SlideProps) {
         </div>
       }
     >
-      <AssistantShell threads={SALARY_THREADS}>
+      <SalaryThread>
         <AssistantChat history={SALARY_HISTORY} steps={[]} active={false} />
-      </AssistantShell>
+      </SalaryThread>
     </AssistantRise>
   );
 }

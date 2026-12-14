@@ -7,6 +7,7 @@ import { Picture } from "@/components/Picture/Picture";
 import { asset } from "@/lib/basePath";
 import { AccountLogo } from "./AccountLogo";
 import { bankGroups, companies } from "./expertAccounts";
+import { DEPOSIT_DATES, EXPERT_ACCOUNT } from "./scenarioData";
 import styles from "./ExpertDashboard.module.css";
 
 const productLinks = [
@@ -94,14 +95,14 @@ function Topbar() {
         <div className={styles.company} data-flip="company">
           <div className={styles.companyMarks}><BranchMarks /></div>
           <div>
-            Филиалы северо-запад
-            <div className={styles.companyPerson}>Высоцкий В.В.</div>
+            {EXPERT_ACCOUNT.company}
+            <div className={styles.companyPerson}>{EXPERT_ACCOUNT.name}</div>
           </div>
         </div>
         <span className={styles.headerDivider} data-flip="divider-role" />
         <span className={styles.expert} data-flip="role">
           <Picture name="ksb-expert/expert-avatar" className={styles.avatar} alt="" />
-          Финансовый эксперт
+          {EXPERT_ACCOUNT.role}
         </span>
         <span className={styles.headerDivider} data-flip="divider-exit" />
         <span className={styles.headerIcon} data-flip="exit"><Icon name="exit" /></span>
@@ -146,7 +147,7 @@ function SummaryCard() {
   return (
     <button type="button" className={`${styles.widget} ${styles.depositSummary}`} data-summary="" data-node-id="7278:469113">
       <Icon name="assistant" size={32} />
-      <strong>Депозит на 23 млн ₽<br />продлится 27 декабря</strong>
+      <strong>Депозит на 23 млн ₽<br />продлится {DEPOSIT_DATES.renewal}</strong>
       <span>Покажу, как отложить<br />4,5 млн ₽ на платёж<br />по кредиту</span>
     </button>
   );

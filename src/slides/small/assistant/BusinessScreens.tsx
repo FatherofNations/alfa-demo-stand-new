@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import type { SlideProps } from "@/scenarios";
 import { AssistantChat, type ChatStep } from "@/components/assistant/AssistantChat";
 import { AssistantRise } from "@/components/assistant/AssistantRise";
@@ -10,7 +10,7 @@ import { ChatWizard, useWizardPlayback, wizardShell, type WizardStep } from "@/c
 import { useLater } from "@/components/motion/Camera";
 import { useTapThen } from "@/components/TapCue/tapCue";
 import { AFTER_EXCHANGE } from "../benefits/exchange";
-import { ForecastChart } from "./ForecastChart";
+import { PointsReminder, THROUGH_FORECAST, transferOptions } from "./PointsReminder";
 import s from "./BusinessScreens.module.css";
 
 /**
@@ -21,43 +21,23 @@ import s from "./BusinessScreens.module.css";
 
 /* ---------- Выплата зарплаты (Figma, секция 7417:223619: кадры 20 → 93 → 95–97 → 103 → 104) ---------- */
 
-export const SALARY_THREADS = [{ title: "Выплата зарплаты", active: true }, { title: "Обмен баллов" }];
+const SALARY_THREADS = [{ title: "Напоминание о баллах", active: true }, { title: "Обмен баллов" }];
 
-/** 20 (6854:662670): вопрос из уведомления — разбор нехватки, прогноз остатка и способы закрыть разрыв */
-const SALARY_ASK: ChatStep[] = [
-  { kind: "tag", id: "salary-tag", text: "Сегодня" },
-  { kind: "user", text: "Составь план, чтобы завтра выплатить зарплату вовремя", time: "12:30", width: 336 },
-  {
-    kind: "assistant",
-    first: true,
-    // пока «думает» — логотип-петля с подписью, как «Считаю баллы...» в «Альфа-Выгодно»
-    thinking: "Считаю деньги...",
-    content: (
-      <>
-        Завтра зарплата. На счёте не хватает <b>380 000 ₽</b>, а выплата маркетплейса ожидается в четверг. На счёте{" "}
-        <b>860 000 ₽</b>, во вторник на зарплату нужно <b>1 240 000 ₽</b>
-      </>
-    ),
-  },
-  { kind: "widget", content: <ForecastChart /> },
-  {
-    kind: "assistant",
-    typingMs: 0,
-    actions: true,
-    content: "Закрыть разрыв можно тремя способами. Выгоднее всего — свои деньги из другого банка.",
-  },
-  {
-    kind: "suggestions",
-    id: "salary-suggestions",
-    // в макете — две подсказки (третья не помещается и не нарисована)
-    items: ["Перевести деньги из другого банка", "Воспользоваться овердрафтом"],
-  },
-];
+/** От напоминания до закрытия — один и тот же диалог и отступы ленты. */
+type SalaryThreadProps = Pick<ComponentProps<typeof AssistantShell>, "className" | "children" | "footer">;
+
+export function SalaryThread({ className = "", children, footer }: SalaryThreadProps) {
+  return (
+    <AssistantShell threads={SALARY_THREADS} className={`${s.salary} ${className}`} scrollMessages footer={footer}>
+      {children}
+    </AssistantShell>
+  );
+}
 
 /** 93 (7361:175495): выбрали «Перевести деньги из другого банка» — затем поле вырастает в форму */
 const SALARY_PICK: ChatStep[] = [
-  { kind: "remove", id: "salary-suggestions" },
-  { kind: "user", text: "Перевести деньги из другого банка", time: "12:30", width: 336 },
+  { kind: "remove", id: transferOptions.id, withNext: true },
+  { kind: "user", text: transferOptions.items[0], time: "12:30", width: 336 },
 ];
 
 /** 95–97: форма перевода — банк, счёт, сумма */
@@ -96,6 +76,8 @@ const TRANSFER: WizardStep[] = [
   },
 ];
 
+const BEFORE_TRANSFER = [...THROUGH_FORECAST, ...SALARY_PICK];
+
 /** 103 → 104: ответы формы одним сообщением, «Думаю...» и деньги пришли */
 const SALARY_DONE: ChatStep[] = [
   {
@@ -124,12 +106,12 @@ const SALARY_DONE: ChatStep[] = [
     thinking: "Думаю...",
     typingMs: 1800,
     actions: true,
-    content: "Поступило 380 000 ₽ из Альфа-Банк. На зарплату во вторник теперь хватает!",
+    content: "Поступило 380 000 ₽ из Альфа-Банка. На зарплату во вторник теперь хватает!",
   },
 ];
 
 /** Диалог о зарплате целиком — для закрытия ассистента перед «Фантех в ленте» */
-export const SALARY_HISTORY = [...SALARY_ASK, ...SALARY_PICK, ...SALARY_DONE];
+export const SALARY_HISTORY = [...BEFORE_TRANSFER, ...SALARY_DONE];
 
 /* ---------- Оплата счёта ---------- */
 
@@ -197,18 +179,18 @@ function NoticeDashboard({ notice, show }: { notice: HomeNotice; show: boolean }
   );
 }
 
-/* 20: из уведомления «Узнать детали» открывается ассистент — разбор нехватки на зарплату */
+/* «Настроить напоминание» открывает чат один раз, до самого конца перевода. */
 export function SalaryChat({ active }: SlideProps) {
   const [opened, setOpened] = useState(false);
   return (
     <AssistantRise
       active={active}
-      from={<NoticeDashboard notice={HOME_SALARY} show />}
+      from={<HomeDashboard notice={HOME_SALARY} balance={AFTER_EXCHANGE} />}
       onOpened={() => setOpened(true)}
     >
-      <AssistantShell threads={SALARY_THREADS}>
-        <AssistantChat steps={SALARY_ASK} active={opened} startDelay={150} />
-      </AssistantShell>
+      <SalaryThread>
+        <PointsReminder active={active && opened} />
+      </SalaryThread>
     </AssistantRise>
   );
 }
@@ -217,8 +199,7 @@ export function SalaryChat({ active }: SlideProps) {
 export function SalaryTransfer({ active }: SlideProps) {
   const [asked, setAsked] = useState(false);
   return (
-    <AssistantShell
-      threads={SALARY_THREADS}
+    <SalaryThread
       className={asked ? wizardShell(TRANSFER[0]) : undefined}
       footer={
         <>
@@ -227,8 +208,8 @@ export function SalaryTransfer({ active }: SlideProps) {
         </>
       }
     >
-      <AssistantChat history={SALARY_ASK} steps={SALARY_PICK} active={active} startDelay={300} onDone={() => setAsked(true)} />
-    </AssistantShell>
+      <AssistantChat history={THROUGH_FORECAST} steps={SALARY_PICK} active={active} startDelay={300} onDone={() => setAsked(true)} />
+    </SalaryThread>
   );
 }
 
@@ -236,8 +217,7 @@ export function SalaryTransfer({ active }: SlideProps) {
 export function SalarySteps({ active }: SlideProps) {
   const { step, picked, ready } = useWizardPlayback(active, TRANSFER);
   return (
-    <AssistantShell
-      threads={SALARY_THREADS}
+    <SalaryThread
       className={wizardShell(TRANSFER[step])}
       footer={
         <>
@@ -247,8 +227,8 @@ export function SalarySteps({ active }: SlideProps) {
         </>
       }
     >
-      <AssistantChat history={[...SALARY_ASK, ...SALARY_PICK]} steps={[]} active={false} />
-    </AssistantShell>
+      <AssistantChat history={BEFORE_TRANSFER} steps={[]} active={false} />
+    </SalaryThread>
   );
 }
 
@@ -258,8 +238,7 @@ export function SalaryDone({ active }: SlideProps) {
   const sent = useTapThen(active && ready, "[data-wizard-next]");
   const last = TRANSFER.length - 1;
   return (
-    <AssistantShell
-      threads={SALARY_THREADS}
+    <SalaryThread
       className={sent ? undefined : wizardShell(TRANSFER[last])}
       footer={
         <>
@@ -268,8 +247,8 @@ export function SalaryDone({ active }: SlideProps) {
         </>
       }
     >
-      <AssistantChat history={[...SALARY_ASK, ...SALARY_PICK]} steps={SALARY_DONE} active={active && sent} startDelay={520} />
-    </AssistantShell>
+      <AssistantChat history={BEFORE_TRANSFER} steps={SALARY_DONE} active={active && sent} startDelay={520} />
+    </SalaryThread>
   );
 }
 
@@ -283,9 +262,9 @@ export function InvoiceNotice({ active }: SlideProps) {
       from={<NoticeDashboard notice={HOME_INVOICE} show={show} />}
       onOpened={() => setShow(true)}
     >
-      <AssistantShell threads={SALARY_THREADS}>
+      <SalaryThread>
         <AssistantChat history={SALARY_HISTORY} steps={[]} active={false} />
-      </AssistantShell>
+      </SalaryThread>
     </AssistantRise>
   );
 }

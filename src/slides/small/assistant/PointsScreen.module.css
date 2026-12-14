@@ -19,6 +19,10 @@
   padding-top: 16px;
 }
 
+.question {
+  padding: 24px 0 0;
+}
+
 .buttons {
   display: flex;
   gap: 12px;

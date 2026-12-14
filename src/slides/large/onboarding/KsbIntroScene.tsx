@@ -211,9 +211,6 @@ export function KsbIntroScene({ active, onDone }: SlideProps) {
       <ProtectStep />
       <BossBenefits />
       <LetterTitle className={styles.setupTitle} from={SETUP.title} until={SETUP.until}>Настраиваю главный экран...</LetterTitle>
-
-      <span className={`${styles.cursorAnchor} ${styles.roleCursor}`} data-track="role-cursor" aria-hidden="true" />
-      <span className={`${styles.cursorAnchor} ${styles.benefitsCursor}`} data-track="benefits-cursor" aria-hidden="true" />
     </IntroPlayback>
   );
 }

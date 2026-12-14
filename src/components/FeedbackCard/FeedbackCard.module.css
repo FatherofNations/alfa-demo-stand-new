@@ -1,0 +1,407 @@
+/* Figma 8424:195696. Нижний край остаётся у шарика, высота зависит от текста. */
+.card {
+  --enter-delay: 0.82s;
+  --grow: 0.85s var(--spring-soft);
+  position: absolute;
+  left: 127px;
+  bottom: 88px;
+  z-index: 2;
+  width: 393px;
+  padding: 20px 24px 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  /* Нейтральная основа стекла из макета. В WebKit сквозь backdrop-filter
+     могут читаться строки счетов и текст баннера на соседнем слое. */
+  background: radial-gradient(ellipse 460.9px 96.4% at 89.9px 52.75%, white, rgba(255, 255, 255, 0.4)) #e7e8eb;
+  box-shadow: 0 0 0 2px white, inset 0 4px 64px rgba(255, 255, 255, 0.25);
+  color: rgba(3, 3, 6, 0.88);
+  font: 400 16px / 24px var(--font-ui);
+  transform-origin: 0 100%;
+  transition: padding var(--grow);
+}
+
+.card[data-segment="large"] {
+  /* После закрытия чата КСБ. */
+  --enter-delay: 0.95s;
+  z-index: 3;
+}
+
+.card[data-open] {
+  padding-block: 28px 32px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heading h2 {
+  flex: 1;
+  font: 500 20px / 24px var(--font-ui);
+  letter-spacing: 0.47px;
+  color: black;
+  text-shadow: 0 4px 80px white;
+}
+
+.close {
+  width: 12px;
+  height: 12px;
+  margin-inline: 6px;
+  fill: #898991;
+}
+
+/* Сначала исчезает вопрос. Затем его строка складывается в том же ритме,
+   в котором раскрываются причины и поле ввода под звёздами. */
+.question,
+.details {
+  display: grid;
+  transition: grid-template-rows var(--grow);
+}
+
+.question {
+  grid-template-rows: 1fr;
+  margin-block: 12px 16px;
+  transition: grid-template-rows var(--grow), margin-bottom var(--grow), opacity 0.2s ease-in-out;
+}
+
+.question p,
+.body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.question p {
+  letter-spacing: -0.24px;
+  text-shadow: 0 4px 80px white;
+}
+
+.card[data-segment="large"] .question p {
+  width: 321px;
+}
+
+.question[aria-hidden="true"] {
+  opacity: 0;
+}
+
+.card[data-open] .question {
+  grid-template-rows: 0fr;
+  margin-bottom: 10px;
+}
+
+/* звёзды: строка 345×64, ячейки 69×64, звезда 55.5×53.1 со смещением как в макете */
+.stars {
+  display: flex;
+  width: 345px;
+  height: 64px;
+}
+
+.star {
+  position: relative;
+  display: grid;
+  flex: 1 0 0;
+  place-items: center;
+  height: 64px;
+}
+
+.star svg {
+  position: absolute;
+  left: calc(50% + 0.5px - 32px + 4.23px);
+  top: 2.96px;
+  width: 55.53px;
+  height: 53.11px;
+  overflow: visible;
+}
+
+.star path {
+  fill: rgba(30, 43, 68, 0.08);
+  transition: fill 0.25s ease-out;
+}
+
+.star b {
+  position: relative;
+  font: 700 18px / 22px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+  transition: color 0.25s ease-out;
+}
+
+.star[data-on] path {
+  fill: #ef3124;
+}
+
+.star[data-on] b {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* загоревшаяся звезда «подпрыгивает» */
+.card[data-stage="comment"] .star[data-on] svg,
+.card[data-stage="comment"] .star[data-on] b {
+  animation: star-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-timing-function: var(--spring);
+}
+
+@keyframes star-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.details {
+  grid-template-rows: 0fr;
+}
+
+.card[data-open] .details {
+  grid-template-rows: 1fr;
+}
+
+.reasons,
+.more {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.card[data-open] .reasons,
+.card[data-open] .more {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.36s ease-out, transform 0.55s var(--ease-out);
+  transition-delay: 0.12s;
+}
+
+.card[data-open] .more {
+  transition-delay: 0.28s;
+}
+
+.reasons {
+  margin-top: 21px;
+}
+
+.reasons h3 {
+  font: 500 16px / 24px var(--font-ui);
+}
+
+.reasons ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  letter-spacing: -0.24px;
+  list-style: none;
+}
+
+.reasons li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.reasons li::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  border-radius: 4px;
+  background: white;
+  box-shadow: inset 0 0 0 1.5px rgba(4, 4, 21, 0.47);
+}
+
+.more {
+  margin-top: 26px;
+}
+
+.more p,
+.commentValue {
+  letter-spacing: -0.24px;
+}
+
+/* Поле сразу занимает высоту полного комментария, даже пока он печатается. */
+.comment {
+  display: flex;
+  flex-direction: column;
+  min-height: 76px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 25, 55, 0.1);
+}
+
+.commentLabel {
+  font: 400 14px / 20px var(--font-ui);
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.commentValue {
+  display: grid;
+  white-space: pre-line;
+  font: 400 16px / 20px var(--font-ui);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.commentValue::before,
+.commentValue > span {
+  grid-area: 1 / 1;
+}
+
+.commentValue::before {
+  content: attr(data-comment);
+  visibility: hidden;
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 18px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: #ef3124;
+  animation: blink 0.9s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 24px;
+  border-radius: 10px;
+  background: #212124;
+  font: 500 16px / 20px var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* Вход из шарика, затем каскад заголовка, вопроса и звёзд. */
+.card[data-stage="rate"] {
+  animation:
+    card-in 0.85s var(--spring-soft) var(--enter-delay) both,
+    fade 0.3s ease-out var(--enter-delay) both;
+}
+
+.card[data-stage="rate"] h2,
+.card[data-stage="rate"] .close,
+.card[data-stage="rate"] .question p {
+  animation: content-in 0.6s var(--ease-out) calc(var(--enter-delay) + 0.18s) both;
+}
+
+.card[data-stage="rate"] .close {
+  animation-delay: calc(var(--enter-delay) + 0.24s);
+}
+
+.card[data-stage="rate"] .question p {
+  animation-delay: calc(var(--enter-delay) + 0.26s);
+}
+
+.card[data-stage="rate"] .star {
+  animation: star-in 0.7s var(--spring) both;
+  animation-delay: calc(var(--enter-delay) + 0.34s + var(--i) * 55ms);
+}
+
+@keyframes card-in {
+  from {
+    transform: translate(-36px, 48px) scale(0.42);
+    filter: blur(12px);
+  }
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.card[data-gone] {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate(-36px, 48px) scale(0.42);
+  transition:
+    transform 0.5s var(--ease-ios),
+    filter 0.4s ease-in,
+    opacity 0.3s ease-in 0.12s;
+}
+
+/* Помощь после отзыва. У карточек одинаковые края и непрозрачная основа,
+   чтобы за текстом не просвечивали баннер ММБ или таблица счетов КСБ. */
+.help {
+  bottom: 116px;
+  z-index: 3;
+  width: 409px;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 75% 65% at 15% 87%, #ffe6eb, transparent),
+    radial-gradient(ellipse 78% 64% at 90% 86%, #f0eaff, transparent),
+    linear-gradient(115deg, #fff, #f7f7f9);
+  animation:
+    card-in 0.85s var(--spring-soft) 0.42s both,
+    fade 0.3s ease-out 0.42s both;
+}
+
+.help[data-segment="small"] {
+  width: 356px;
+}
+
+.help h2 {
+  font-weight: 600;
+  letter-spacing: normal;
+  text-wrap: balance;
+  animation: content-in 0.6s var(--ease-out) 0.6s both;
+}
+
+.help .close {
+  align-self: flex-start;
+  margin-top: 6px;
+  animation: content-in 0.6s var(--ease-out) 0.66s both;
+}
+
+.help p {
+  max-width: 321px;
+  min-height: 72px;
+  margin-top: 12px;
+  letter-spacing: -0.24px;
+  animation: content-in 0.6s var(--ease-out) 0.68s both;
+}
+
+.helpButton {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 24px;
+  border-radius: 12px;
+  background: #212124;
+  font: 500 16px / 20px var(--font-ui);
+  color: rgba(255, 255, 255, 0.94);
+  animation: content-in 0.6s var(--ease-out) 0.76s both;
+}
+
+.helpButton[aria-disabled="false"]:active {
+  background: #38383c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

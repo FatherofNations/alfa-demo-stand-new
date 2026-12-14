@@ -14,14 +14,15 @@ export function PrototypeCursor({ screen }: { screen: string }) {
     fit();
     const observer = new ResizeObserver(fit);
     if (page) observer.observe(page);
-    window.addEventListener("resize", fit);
+    const resize = () => cursor?.requestFit(page);
+    window.addEventListener("resize", resize);
     // В первой оболочке экран при входе вместе с ноутбуком поднимается на 56 px.
     const device = page?.closest('[aria-roledescription="карусель"]')?.parentElement;
     const finish = (event: AnimationEvent) => { if (event.target === device) fit(); };
     device?.addEventListener("animationend", finish);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", fit);
+      window.removeEventListener("resize", resize);
       device?.removeEventListener("animationend", finish);
       cursor?.leaveScreen();
     };

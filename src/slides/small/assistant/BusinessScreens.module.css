@@ -4,6 +4,35 @@
   background: #f2f3f5;
 }
 
+.salary {
+  --ksb-chat-offset: 7.5px;
+  --assistant-message-bg: color-mix(in srgb, rgb(38 55 88) 6%, white);
+  --assistant-suggestions-gap: 0px;
+}
+
+.salary footer {
+  padding-inline: calc(50% - 412px);
+}
+
+/* Фокус на «Открыть» не должен прокручивать панель до края свечения поля ввода. */
+.salary [data-part="panel"] {
+  overflow: clip;
+}
+
+/* Верх истории уходит под шапку мягко. Отступ даёт дочитать начало при прокрутке. */
+.salary [data-part="messages"] {
+  top: 0;
+  padding-top: 40px;
+  overflow-anchor: none;
+  mask-image: linear-gradient(transparent, black 40px);
+}
+
+/* Пока идёт диалог, WebKit не должен удерживать фокус на старом сообщении
+   после открытия карточки. На паузе всю историю можно прокручивать. */
+.salary:has([data-cue-busy]) [data-part="messages"] {
+  overflow: clip;
+}
+
 .notice {
   position: absolute;
   inset: 0;

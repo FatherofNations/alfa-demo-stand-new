@@ -104,11 +104,12 @@ export function Placeholder({
 
 export function Suggestions({
   items,
+  group,
   className = "",
   style,
-}: MessageProps & { items: readonly string[] }) {
+}: MessageProps & { items: readonly string[]; group?: string }) {
   return (
-    <ul className={`${styles.suggestions} ${className}`} style={style} data-msg="suggestions">
+    <ul className={`${styles.suggestions} ${className}`} style={style} data-msg="suggestions" data-suggestions={group}>
       {items.map((item, index) => (
         <li key={index} className={styles.suggestion} data-suggestion={index}>
           <span className={styles.suggestionIcon}>

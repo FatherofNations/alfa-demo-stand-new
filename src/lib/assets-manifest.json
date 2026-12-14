@@ -640,7 +640,7 @@
     "alpha": true
   },
   "onboarding/intro-entrepreneur": {
-    "width": 145,
+    "width": 118,
     "height": 196,
     "alpha": true
   },
@@ -690,13 +690,13 @@
     "alpha": true
   },
   "onboarding-ksb/intro-boss": {
-    "width": 157,
-    "height": 199,
+    "width": 144,
+    "height": 180,
     "alpha": true
   },
   "onboarding-ksb/intro-expert": {
-    "width": 163,
-    "height": 200,
+    "width": 149,
+    "height": 182,
     "alpha": true
   },
   "onboarding-ksb/planet": {

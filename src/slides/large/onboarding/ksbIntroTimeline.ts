@@ -10,7 +10,7 @@ export const PROTECT = {
 export const BENEFITS = { start: 19.55, title: 19.75, cards: 20.25, button: 20.72, choose: 24.05, until: 24.65 };
 export const SETUP = { at: 25.38, title: 25.92, until: 29.83 };
 
-/** Ползунок «Перейти в Альфа-Босс»: стрелка едет к правому краю (360 − 2×10 − 68), мс */
+/** Ползунок «Перейти в Альфа-Босс»: ход до правого края в пикселях макета (360 − 2×10 − 68). */
 const SLIDE = 272;
 const DRAG = 0.8;
 /** Курсор держит стрелку на всё перетаскивание и ещё чуть-чуть после */
@@ -101,16 +101,16 @@ export function createKsbIntroTimeline(stage: HTMLElement, reduced: boolean, don
   ]);
   // колонка диалога и прогресс стоят на месте на всех шагах — ничего не сдвигаем
 
-  const roleAnchor = find("role-cursor");
-  cueCursor(roleAnchor, find("boss-card"), ROLE.choose);
+  cueCursor(find("boss-card"), ROLE.choose);
 
   // Курсор берётся за стрелку и тянет её вправо — подпись тает по мере хода
   const knob = find("enter-knob");
-  const dragAnchor = find("benefits-cursor");
-  const grab = cueCursor(dragAnchor, knob, BENEFITS.choose, DRAG_HOLD * 1000);
-  const slide = (x: number): Keyframe => ({ translate: `${x}rem 0`, easing: IN_OUT });
+  const grab = cueCursor(knob, BENEFITS.choose, DRAG_HOLD * 1000);
+  // В WebKit translate ползунка может обгонять измерение его центра для курсора.
+  // Сдвиг через left держит обе позиции в одном кадре, не двигая подпись.
+  const slide = (x: number): Keyframe => ({ left: `${x}rem`, easing: IN_OUT });
   if (!reduced) {
-    for (const element of [knob, dragAnchor]) animate(element, [[grab, slide(0)], [grab + DRAG, slide(SLIDE)]], {}, true);
+    animate(knob, [[grab, slide(0)], [grab + DRAG, slide(SLIDE)]], {}, true);
     animate(find("enter-label"), [
       [grab, { opacity: 1, translate: "0rem 0", easing: "ease-in" }],
       [grab + DRAG * 0.6, { opacity: 0, translate: "24rem 0" }],

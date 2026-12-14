@@ -19,27 +19,39 @@ const icon = (name: string) => (
   <img src={asset(`/svg/assistant/${name}.svg`)} alt="" width={24} height={24} draggable={false} />
 );
 
+/** Быстрые ссылки в ответах про обмен и напоминание. */
+export function PointsLinks({ title, links, more }: { title: string; links: string[]; more?: number }) {
+  return (
+    <>
+      <h3 className={s.title}>{title}</h3>
+      <div className={s.buttons}>
+        {links.map((link) => (
+          <span key={link} className={s.button}>
+            {icon("points-a")}
+            <span>{link}</span>
+            {icon("arrow-up-right")}
+          </span>
+        ))}
+        {more && (
+          <span className={`${s.button} ${s.more}`}>
+            <span>Ещё {more}</span>
+            {icon("chevron-down")}
+          </span>
+        )}
+      </div>
+      <hr className={s.divider} />
+    </>
+  );
+}
+
 /** Ответ про баллы (Figma 6947:121217, кадр 56): кнопки разделов, разделитель, объяснение */
 const POINTS_ANSWER = (
   <div className={s.answer}>
-    <h3 className={s.title}>Это может пригодиться:</h3>
-    <div className={s.buttons}>
-      <span className={s.button}>
-        {icon("points-a")}
-        <span>Получить рубли за баллы</span>
-        {icon("arrow-up-right")}
-      </span>
-      <span className={s.button}>
-        {icon("points-a")}
-        <span>Обменять баллы на услуги банка</span>
-        {icon("arrow-up-right")}
-      </span>
-      <span className={`${s.button} ${s.more}`}>
-        <span>Ещё 4</span>
-        {icon("chevron-down")}
-      </span>
-    </div>
-    <hr className={s.divider} />
+    <PointsLinks
+      title="Это может пригодиться:"
+      links={["Получить рубли за баллы", "Обменять баллы на услуги банка"]}
+      more={4}
+    />
     <h3 className={`${s.title} ${s.second}`}>Обмен баллов на рубли</h3>
     <p className={s.p}>
       Да, накопленные баллы можно обменять на рубли по курсу 1 балл = 1 рубль. Для этого перейдите в раздел{" "}

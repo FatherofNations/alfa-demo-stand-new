@@ -153,12 +153,63 @@ function Greeting({ notice }: { notice: HomeNotice }) {
   );
 }
 
+/** При мгновенной смене слайда (шаги опроса) переносим сам плеер, чтобы не мигало фото.
+ * При плавной смене оба слайда ещё видны, поэтому синхронизируем их по времени. */
+function mountFundVideo(slot: HTMLDivElement | null) {
+  if (!slot) return;
+  const outgoing = slot.closest('[aria-roledescription="карусель"]')
+    ?.querySelector<HTMLVideoElement>('[aria-roledescription="слайд"][aria-hidden="true"] [data-offer="fund"] video');
+  const reuse = slot.closest('[data-enter="cut"]') && outgoing;
+  const video = slot.querySelector("video") ?? reuse ?? document.createElement("video");
+  if (!video.src) {
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.disablePictureInPicture = true;
+    video.preload = "none";
+    video.src = asset("/video/osin.mp4");
+    if (outgoing?.currentTime) video.currentTime = outgoing.currentTime;
+  }
+  if (video.parentElement !== slot) slot.append(video);
+
+  // В ленте баннер за краем экрана — не декодируем его под видеовизиткой.
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false;
+  const showVideo = () => slot.setAttribute("data-playing", "");
+  const showPhoto = () => slot.removeAttribute("data-playing");
+  const update = () => {
+    if (video.parentElement !== slot) return;
+    if (visible && !reduced.matches) void video.play().catch(showPhoto);
+    else {
+      video.pause();
+      showPhoto();
+    }
+  };
+  if (video.readyState >= video.HAVE_CURRENT_DATA && !reduced.matches) showVideo();
+  video.addEventListener("playing", showVideo);
+  video.addEventListener("error", showPhoto);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  });
+  observer.observe(slot);
+  reduced.addEventListener("change", update);
+  return () => {
+    observer.disconnect();
+    reduced.removeEventListener("change", update);
+    video.removeEventListener("playing", showVideo);
+    video.removeEventListener("error", showPhoto);
+    if (video.parentElement === slot) video.pause();
+  };
+}
+
 function Offers() {
   return (
     <section className={s.offers} aria-label="Предложения">
       {offers.map(({ kind, title, copy }) => (
         <div className={s.offerSlot} data-offer={kind} key={kind}>
           <article className={s.offer}>
+            {kind === "fund" && <div ref={mountFundVideo} className={s.fundVideo} aria-hidden="true" />}
             <Picture name={`home/banner-${kind}`} className={s.offerArt} />
             <h2>{title}</h2>
             <p>{copy}</p>
@@ -254,7 +305,7 @@ const kostin: Operation = {
 const lapas: Operation = {
   id: "lapas",
   logo: "home/lapas-feed-logo",
-  title: "ИП Царева Кристина Дмитриевна",
+  title: "ИП Царёва Кристина Дмитриевна",
   description: "Оплата дождевика для собаки по счёту № 142",
   reference: "№105, Альфа-Банк, ·· 5370",
   amount: "−27 500,45 ₽",
@@ -284,7 +335,7 @@ const feedRows: Record<FeedVariant, readonly Operation[]> = {
   rating: [advance, kostin, courier],
 };
 
-function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }) {
+function OperationRow({ row }: { row: Operation }) {
   return (
     <li
       className={s.operation}
@@ -299,7 +350,7 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
         data-lapas={row.id === "lapas" ? "logo" : undefined}
       >
         {row.logo === "bank" ? <Icon name="bank-mark" size={26} /> : <CompanyLogo name={row.logo} className={s.operationMark} />}
-        {markLapas && row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
+        {row.id === "lapas" && <Icon name="lapas-ring" size={60} className={s.lapasRing} />}
       </div>
       <div className={s.operationDetails}>
         <strong>{row.title}</strong>
@@ -315,7 +366,7 @@ function OperationRow({ row, markLapas }: { row: Operation; markLapas: boolean }
   );
 }
 
-function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean }) {
+function Operations({ feed }: { feed: FeedVariant }) {
   const groups = [
     { date: "10 декабря", rows: feedRows[feed] },
     { date: "9 декабря", rows: [deposit] },
@@ -333,7 +384,7 @@ function Operations({ feed, markLapas }: { feed: FeedVariant; markLapas: boolean
         {groups.map(({ date, rows }) => (
           <div className={s.operationGroup} key={date}>
             <h3>{date}</h3>
-            <ul>{rows.map((row) => <OperationRow key={row.id} row={row} markLapas={markLapas} />)}</ul>
+            <ul>{rows.map((row) => <OperationRow key={row.id} row={row} />)}</ul>
           </div>
         ))}
         <p className={s.moreOperations}>Ещё операции</p>
@@ -390,7 +441,7 @@ function LapasOverlay() {
 }
 
 const rating = [
-  { place: 1, title: "ИП Царева Кристина Дмитриевна", score: "92.4", logo: "lapas-logo" },
+  { place: 1, title: lapas.title, score: "92.4", logo: "lapas-logo" },
   { place: 2, title: "ООО «Стая»", score: "91.7", logo: "rating-staya" },
   { place: 3, title: "ООО «ТЕМП»", score: "90.8", logo: "rating-temp" },
   { place: 4, title: "ООО «Стрелка»", score: "87.9", logo: "rating-strelka" },
@@ -473,7 +524,7 @@ export function HomeDashboard({
           <Offers />
           <div className={s.lower}>
             <Onboarding />
-            <Operations feed={feed} markLapas={overlay !== undefined} />
+            <Operations feed={feed} />
           </div>
         </main>
         {overlay === "lapas" && <LapasOverlay />}

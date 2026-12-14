@@ -73,6 +73,7 @@ export function Grow({
       ref={outer}
       className={[s.row, className].filter(Boolean).join(" ")}
       data-collapsed={collapsed || undefined}
+      aria-hidden={collapsed || undefined}
       style={collapsed ? { height: 0, overflow: "hidden" } : undefined}
     >
       <div ref={inner} className={[s.inner, innerClassName].filter(Boolean).join(" ")}>

@@ -78,12 +78,26 @@ function pressTargets(targets: HTMLElement[]) {
   }
 }
 
-export function playTap(
+export async function playTap(
   targets: HTMLElement[],
   options: { key?: string; words?: string; signal?: AbortSignal; keepLabel?: boolean; keep?: boolean } = {},
 ) {
   const cursor = prototypeCursor();
-  if (!cursor || !targets.length) return Promise.resolve(true);
+  if (!cursor || !targets.length) return true;
+  // На паузе ведущий мог прокрутить историю вверх. Сначала возвращаем
+  // последние подсказки в кадр, потом измеряем цель и ведём к ней стрелку.
+  const feed = targets[0].closest<HTMLElement>('[data-part="messages"]');
+  if (feed && feed.scrollTop !== 0 && targets[0].hasAttribute("data-suggestion")) {
+    const from = feed.scrollTop;
+    const start = performance.now();
+    let progress = 0;
+    while (progress < 1) {
+      const now = await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      if (options.signal?.aborted || !activeSlide()?.contains(targets[0])) return false;
+      progress = Math.min(1, Math.max(0, now - start) / 420);
+      feed.scrollTop = from * (1 - progress) ** 3;
+    }
+  }
   return cursor.tap({
     ...options,
     box: () => contentRect(targets),
@@ -133,6 +147,16 @@ export function useTapNext(
   words?: string,
   keep = false,
 ) {
+  // У интерактивной кнопки есть собственное действие внутри слайда.
+  // Запускаем его и при показе курсора, и при прямом нажатии.
+  const finish = useCallback((targets: HTMLElement[]) => {
+    if (targets.length === 1 && targets[0].matches("[data-slide-action] button")) {
+      targets[0].click();
+    } else {
+      onNext();
+    }
+  }, [onNext]);
+
   // Режим записи: листает клик ведущего по самой цели, путь мыши сохраняется
   useEffect(() => {
     if (!isRecording() || !selector) return;
@@ -144,7 +168,7 @@ export function useTapNext(
       () => `${activeScope()}#next`,
       targets,
       () => {
-        if (!isNavLocked()) onNext();
+        if (!isNavLocked()) finish(targets());
       },
       false,
       // та же рамка, в которую целится показ (playTap) — точка клика в ней совпадёт
@@ -153,30 +177,26 @@ export function useTapNext(
         return list.length ? contentRect(list) : null;
       },
     );
-  }, [selector, onNext]);
+  }, [selector, finish]);
 
   return useCallback(() => {
     if (isNavLocked()) return;
-    if (isRecording()) {
-      onNext();
-      return;
-    }
     const slide = activeSlide();
     // селектор может выбрать несколько элементов — курсор встанет в центр их общей рамки
     const targets =
       selector && slide
         ? [...slide.querySelectorAll<HTMLElement>(selector)]
         : [];
-    if (!targets.length || !targets.every(visible) || reducedMotion()) {
-      onNext();
+    if (!targets.length || !targets.every(visible) || reducedMotion() || isRecording()) {
+      finish(targets);
       return;
     }
     setBusy(true);
     void playTap(targets, { key: `${activeScope()}#next`, words, keep }).then((pressed) => {
       setBusy(false);
-      if (pressed && slide === activeSlide()) onNext();
+      if (pressed && slide === activeSlide()) finish(targets);
     });
-  }, [onNext, selector, words, keep]);
+  }, [finish, selector, words, keep]);
 }
 
 export const isTapping = () => busy;
@@ -186,7 +206,7 @@ export const isTapping = () => busy;
  * `selector` активного слайда проигрывается клик курсором; возвращает true, когда «нажатие»
  * случилось — например, пора открыть окно. При reduced motion или без элемента — сразу.
  */
-export function useTapThen(when: boolean, selector: string) {
+export function useTapThen(when: boolean, selector: string, cue = "then") {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!when) return;
@@ -194,7 +214,7 @@ export function useTapThen(when: boolean, selector: string) {
     const finish = () => alive && setDone(true);
     const slide = document.querySelector('[aria-roledescription="слайд"][data-active]');
     const targets = slide ? [...slide.querySelectorAll<HTMLElement>(selector)] : [];
-    const key = `${activeScope()}#then`;
+    const key = `${activeScope()}#${cue}`;
     if (isRecording() && targets.length) {
       const cancel = expectClick(key, () => targets, finish, true, () => contentRect(targets));
       return () => {
@@ -215,6 +235,6 @@ export function useTapThen(when: boolean, selector: string) {
       alive = false;
       abort.abort();
     };
-  }, [when, selector]);
+  }, [when, selector, cue]);
   return done;
 }

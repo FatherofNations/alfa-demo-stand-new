@@ -46,12 +46,12 @@ function Topbar() {
           <BranchMarks />
           <div>
             <p>Филиалы северо-запад</p>
-            <p>Высоцкая А.И.</p>
+            <p>{demoUser.surnameWithInitials}</p>
           </div>
         </div>
         <span className={s.headerDivider} />
         <button type="button" className={s.role} data-role-button="">
-          <Picture name="ksb-boss/portrait-boss" className={s.roleOrb} />
+          <span aria-hidden="true"><Picture name="ksb-boss/portrait-boss" className={s.roleOrb} /></span>
           Альфа-Босс
         </button>
         <span className={s.headerDivider} />

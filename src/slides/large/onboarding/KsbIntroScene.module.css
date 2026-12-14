@@ -313,17 +313,18 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  object-fit: contain;
+  height: auto;
 }
 
+/* Цветокоррекция карточек 7266:449863 не входит в исходные PNG из Figma. */
 .boss {
-  width: 157px;
-  height: 199px;
+  width: 144px;
+  filter: saturate(1.14) sepia(0.02) brightness(0.92) contrast(1.02);
 }
 
 .expert {
-  width: 163px;
-  height: 200px;
+  width: 149px;
+  filter: saturate(1.05) sepia(0.13) brightness(0.87) contrast(1.05);
 }
 
 .form {
@@ -520,20 +521,4 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
-}
-
-.cursorAnchor {
-  position: absolute;
-  z-index: 3;
-}
-
-.roleCursor {
-  top: 760px;
-  left: calc(50% - 155px);
-}
-
-/* центр стрелки ползунка: 50% − 180 (полкнопки) + 10 (отступ) + 34 (полстрелки) */
-.benefitsCursor {
-  top: 764px;
-  left: calc(50% - 136px);
 }

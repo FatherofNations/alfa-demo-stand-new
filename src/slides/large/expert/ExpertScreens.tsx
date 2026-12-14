@@ -12,13 +12,8 @@ import { REMINDER_REQUEST, REMINDER_RESULT, REMINDER_STEPS, REMINDER_SUGGESTION 
 import { RiskAnswer } from "@/slides/large/chat/RiskAnswer";
 import { DepositChatDone } from "./Balances";
 import { ExpertDashboard } from "./ExpertDashboard";
+import { EXPERT_ACCOUNT } from "./scenarioData";
 import s from "./ExpertScreens.module.css";
-
-const EXPERT_ACCOUNT = {
-  company: "Филиалы северо-запад",
-  name: "Высоцкий В.В.",
-  role: "Финансовый эксперт",
-};
 
 const ACCOUNTS_THREADS = [{ title: "Платёж по кредиту", active: true }];
 const RISK_THREADS = [{ title: "Риск по зарплате", active: true }];

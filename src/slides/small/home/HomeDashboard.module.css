@@ -63,7 +63,7 @@
 
 .sidebar {
   position: absolute;
-  inset: 16px auto 0 20px;
+  inset: 16px auto calc(16px + var(--sidebar-footer, 0rem)) 20px;
   width: 308px;
   padding: 21px 1px 0;
   border-radius: 20px;
@@ -514,6 +514,24 @@
   width: 100%;
   height: 100%;
 }
+
+/* Квадратный ролик вписан по портрету на исходной фотографии. */
+.fundVideo {
+  position: absolute;
+  top: -1px;
+  left: 159px;
+  width: 164px;
+  height: 164px;
+  transform: rotate(-0.92deg);
+  transform-origin: 0 0;
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.fundVideo video { display: block; width: 100%; height: 100%; }
+.fundVideo[data-playing] { opacity: 1; }
+.fundVideo[data-playing]:not(:empty) + picture { visibility: hidden; }
 
 .lower {
   padding-top: 572px;

@@ -164,40 +164,28 @@ export function createSceneTimeline(stage: HTMLElement, reduced: boolean, insert
   /** Курсор жмёт target; hold — удержание, мс (для перетаскивания). Возвращает момент, когда палец прижат (реальная шкала, с) */
   let cues = 0;
   const recordCancels: (() => void)[] = [];
-  function cueCursor(anchor: HTMLElement, target: HTMLElement, at: number, hold: number = CURSOR.hold) {
+  function cueCursor(target: HTMLElement, at: number, hold: number = CURSOR.hold) {
     const key = `${scopeOf(stage)}#i${cues++}`;
+    // Центр берём с самой цели каждый кадр, в том числе при перетаскивании
+    // и смене размера окна. Нажатие уменьшает цель, но не рамку записи пути.
+    const box = () => {
+      const r = target.getBoundingClientRect();
+      const k = scaleOf(stage);
+      const width = target.offsetWidth * k, height = target.offsetHeight * k;
+      const left = r.left + (r.width - width) / 2;
+      const top = r.top + (r.height - height) / 2;
+      return { left, top, width, height, right: left + width, bottom: top + height };
+    };
     if (isRecording()) {
       // запись: сцена идёт сама — ведущий кликает по цели, когда она на экране
-      // рамка — как при показе: размер вёрстки цели вокруг её центра (без анимаций масштаба)
-      recordCancels.push(
-        expectClick(key, () => [target], undefined, true, () => {
-          const r = target.getBoundingClientRect();
-          const k = scaleOf(stage);
-          const cx = r.left + r.width / 2;
-          const cy = r.top + r.height / 2;
-          const w = (target.offsetWidth * k) / 2;
-          const h = (target.offsetHeight * k) / 2;
-          return { left: cx - w, top: cy - h, right: cx + w, bottom: cy + h };
-        }),
-      );
+      recordCancels.push(expectClick(key, () => [target], undefined, true, box));
       return warp(at);
     }
     if (reduced) return warp(at);
     const pressed = warp(at);
     const press = pressed - CURSOR.press / 1000;
     const release = pressed + hold / 1000;
-    // Якорь движется вместе с ползунком. Весь жест выполняет общий курсор поверх сцены.
-    const cue = {
-      key,
-      signal: abort.signal,
-      hold: hold / 1000,
-      box: () => {
-        const r = anchor.getBoundingClientRect();
-        const k = scaleOf(stage);
-        const width = target.offsetWidth * k, height = target.offsetHeight * k;
-        return { left: r.left - width / 2, top: r.top - height / 2, width, height };
-      },
-    };
+    const cue = { key, signal: abort.signal, hold: hold / 1000, box };
     let start: number | undefined;
     let fired = false;
     cursorDraws.push((time) => {
