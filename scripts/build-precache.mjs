@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const out = path.resolve(import.meta.dirname, "../out");
-const excluded = new Set(["/sw.js", "/precache-manifest.json"]);
+const excluded = new Set(["/sw.js", "/precache-manifest.json", "/alfa-business-preview.jpg"]);
 const slideOrder = [
   "login",
   "onboarding",

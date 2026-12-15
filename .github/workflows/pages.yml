@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
+          SITE_ORIGIN: https://fatherofnations.github.io
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
