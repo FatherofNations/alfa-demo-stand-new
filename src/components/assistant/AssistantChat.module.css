@@ -140,20 +140,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .actionsIn,
-  .suggestions > *,
-  .tag,
-  .user > *,
-  .typing,
-  .text {
-    animation: none;
-  }
-  .actions {
-    transition: none;
-  }
-}
-
 /* «Считаю баллы...» (Figma 6947:121197): значок ассистента и мерцающая подпись */
 .thinking {
   display: flex;
@@ -187,12 +173,4 @@
 @keyframes shimmer {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-  .thinking,
-  .thinkingLabel {
-    animation: none;
-  }
 }

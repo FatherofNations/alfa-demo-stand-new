@@ -33,10 +33,3 @@
     transform: translateX(calc(100% + 12px));
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .enter :global([data-modal-part]),
-  :global([data-exiting]) .page :global([data-modal-part]) {
-    animation: none;
-  }
-}

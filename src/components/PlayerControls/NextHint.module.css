@@ -29,12 +29,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .forward:enabled:not(:active) {
-    animation: highlight 0s 5s forwards;
-  }
-}
-
 @keyframes highlight {
   to { box-shadow: 0 0 0 calc(4 * var(--unit)) rgb(255 255 255 / 30%); }
 }

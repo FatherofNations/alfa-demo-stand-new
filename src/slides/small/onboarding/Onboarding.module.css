@@ -273,16 +273,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .helloBackdrop,
-  .helloOrb,
-  .helloDash,
-  .helloText,
-  .helloSound {
-    animation: none;
-  }
-}
-
 /* Экран 5: мягкое появление (MmbSetupScreen) — фон, затем шар «вдыхается», подпись поднимается */
 .screen[data-setup] .backdrop,
 .screen[data-setup] .setupOrb,
@@ -321,14 +311,5 @@
 @keyframes setup-breathe {
   50% {
     transform: translateX(-50%) scale(1.04);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .screen[data-setup] .backdrop,
-  .screen[data-setup] .setupOrb,
-  .screen[data-setup] .setupLabel {
-    transition: none;
-    animation: none;
   }
 }

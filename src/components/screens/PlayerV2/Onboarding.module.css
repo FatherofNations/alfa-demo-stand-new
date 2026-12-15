@@ -385,13 +385,3 @@
     transform: scale(1.02);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .root,
-  .root *,
-  .root[data-leaving] > * {
-    animation-duration: 1ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-  }
-}

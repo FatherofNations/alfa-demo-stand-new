@@ -1,5 +1,5 @@
-export const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Веб-стенд всегда показывает полный сценарий, включая анимации и автоклики.
+export const reducedMotion = () => false;
 
 /** Во сколько раз элемент уменьшен трансформами предков (страница вписана через scale) */
 export function scaleOf(el: HTMLElement) {

@@ -124,17 +124,3 @@
     transform: scale(1.08);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .gradient[data-rise],
-  .dim,
-  .modal,
-  .touch {
-    animation: none;
-  }
-
-  .touchFill {
-    animation-duration: 1ms;
-    animation-delay: 0.3s;
-  }
-}

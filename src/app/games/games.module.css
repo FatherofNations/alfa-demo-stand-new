@@ -121,7 +121,3 @@
     pointer-events: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .modes a { transition: none; }
-}

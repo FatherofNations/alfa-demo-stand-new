@@ -38,7 +38,6 @@ export function EdgeDots({ className }: { className?: string }) {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = 0;
     let h = 0;
@@ -110,10 +109,7 @@ export function EdgeDots({ className }: { className?: string }) {
     };
 
     layout();
-    const ro = new ResizeObserver(() => {
-      layout();
-      if (still) paint(0);
-    });
+    const ro = new ResizeObserver(layout);
     ro.observe(canvas);
 
     let raf = 0;
@@ -122,8 +118,7 @@ export function EdgeDots({ className }: { className?: string }) {
       paint((now - t0) / 1000);
       raf = requestAnimationFrame(frame);
     };
-    if (still) paint(0);
-    else raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);

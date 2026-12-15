@@ -34,12 +34,3 @@
   opacity: 1;
   transform: none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll :global([data-part="content"]),
-  .scroll :global([data-scroll-with]),
-  .zoom,
-  .zoom :global([data-popover]) {
-    transition: none;
-  }
-}

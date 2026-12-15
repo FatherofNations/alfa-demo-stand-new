@@ -79,11 +79,3 @@
   mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   mask-composite: exclude;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ring {
-    --summary-ring-paint: var(--summary-ring-static);
-    --summary-ring-taper: linear-gradient(90deg, transparent 55%, black);
-    animation: none;
-  }
-}

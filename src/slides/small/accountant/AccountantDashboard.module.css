@@ -283,12 +283,6 @@
   line-height: 20px;
 }
 
-
-
-
-
-
-
 .sidebar {
   position: absolute;
   z-index: 1;
@@ -578,12 +572,6 @@
 @keyframes today-ring {
   to {
     --today-ring-angle: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .today::after {
-    animation: none;
   }
 }
 

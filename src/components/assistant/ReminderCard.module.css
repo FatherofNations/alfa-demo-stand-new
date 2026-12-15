@@ -64,9 +64,3 @@
 .card button:focus-visible {
   background: rgba(15, 25, 55, 0.06);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .copy > div[aria-hidden] {
-    transition: none;
-  }
-}

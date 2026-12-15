@@ -31,11 +31,3 @@
     visibility 0s;
   pointer-events: auto;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .panels,
-  .panel,
-  .panel[data-active] {
-    transition: none;
-  }
-}

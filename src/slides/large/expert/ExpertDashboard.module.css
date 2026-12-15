@@ -202,10 +202,8 @@
   transform: translateY(clamp(-292px, calc(50cqh - 50% - 154px), 0%));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .content[data-bank-focus="scroll"] .contentBody {
-    animation: scroll-to-banks 1.16s cubic-bezier(0.45, 0, 0.18, 1) 460ms backwards;
-  }
+.content[data-bank-focus="scroll"] .contentBody {
+  animation: scroll-to-banks 1.16s cubic-bezier(0.45, 0, 0.18, 1) 460ms backwards;
 }
 
 @keyframes scroll-to-banks {
@@ -764,7 +762,6 @@
   opacity: 0.42;
 }
 
-
 .companyLogo {
   width: 24px;
   height: 24px;
@@ -801,10 +798,4 @@
 @keyframes show-bank-rows {
   from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .content[data-bank-focus="scroll"] .bankRows {
-    animation: none;
-  }
 }

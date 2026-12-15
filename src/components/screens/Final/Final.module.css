@@ -89,12 +89,3 @@
     transform: translateX(-50%);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .enter,
-  .planet,
-  .enter .title,
-  .enter .home {
-    animation: none;
-  }
-}

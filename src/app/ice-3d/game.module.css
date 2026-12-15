@@ -50,10 +50,6 @@
   .snow i:nth-child(n+49) { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snow { display: none; }
-}
-
 .target {
   position: absolute;
   top: 50%;

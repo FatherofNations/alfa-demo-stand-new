@@ -180,19 +180,18 @@ function mountFundVideo(slot: HTMLDivElement | null) {
   if (video.parentElement !== slot) slot.append(video);
 
   // В ленте баннер за краем экрана — не декодируем его под видеовизиткой.
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;
   const showVideo = () => slot.setAttribute("data-playing", "");
   const showPhoto = () => slot.removeAttribute("data-playing");
   const update = () => {
     if (video.parentElement !== slot) return;
-    if (visible && !reduced.matches) void video.play().catch(showPhoto);
+    if (visible) void video.play().catch(showPhoto);
     else {
       video.pause();
       showPhoto();
     }
   };
-  if (video.readyState >= video.HAVE_CURRENT_DATA && !reduced.matches) showVideo();
+  if (video.readyState >= video.HAVE_CURRENT_DATA) showVideo();
   video.addEventListener("playing", showVideo);
   video.addEventListener("error", showPhoto);
   const observer = new IntersectionObserver(([entry]) => {
@@ -200,10 +199,8 @@ function mountFundVideo(slot: HTMLDivElement | null) {
     update();
   });
   observer.observe(slot);
-  reduced.addEventListener("change", update);
   return () => {
     observer.disconnect();
-    reduced.removeEventListener("change", update);
     video.removeEventListener("playing", showVideo);
     video.removeEventListener("error", showPhoto);
     if (video.parentElement === slot) video.pause();

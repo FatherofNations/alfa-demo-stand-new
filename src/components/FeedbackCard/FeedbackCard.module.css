@@ -452,11 +452,3 @@
 .helpButton[aria-disabled="false"]:active {
   background: #38383c;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .card * {
-    animation: none !important;
-    transition: none !important;
-  }
-}

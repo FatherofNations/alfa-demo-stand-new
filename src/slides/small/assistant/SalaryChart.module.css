@@ -100,10 +100,3 @@
 @keyframes fade {
   from { opacity: 0; transform: translateY(4px); }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .bar,
-  .value {
-    animation: none;
-  }
-}

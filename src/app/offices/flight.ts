@@ -41,7 +41,6 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
     y = 0;
   let elapsed = 0,
     lastPaint = -Infinity;
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function status(next: Phase) {
     phase = next;
@@ -70,7 +69,7 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
     last = now;
     if (phase === "moving") {
       start ??= now;
-      const u = motion.matches ? 1 : clamp((now - start) / duration);
+      const u = clamp((now - start) / duration);
       // The path already eases at each end. Only ease into a retarget
       // or a street stop. Keep the two window crossings uninterrupted.
       let mix = u;
@@ -95,8 +94,8 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
       x = dx;
       y = dy;
     }
-    const ambient = !motion.matches && phase === "idle" && view.ambient?.(pos);
-    if (!motion.matches && phase !== "paused") elapsed += dt;
+    const ambient = phase === "idle" && view.ambient?.(pos);
+    if (phase !== "paused") elapsed += dt;
     const reuse = !!ambient && !settling;
     if (reuse && stationary && now - lastPaint < 1000 / 30 - 1) {
       invalidate();
@@ -115,14 +114,14 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
   }
 
   function go(target: Stop) {
-    if (disposed || (phase === "moving" && destination === target && !motion.matches)) return;
+    if (disposed || (phase === "moving" && destination === target)) return;
     stationary = false;
     destination = target;
     from = pos;
     start = null;
     duration = Math.max(310, Math.abs(stops[target] - pos) * tripDuration);
     dx = dy = 0;
-    if (motion.matches || Math.abs(pos - stops[target]) < 0.0002) {
+    if (Math.abs(pos - stops[target]) < 0.0002) {
       pos = stops[target];
       status("idle");
     } else status("moving");
@@ -136,7 +135,7 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
   }
 
   function seek(t: number) {
-    if (disposed || !Number.isFinite(t) || motion.matches) return;
+    if (disposed || !Number.isFinite(t)) return;
     if (phase === "idle") destination = t >= pos ? "large" : "small";
     if (phase !== "paused") status("paused");
     pos = clamp(t);
@@ -145,19 +144,9 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
   }
 
   function aim(horizontal: number, vertical: number) {
-    if (phase !== "idle" || motion.matches || !view.resize || disposed) return;
+    if (phase !== "idle" || !view.resize || disposed) return;
     dx = horizontal * 3.1;
     dy = vertical * 1.6;
-    invalidate();
-  }
-
-  function skip() {
-    if (!motion.matches) {
-      invalidate();
-      return;
-    }
-    dx = dy = x = y = 0;
-    if (phase !== "idle") go(destination);
     invalidate();
   }
 
@@ -174,15 +163,13 @@ export function flight(surface: HTMLElement, initial: Stop, events: Events, view
     disposed = true;
     cancelAnimationFrame(id);
     observer.disconnect();
-    motion.removeEventListener("change", skip);
     view.dispose();
   }
 
   view.resize?.();
   draw();
-  if (!motion.matches && view.ambient?.(pos)) invalidate();
+  if (view.ambient?.(pos)) invalidate();
   observer.observe(surface);
-  motion.addEventListener("change", skip);
   return { go, pause, seek, aim, destroy, progress: () => pos };
 }
 

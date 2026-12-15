@@ -1244,14 +1244,6 @@
 .morph[data-open] .morphRating li:nth-child(4) { transition-delay: 0.54s; }
 .morph[data-open] .morphRating li:nth-child(5) { transition-delay: 0.6s; }
 
-@media (prefers-reduced-motion: reduce) {
-  .morph,
-  .morph *,
-  .morph::after {
-    transition: none !important;
-  }
-}
-
 .rating {
   padding: 18px;
   font-size: 15px;
@@ -1318,14 +1310,12 @@
   background: radial-gradient(ellipse 55% 90% at 20% -10%, rgb(90 149 232 / 0.19), transparent 75%);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .rating li[data-rating="tsareva"]::before {
-    animation: rating-spot-orbit 24s linear -3s infinite;
-  }
+.rating li[data-rating="tsareva"]::before {
+  animation: rating-spot-orbit 24s linear -3s infinite;
+}
 
-  .rating li[data-rating="tsareva"]::after {
-    animation: rating-spot-orbit 29s linear -14s infinite;
-  }
+.rating li[data-rating="tsareva"]::after {
+  animation: rating-spot-orbit 29s linear -14s infinite;
 }
 
 @keyframes rating-spot-orbit {

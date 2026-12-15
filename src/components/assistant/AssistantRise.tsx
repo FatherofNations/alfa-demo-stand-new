@@ -45,14 +45,6 @@ export function AssistantRise({
 
   useEffect(() => {
     if (!active) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      const id = setTimeout(() => {
-        setStage("open");
-        openedRef.current?.();
-      });
-      return () => clearTimeout(id);
-    }
     const t1 = setTimeout(() => setStage("run"), START_MS);
     const t2 = setTimeout(() => openedRef.current?.(), OPENED_MS);
     const t3 = setTimeout(() => setStage("open"), START_MS + MOVE_MS + 120);

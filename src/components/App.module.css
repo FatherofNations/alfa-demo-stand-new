@@ -13,9 +13,3 @@
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .curtain {
-    animation-duration: 1ms;
-  }
-}

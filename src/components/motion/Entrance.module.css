@@ -42,9 +42,3 @@
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .root[data-enter] :global([data-part]) {
-    animation: none;
-  }
-}

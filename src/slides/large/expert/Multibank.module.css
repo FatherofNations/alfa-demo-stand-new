@@ -79,10 +79,3 @@
   color: #fffffff0;
   font: 500 16px / 24px var(--font-ui);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog,
-  .overlay {
-    transition: none;
-  }
-}

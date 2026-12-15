@@ -110,13 +110,3 @@
     transform: rotate(-25deg) scale(0.9);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .device {
-    animation: none;
-    transform: rotate(-90deg);
-  }
-  .arrow {
-    animation: none;
-  }
-}

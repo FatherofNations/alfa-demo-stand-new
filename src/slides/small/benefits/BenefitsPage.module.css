@@ -187,15 +187,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .friday[data-intro]::before,
-  .friday[data-intro]::after,
-  .friday[data-intro] .fridayCard,
-  .friday[data-intro] .fridayImage {
-    animation: none;
-  }
-}
-
 /* Совмещаем видимую часть PNG с референсом с учётом прозрачных полей. */
 .fridayImage {
   position: absolute;

@@ -404,12 +404,6 @@
   outline: 2PX solid #e8406a;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .effectSwitch::before {
-    transition: none;
-  }
-}
-
 .slider {
   display: grid;
   grid-template-columns: 1fr auto;

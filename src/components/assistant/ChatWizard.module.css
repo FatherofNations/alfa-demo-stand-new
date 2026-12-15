@@ -375,11 +375,3 @@
   font: 500 14px / 20px var(--font-ui);
   color: rgba(255, 255, 255, 0.94);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .form,
-  .form * {
-    animation: none !important;
-    transition: none !important;
-  }
-}

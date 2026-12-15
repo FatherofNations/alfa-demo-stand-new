@@ -190,21 +190,6 @@
   transition-delay: 120ms, 0ms;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .next,
-  .nextArrow,
-  .finish {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .screen,
-  .bar {
-    animation: none;
-  }
-}
-
 /*
  * Под тёмной страницей (первый вход КСБ) подложка тоже тёмная: масштабированная страница
  * кончается на дробном пикселе, и светлая подложка проступала тонкой полосой над плеером.

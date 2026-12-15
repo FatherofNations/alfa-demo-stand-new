@@ -408,19 +408,3 @@
     font-size: min(5.2vw, 18PX);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .header,
-  .footer,
-  .choices {
-    animation: none;
-  }
-  .tour button,
-  .shade {
-    transition: none;
-  }
-  .tour button:hover,
-  .tour button:active,
-  .choice[data-hover] {
-    transform: none;
-  }
-}

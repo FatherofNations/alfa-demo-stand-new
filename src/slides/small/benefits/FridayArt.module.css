@@ -79,9 +79,3 @@
     transform: perspective(400px) rotateY(12deg) rotateZ(3deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .layer {
-    animation: none;
-  }
-}

@@ -415,10 +415,6 @@
   to { rotate: 1turn; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .loading span { animation: none; }
-}
-
 .benefitsTitle {
   top: 236px;
   font-size: 60px;

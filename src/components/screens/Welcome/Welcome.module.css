@@ -102,14 +102,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .welcomeCard,
-  .title,
-  .planetRise {
-    animation: none;
-  }
-}
-
 .card:focus-visible {
   outline: 2PX solid rgba(255, 255, 255, 0.6);
   outline-offset: 4px;

@@ -19,12 +19,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .device {
-    animation: none;
-  }
-}
-
 /* Frame 2147238677 1 */
 .laptop {
   position: absolute;
