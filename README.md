@@ -12,6 +12,23 @@ npm run lint
 npm run typecheck
 ```
 
+## Сборка для design.alfadigital.dev
+
+Расположите [мобильный проект](https://github.com/glamborghini/demo-stand2027) в соседней папке
+`../mobile`. Из корня десктопного проекта выполните на Node.js 24 в macOS или Linux
+
+```sh
+npm ci
+npm --prefix ../mobile run build
+NEXT_PUBLIC_BASE_PATH='' NEXT_PUBLIC_MOBILE_URL=/mobile/ npm run build
+cp -R ../mobile/dist out/mobile
+```
+
+Раздавайте содержимое `out/` из корня HTTPS-сайта. Мобильная страница открывается по адресу
+`/mobile/`, её модули `.mjs` должны отдаваться с типом `text/javascript`. Копируйте мобильную
+сборку после сборки десктопа, чтобы она оставалась вне его офлайн-кэша. На GitHub Pages
+оба проекта публикуются раздельно, поэтому там сохраняется переход на мобильные GitHub Pages.
+
 ## Предзагрузка и офлайн
 
 После статической сборки `scripts/build-precache.mjs` создаёт `out/precache-manifest.json` и подставляет

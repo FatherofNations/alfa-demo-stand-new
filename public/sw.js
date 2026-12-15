@@ -117,6 +117,9 @@ self.addEventListener("fetch", (event) => {
   // путь внутри сайта, без префикса
   if (BASE && !url.pathname.startsWith(`${BASE}/`)) return;
   const pathname = url.pathname.slice(BASE.length);
+  // У мобильного стенда свой index.html. Подстановка десктопной страницы
+  // при ошибке сети снова отправила бы телефон на /mobile/.
+  if (pathname === "/mobile" || pathname.startsWith("/mobile/")) return;
   if (pathname === "/precache-manifest.json" || pathname === "/sw.js") {
     event.respondWith(fetch(request, { cache: "no-store" }));
   } else if (request.mode === "navigate") {

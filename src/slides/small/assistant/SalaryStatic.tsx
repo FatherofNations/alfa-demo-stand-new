@@ -39,7 +39,7 @@ export function SalaryStatic({ screen }: { screen: 11 | 12 | 13 | 15 | 16 | 17 }
           <>
             {screen === 11 && <DateTag>Сегодня</DateTag>}
             <UserMessage width={336} time="12:30">
-              У меня накопились баллы,<br />давай переведем их в рубли
+              У меня накопились баллы,<br />давай переведём их в рубли
             </UserMessage>
             <AssistantText>
               На счёте {AFTER_EXCHANGE.rubles}, в четверг на зарплату нужно {AFTER_TRANSFER.rubles}. На графике видно, что деньги
