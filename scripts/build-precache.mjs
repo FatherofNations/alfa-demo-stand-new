@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const out = path.resolve(import.meta.dirname, "../out");
-const excluded = new Set(["/sw.js", "/precache-manifest.json", "/alfa-business-preview.jpg"]);
+const excluded = new Set(["/sw.js", "/precache-manifest.json", "/alfa-business-preview.jpg", "/audio/first-login.mp3"]);
 const slideOrder = [
   "login",
   "onboarding",
@@ -29,7 +29,7 @@ async function* walk(dir, segments = []) {
 }
 
 function group(url) {
-  if (url.startsWith("/audio/first-login.") || url.startsWith("/video/onboarding.")) return "intro";
+  if (url.startsWith("/video/onboarding.")) return "intro";
   if (url.startsWith("/video/")) return "video";
   if (/^\/(assets|svg)\/(onboarding-ksb|ksb[-/])/.test(url)) return "large";
   if (/^\/assets\/(welcome|player|final)\//.test(url)) return "shell";

@@ -3,12 +3,8 @@ import { assetUrl, getAssetFormat, type AssetFormat, type AssetName } from "./as
 import { scenarios, slideAssets } from "@/scenarios";
 import { asset, BASE_PATH } from "@/lib/basePath";
 import { INTRO_MP4, INTRO_WEBM, introVideoPath } from "@/lib/introVideo";
-import { INTRO_MUSIC } from "@/components/IntroPlayback/music";
 
-/**
- * Сразу после оболочки загружаем группу intro. Музыка нужна уже на экране Face ID,
- * а резервный ролик ММБ — на следующем слайде.
- */
+/** Сразу после оболочки загружаем резервный ролик первого входа ММБ. */
 type Group = "shell" | "intro" | "small" | "video" | "large";
 const PRELOAD_GROUPS: Group[] = ["shell", "intro", "small", "video", "large"];
 const RETRY_MS = [500, 1500, 4000];
@@ -39,7 +35,6 @@ function fallbackUrls(format: AssetFormat) {
   const selected = (names: AssetName[]) => names.map((name) => assetUrl(name, format));
   return [
     ...selected(shell),
-    asset(INTRO_MUSIC),
     asset(introVideoPath()),
     ...selected(scenarios.small.slides.flatMap(slideAssets)),
     ...selected(scenarios.large.slides.flatMap(slideAssets)),
